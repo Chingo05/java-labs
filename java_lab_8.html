@@ -763,7 +763,7 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="header-left">
-        <a href="index.html" class="badge-link" id="back-link" target="_self">
+        <a href="index.html" class="badge-link" id="back-link">
           <span data-i18n="backMenu">← Все лабы</span>
         </a>
         <span class="badge-pill">Java • IntelliJ IDEA</span>
@@ -2460,7 +2460,7 @@ public class Main {
       }
       var links = clone.querySelectorAll("a");
       for (var l = 0; l < links.length; l++) {
-        links[l].setAttribute("target", "_self");
+        links[l].removeAttribute("target");
         links[l].removeAttribute("rel");
       }
       var cleanHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
@@ -2485,6 +2485,10 @@ public class Main {
     });
     document.getElementById("btn-theme").addEventListener("click", function() {
       currentTheme = currentTheme === "light" ? "dark" : "light"; applyTheme();
+    });
+    document.getElementById("back-link").addEventListener("click", function(e) {
+      e.preventDefault();
+      window.location.href = "index.html";
     });
     document.getElementById("btn-download-page").addEventListener("click", downloadCleanPage);
 
