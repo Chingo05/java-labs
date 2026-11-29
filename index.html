@@ -505,7 +505,7 @@
 
         <section class="cards-grid" aria-label="Список лабораторных работ по Java">
             <!-- Карточка 1: Пары 2–3 -->
-            <a href="java_lab_1_2.html" class="lab-card" target="_blank" rel="noopener noreferrer">
+            <a href="java_lab_1_2.html" class="lab-card" target="_self">
                 <div>
                     <div class="card-top">
                         <span class="pair-badge" data-ru="Пары 2–3" data-kz="2–3 жұптар">Пары 2–3</span>
@@ -522,7 +522,7 @@
             </a>
 
             <!-- Карточка 2: Пары 4–5 -->
-            <a href="java_lab_4_5.html" class="lab-card" target="_blank" rel="noopener noreferrer">
+            <a href="java_lab_4_5.html" class="lab-card" target="_self">
                 <div>
                     <div class="card-top">
                         <span class="pair-badge" data-ru="Пары 4–5" data-kz="4–5 жұптар">Пары 4–5</span>
@@ -542,7 +542,7 @@
             </a>
 
             <!-- Карточка 3: Пары 6–7 -->
-            <a href="java_lab_6_7.html" class="lab-card" target="_blank" rel="noopener noreferrer">
+            <a href="java_lab_6_7.html" class="lab-card" target="_self">
                 <div>
                     <div class="card-top">
                         <span class="pair-badge" data-ru="Пары 6–7" data-kz="6–7 жұптар">Пары 6–7</span>
@@ -561,7 +561,7 @@
             </a>
 
             <!-- Карточка 4: Пара 8 -->
-            <a href="java_lab_8.html" class="lab-card" target="_blank" rel="noopener noreferrer">
+            <a href="java_lab_8.html" class="lab-card" target="_self">
                 <div>
                     <div class="card-top">
                         <span class="pair-badge" data-ru="Пара 8" data-kz="8-жұп">Пара 8</span>
@@ -625,8 +625,12 @@
 
         function downloadIndexHtml() {
             const clonedDoc = document.documentElement.cloneNode(true);
-            clonedDoc.querySelectorAll('[data-bard-client-injected="true"]').forEach(function (el) {
+            clonedDoc.querySelectorAll('base, [data-bard-client-injected="true"]').forEach(function (el) {
                 el.remove();
+            });
+            clonedDoc.querySelectorAll('a.lab-card').forEach(function (link) {
+                link.setAttribute('target', '_self');
+                link.removeAttribute('rel');
             });
             const htmlContent = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
             const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });

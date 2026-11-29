@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark"><head>
+<html lang="ru" data-theme="light"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Java Lab — Игра «Угадай число»</title>
+  <title>Java Lab 8 — Игра «Угадай число»</title>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -763,7 +763,7 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="header-left">
-        <a href="index.html" class="badge-link" id="back-link" target="_blank" rel="noopener noreferrer">
+        <a href="index.html" class="badge-link" id="back-link" target="_self">
           <span data-i18n="backMenu">← Все лабы</span>
         </a>
         <span class="badge-pill">Java • IntelliJ IDEA</span>
@@ -774,7 +774,7 @@
           <button type="button" class="lang-btn active" id="btn-ru">RU</button>
           <button type="button" class="lang-btn" id="btn-kz">KZ</button>
         </div>
-        <button type="button" class="hdr-btn" id="btn-theme" title="Тема">🌙</button>
+        <button type="button" class="hdr-btn" id="btn-theme" title="Тема">☀️</button>
         <button type="button" class="hdr-btn download-btn" id="btn-download-page">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
           <span data-i18n="downloadHtml">Скачать .html</span>
@@ -798,18 +798,18 @@
 
   <div class="tabs-bar-wrap">
     <nav class="tabs-bar" role="tablist">
-      <button type="button" class="tab-btn" data-tab="tab-1" data-i18n="tab1">1. Полная лекция</button>
+      <button type="button" class="tab-btn active" data-tab="tab-1" data-i18n="tab1">1. Полная лекция</button>
       <button type="button" class="tab-btn" data-tab="tab-2" data-i18n="tab2">2. Основная игра</button>
       <button type="button" class="tab-btn" data-tab="tab-3" data-i18n="tab3">3. Реванш и звания</button>
       <button type="button" class="tab-btn" data-tab="tab-4" data-i18n="tab4">4. Итоговый тест</button>
-      <button type="button" class="tab-btn active" data-tab="tab-5" data-i18n="tab5">5. Отчет и Сдача</button>
+      <button type="button" class="tab-btn" data-tab="tab-5" data-i18n="tab5">5. Отчет и Сдача</button>
     </nav>
   </div>
 
   <main class="main-wrap">
 
     <!-- ==================== TAB 1: FULL LECTURE ==================== -->
-    <section id="tab-1" class="tab-panel">
+    <section id="tab-1" class="tab-panel active">
       <div class="card">
         <h2 data-i18n="lecArchTitle">Архитектура игры «Угадай число» на Java</h2>
         <p data-i18n="lecArchIntro">Любая консольная игра строится по простой схеме: подготовка данных → игровой цикл → проверка условия победы → завершение. Вся работа выполняется индивидуально в одном классе public class Main в IntelliJ IDEA.</p>
@@ -919,7 +919,7 @@ public class Main {
         <h2 data-i18n="stepperTitle">Интерактивный степпер: как работает цикл и break</h2>
         <p class="muted" data-i18n="stepperDesc">Нажимай «Шаг вперёд», чтобы увидеть, как меняются переменные и как срабатывает досрочный выход break.</p>
         <div class="stepper-grid">
-          <div class="trace-code" id="trace-code"><div class="trace-line">1  int secret = 64;</div><div class="trace-line">2  int attempts = 0, maxAttempts = 5;</div><div class="trace-line">3  boolean won = false;</div><div class="trace-line active">4  while (attempts &lt; maxAttempts) {</div><div class="trace-line">5      int guess = scanner.nextInt();</div><div class="trace-line">6      attempts++;</div><div class="trace-line">7      if (guess == secret) {</div><div class="trace-line">8          won = true; break;</div><div class="trace-line">9      } else if (guess &lt; secret) {</div><div class="trace-line">10         System.out.println("Больше!");</div><div class="trace-line">11     } else {</div><div class="trace-line">12         System.out.println("Меньше!");</div><div class="trace-line">13     }</div><div class="trace-line">14 }</div></div>
+          <div class="trace-code" id="trace-code"><div class="trace-line active">1  int secret = 64;</div><div class="trace-line">2  int attempts = 0, maxAttempts = 5;</div><div class="trace-line">3  boolean won = false;</div><div class="trace-line">4  while (attempts &lt; maxAttempts) {</div><div class="trace-line">5      int guess = scanner.nextInt();</div><div class="trace-line">6      attempts++;</div><div class="trace-line">7      if (guess == secret) {</div><div class="trace-line">8          won = true; break;</div><div class="trace-line">9      } else if (guess &lt; secret) {</div><div class="trace-line">10         System.out.println("Больше!");</div><div class="trace-line">11     } else {</div><div class="trace-line">12         System.out.println("Меньше!");</div><div class="trace-line">13     }</div><div class="trace-line">14 }</div></div>
           <div>
             <div class="var-grid">
               <div class="var-box">
@@ -939,11 +939,10 @@ public class Main {
                 <div class="var-val" id="st-won">false</div>
               </div>
             </div>
-            <div class="info-box" id="st-explain" style="margin-top:0;">Проверяем условие цикла: attempts (0) &lt; maxAttempts (5) — истинно, заходим внутрь.</div>
-            <div class="console-box" id="st-console">&gt; Старт программы...
-&gt; Вход в цикл while (0 &lt; 5 -&gt; true)</div>
+            <div class="info-box" id="st-explain" style="margin-top:0;">Компьютер загадал случайное число secret = 64 (от 1 до 100).</div>
+            <div class="console-box" id="st-console">&gt; Старт программы...</div>
             <div class="btn-row" style="margin-top:12px;">
-              <button type="button" class="btn btn-outline" id="st-prev" data-i18n="stepPrev">← Назад</button>
+              <button type="button" class="btn btn-outline" id="st-prev" data-i18n="stepPrev" disabled="">← Назад</button>
               <button type="button" class="btn btn-primary" id="st-next" data-i18n="stepNext">Шаг вперёд →</button>
               <button type="button" class="btn btn-outline" id="st-reset" data-i18n="stepReset">Сброс</button>
             </div>
@@ -981,7 +980,7 @@ public class Main {
 
         <div class="range-wrap">
           <div class="range-track">
-            <div class="range-fill" id="g1-fill" style="left: 0%; width: 100%;"></div>
+            <div class="range-fill" id="g1-fill" style="left:0%; width:100%;"></div>
           </div>
           <div class="range-labels">
             <span>1</span>
@@ -1094,11 +1093,11 @@ public class Main {
             <div class="stat-lbl" data-i18n="statRound">Текущий раунд</div>
           </div>
           <div class="stat-card">
-            <div class="stat-num" id="g2-wins">1</div>
+            <div class="stat-num" id="g2-wins">0</div>
             <div class="stat-lbl" data-i18n="statWins">Побед в серии</div>
           </div>
           <div class="stat-card">
-            <div class="stat-num" id="g2-rank">🎯 Опытный игрок</div>
+            <div class="stat-num" id="g2-rank">—</div>
             <div class="stat-lbl" data-i18n="statRank">Последнее звание</div>
           </div>
         </div>
@@ -1106,23 +1105,18 @@ public class Main {
         <div class="grid-2" style="align-items:end;">
           <div class="form-row" style="margin-bottom:0;">
             <label for="g2-input" data-i18n="g2GuessLbl">Ваш вариант (1–100, максимум 10 попыток):</label>
-            <input type="number" id="g2-input" min="1" max="100" placeholder="50" disabled="">
+            <input type="number" id="g2-input" min="1" max="100" placeholder="50">
           </div>
           <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="g2-submit" data-i18n="checkBtn" disabled="">Проверить</button>
-            <button type="button" class="btn btn-emerald" id="g2-rematch" style="display: inline-flex;" data-i18n="rematchYes">🔁 Реванш (да)</button>
-            <button type="button" class="btn btn-outline" id="g2-stop" style="display: inline-flex;" data-i18n="rematchNo">⏹ Завершить (нет)</button>
+            <button type="button" class="btn btn-primary" id="g2-submit" data-i18n="checkBtn">Проверить</button>
+            <button type="button" class="btn btn-emerald" id="g2-rematch" style="display:none;" data-i18n="rematchYes">🔁 Реванш (да)</button>
+            <button type="button" class="btn btn-outline" id="g2-stop" style="display:none;" data-i18n="rematchNo">⏹ Завершить (нет)</button>
           </div>
         </div>
 
-        <div class="info-box emerald" id="g2-status" style="margin-top:14px;">🏆 Победа за 5 попыток! Твоё звание: 🎯 Опытный игрок. Сыграем реванш?</div>
+        <div class="info-box" id="g2-status" style="margin-top:14px;">Раунд #1 начался! Угадай число от 1 до 100.</div>
         <h3 data-i18n="g2LogTitle">Журнал внешнего цикла do-while и званий:</h3>
-        <div class="console-box" id="g2-console">--- do { // Раунд #1 (attempts = 0, won = false) ---
-#1: 50 -&gt; Больше!
-#2: 75 -&gt; Меньше!
-#3: 62 -&gt; Больше!
-#4: 69 -&gt; Меньше!
-#5: 65 == 65 -&gt; break; Звание: 🎯 Опытный игрок</div>
+        <div class="console-box" id="g2-console">--- do { // Раунд #1 (attempts = 0, won = false) ---</div>
       </div>
 
       <div class="card">
@@ -1224,7 +1218,7 @@ public class Main {
     </section>
 
     <!-- ==================== TAB 5: REPORT & SUBMISSION ==================== -->
-    <section id="tab-5" class="tab-panel active">
+    <section id="tab-5" class="tab-panel">
       <div class="card">
         <h2 data-i18n="repTitle">Отчёт по лабораторной работе</h2>
         <p class="muted" data-i18n="repDesc">Заполни ФИО и группу. Балл за тест подставляется автоматически после прохождения вкладки 4.</p>
@@ -1377,7 +1371,7 @@ public class Main {
         iosTitle: "Памятка для iPhone Safari (сдача отчёта)",
         iosText: "1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скопировать текст» и вставь в чат/портал преподавателю, либо нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».",
         notTaken: "Не пройден (0 / 20)",
-        pageDownloaded: "Файл java_lab_guess_number.html скачан!",
+        pageDownloaded: "Файл java_lab_8.html скачан!",
         reportDownloaded: "Отчёт (.html) скачан!",
         reportCopied: "Текст отчёта скопирован!",
         quizDoneToast: "Тест проверен! Результат перенесён в отчёт.",
@@ -1471,7 +1465,7 @@ public class Main {
         iosTitle: "iPhone Safari нұсқаулығы (есепті тапсыру)",
         iosText: "1) 4-қойындыда тестті өт. 2) Аты-жөнің мен тобыңды жаз. 3) «Мәтінді көшіру» басып оқытушыға жібер, немесе «Басып шығару / PDF» → алдын ала қарауды екі саусақпен үлкейт → «Бөлісу» → «Файлдарға сақтау».",
         notTaken: "Өтілмеген (0 / 20)",
-        pageDownloaded: "java_lab_guess_number.html файлы жүктелді!",
+        pageDownloaded: "java_lab_8.html файлы жүктелді!",
         reportDownloaded: "Есеп (.html) жүктелді!",
         reportCopied: "Есеп мәтіні көшірілді!",
         quizDoneToast: "Тест тексерілді! Нәтиже есепке түсті.",
@@ -2442,7 +2436,7 @@ public class Main {
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
-      a.download = "java_lab_guess_number_report.html";
+      a.download = "java_lab_8_report.html";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2453,19 +2447,28 @@ public class Main {
     /* ===================== DOWNLOAD CLEAN STANDALONE PAGE ===================== */
     function downloadCleanPage() {
       var clone = document.documentElement.cloneNode(true);
-      // Strip any technical/preview scripts not belonging to the portal
+      // Strip any injected <base>, preview elements, and technical scripts
+      var unwanted = clone.querySelectorAll("base, [data-bard-client-injected]");
+      for (var u = 0; u < unwanted.length; u++) {
+        unwanted[u].parentNode.removeChild(unwanted[u]);
+      }
       var scripts = clone.querySelectorAll("script");
       for (var i = 0; i < scripts.length; i++) {
         if (scripts[i].id !== "portal-script") {
           scripts[i].parentNode.removeChild(scripts[i]);
         }
       }
+      var links = clone.querySelectorAll("a");
+      for (var l = 0; l < links.length; l++) {
+        links[l].setAttribute("target", "_self");
+        links[l].removeAttribute("rel");
+      }
       var cleanHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
       var blob = new Blob([cleanHtml], { type: "text/html;charset=utf-8" });
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
-      a.download = "java_lab_guess_number.html";
+      a.download = "java_lab_8.html";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
