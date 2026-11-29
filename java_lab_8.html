@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Java Lab — Игра «Угадай число»</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --border: #dbe2f0;
+      --text: #161b2e;
+      --text-muted: #52607a;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --code-border: #1f2937;
+      --shadow: 0 8px 24px rgba(22, 27, 46, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1b2440;
+      --border: #273356;
+      --text: #eef2ff;
+      --text-muted: #9aa7c7;
+      --indigo: #6366f1;
+      --indigo-hover: #818cf8;
+      --violet: #a78bfa;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+      --code-bg: #070b14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-link, .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .badge-link:hover, .hdr-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .badge-link:active, .hdr-btn:active {
+      transform: scale(0.98);
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+    }
+
+    .badge-pill.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .lang-btn {
+      min-height: 42px;
+      min-width: 44px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn.active {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .hdr-btn.download-btn {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .hdr-btn.download-btn:hover {
+      opacity: 0.93;
+      color: #ffffff;
+    }
+
+    /* Hero */
+    .hero-wrap {
+      max-width: 1120px;
+      margin: 18px auto 0;
+      padding: 0 18px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0 0 14px;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 780px;
+      font-size: 15.5px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Tabs */
+    .tabs-bar-wrap {
+      max-width: 1120px;
+      margin: 16px auto 0;
+      padding: 0 18px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 6px;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--indigo);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Main Content */
+    .main-wrap {
+      max-width: 1120px;
+      margin: 14px auto 48px;
+      padding: 0 18px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+    }
+
+    .card h3 {
+      margin: 18px 0 8px;
+      font-size: 16.5px;
+      color: var(--text);
+    }
+
+    .muted { color: var(--text-muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-box {
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+      border-left: 4px solid var(--indigo);
+      background: var(--surface-2);
+      margin: 14px 0;
+    }
+
+    .info-box.emerald {
+      border-left-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .info-box.amber {
+      border-left-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .info-box.rose {
+      border-left-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .info-box strong { display: block; margin-bottom: 4px; }
+
+    /* Code blocks */
+    .code-wrap {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+      margin: 14px 0;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: var(--indigo); border-color: var(--indigo); }
+
+    pre.code-body {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--indigo-hover); }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-emerald:hover { opacity: 0.92; }
+
+    .btn-violet {
+      background: var(--violet);
+      color: #ffffff;
+    }
+    .btn-violet:hover { opacity: 0.92; }
+
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px; /* Prevents iPhone Safari zoom */
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--indigo);
+    }
+
+    .form-row {
+      margin-bottom: 14px;
+    }
+
+    .form-row label {
+      display: block;
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-bottom: 6px;
+    }
+
+    /* Stepper */
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .trace-code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-sm);
+      padding: 12px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+
+    .trace-line {
+      padding: 3px 14px;
+      white-space: pre;
+      border-left: 3px solid transparent;
+    }
+
+    .trace-line.active {
+      background: rgba(99, 102, 241, 0.28);
+      border-left-color: #34d399;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .var-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .var-name {
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--text-muted);
+    }
+
+    .var-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+
+    .console-box {
+      background: #090d16;
+      color: #34d399;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      min-height: 110px;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      border: 1px solid #1e293b;
+    }
+
+    /* Simulator Range Bar */
+    .range-wrap {
+      margin: 14px 0;
+    }
+
+    .range-track {
+      position: relative;
+      height: 22px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .range-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, var(--indigo), var(--emerald));
+      border-radius: 999px;
+      transition: left 0.25s, width 0.25s;
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+
+    .stat-lbl {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Quiz */
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--surface);
+    }
+
+    .q-card.correct { border-color: var(--emerald); background: var(--emerald-bg); }
+    .q-card.wrong { border-color: var(--rose); background: var(--rose-bg); }
+
+    .q-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+      font-size: 15.5px;
+    }
+
+    .q-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s;
+      font-size: 14.5px;
+    }
+
+    .q-opt:hover { border-color: var(--indigo); }
+
+    .q-opt input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--indigo);
+      flex: 0 0 auto;
+    }
+
+    .score-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(16,185,129,0.12));
+      border: 1px solid var(--indigo);
+      margin-bottom: 16px;
+    }
+
+    .score-big {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0;
+    }
+
+    .checklist li {
+      padding: 7px 0 7px 26px;
+      position: relative;
+    }
+
+    .checklist li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--emerald);
+      font-weight: 900;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 200;
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile <= 768px */
+    @media (max-width: 768px) {
+      .site-header {
+        position: static; /* Strictly NOT sticky on mobile */
+      }
+
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 14px;
+      }
+
+      .header-left, .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .grid-2, .grid-3, .stepper-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 18px 16px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .tabs-bar-wrap, .hero-wrap, .main-wrap {
+        padding: 0 12px;
+      }
+    }
+
+    @media print {
+      .site-header, .tabs-bar-wrap, .no-print, .toast {
+        display: none !important;
+      }
+      body { background: #ffffff; color: #000000; }
+      .tab-panel { display: none !important; }
+      #tab-5 { display: block !important; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="badge-link" id="back-link" target="_blank" rel="noopener noreferrer">
+          <span data-i18n="backMenu">← Все лабы</span>
+        </a>
+        <span class="badge-pill">Java • IntelliJ IDEA</span>
+        <span class="badge-pill emerald" data-i18n="badgeLevel">Базовый уровень</span>
+      </div>
+      <div class="header-right">
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="btn-ru">RU</button>
+          <button type="button" class="lang-btn" id="btn-kz">KZ</button>
+        </div>
+        <button type="button" class="hdr-btn" id="btn-theme" title="Тема">🌙</button>
+        <button type="button" class="hdr-btn download-btn" id="btn-download-page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span data-i18n="downloadHtml">Скачать .html</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero-wrap">
+    <section class="hero">
+      <h1 data-i18n="heroTitle">Игровой практикум: разработка игры «Угадай число»</h1>
+      <p data-i18n="heroDesc">Индивидуальная лабораторная работа по Java в IntelliJ IDEA (public class Main). Разберём архитектуру игрового цикла, генерацию чисел 1–100, подсказки «Больше / Меньше», выход по break, уровни сложности, режим «Реванш» и систему званий.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">🎯 Random (1–100)</span>
+        <span class="hero-tag">🔁 while / do-while</span>
+        <span class="hero-tag">🛑 break</span>
+        <span class="hero-tag">🏆 Реванш и звания</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="tabs-bar-wrap">
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn" data-tab="tab-1" data-i18n="tab1">1. Полная лекция</button>
+      <button type="button" class="tab-btn" data-tab="tab-2" data-i18n="tab2">2. Основная игра</button>
+      <button type="button" class="tab-btn" data-tab="tab-3" data-i18n="tab3">3. Реванш и звания</button>
+      <button type="button" class="tab-btn" data-tab="tab-4" data-i18n="tab4">4. Итоговый тест</button>
+      <button type="button" class="tab-btn active" data-tab="tab-5" data-i18n="tab5">5. Отчет и Сдача</button>
+    </nav>
+  </div>
+
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: FULL LECTURE ==================== -->
+    <section id="tab-1" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="lecArchTitle">Архитектура игры «Угадай число» на Java</h2>
+        <p data-i18n="lecArchIntro">Любая консольная игра строится по простой схеме: подготовка данных → игровой цикл → проверка условия победы → завершение. Вся работа выполняется индивидуально в одном классе public class Main в IntelliJ IDEA.</p>
+
+        <div class="info-box emerald">
+          <strong data-i18n="lecAnalogyTitle">Жизненная аналогия: игра «Холодно — Горячо»</strong>
+          <span data-i18n="lecAnalogyText">Представь, что друг загадал страницу в книге от 1 до 100. Ты называешь 50. Он отвечает «Больше!» — значит страницы 1–50 можно сразу отбросить. Каждая подсказка сужает поиск вдвое, а когда число совпало, вы сразу останавливаетесь (в Java это команда break).</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="info-box">
+            <strong data-i18n="lecPart1Title">1. Загадываем число от 1 до 100</strong>
+            <span data-i18n="lecPart1Text">Класс Random выдаёт случайные числа. Метод random.nextInt(100) даёт числа от 0 до 99, поэтому мы всегда прибавляем + 1, чтобы получить диапазон ровно от 1 до 100.</span>
+          </div>
+          <div class="info-box">
+            <strong data-i18n="lecPart2Title">2. Игровой цикл и счётчик попыток</strong>
+            <span data-i18n="lecPart2Text">Цикл while (attempts &lt; maxAttempts) повторяет ввод числа, пока у игрока не кончатся попытки. На каждом ходу увеличиваем счётчик: attempts++;.</span>
+          </div>
+          <div class="info-box">
+            <strong data-i18n="lecPart3Title">3. Подсказки «Больше / Меньше» и break</strong>
+            <span data-i18n="lecPart3Text">Конструкция if / else if / else сравнивает ввод игрока с секретным числом. Если числа равны — выводим поздравление и пишем break;, чтобы мгновенно выйти из цикла.</span>
+          </div>
+          <div class="info-box">
+            <strong data-i18n="lecPart4Title">4. Режим «Реванш» и звания</strong>
+            <span data-i18n="lecPart4Text">Внешний цикл do { ... } while (again.equalsIgnoreCase("да")); позволяет сыграть заново без перезапуска программы, а проверка attempts выдаёт звание («Экстрасенс» или «Новичок»).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="lecCodeTitle">Базовый пример кода (IntelliJ IDEA, public class Main)</h2>
+        <p class="muted" data-i18n="lecCodeDesc">Чистый и самый простой вариант программы. Скопируй его в Main.java и запусти зелёной кнопкой Run.</p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java</span>
+            <button type="button" class="copy-btn" data-copy="code-lecture-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-lecture-1">import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+
+        int secret = random.nextInt(100) + 1; // число от 1 до 100
+        int maxAttempts = 10;
+        int attempts = 0;
+        boolean won = false;
+
+        System.out.println("=== ИГРА: УГАДАЙ ЧИСЛО (1–100) ===");
+        System.out.println("У вас есть " + maxAttempts + " попыток.");
+
+        while (attempts &lt; maxAttempts) {
+            System.out.print("Попытка #" + (attempts + 1) + ". Введите число: ");
+            int guess = scanner.nextInt();
+
+            if (guess &lt; 1 || guess &gt; 100) {
+                System.out.println("Ошибка! Вводите только от 1 до 100.");
+                continue;
+            }
+
+            attempts++;
+
+            if (guess == secret) {
+                System.out.println("Победа! Вы угадали число за " + attempts + " попыток!");
+                won = true;
+                break; // досрочный выход из цикла
+            } else if (guess &lt; secret) {
+                System.out.println("Подсказка: Больше!");
+            } else {
+                System.out.println("Подсказка: Меньше!");
+            }
+        }
+
+        if (!won) {
+            System.out.println("Попытки закончились. Загаданное число: " + secret);
+        }
+    }
+}</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="lecMistakesTitle">Частые ошибки новичков</h2>
+        <div class="grid-2">
+          <div class="info-box rose">
+            <strong data-i18n="m1Title">Ошибка 1: nextInt(100) без + 1</strong>
+            <span data-i18n="m1Text">random.nextInt(100) никогда не выдаст 100, но может выдать 0. Правильно: random.nextInt(100) + 1.</span>
+          </div>
+          <div class="info-box rose">
+            <strong data-i18n="m2Title">Ошибка 2: Забыли break при победе</strong>
+            <span data-i18n="m2Text">Если не написать break;, программа поздравит игрока, но продолжит спрашивать числа, пока не кончатся все попытки.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m3Title">Ошибка 3: Сравнение строк через ==</strong>
+            <span data-i18n="m3Text">В режиме «Реванш» нельзя писать again == "да". Строки в Java всегда сравнивают через again.equalsIgnoreCase("да").</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m4Title">Ошибка 4: Нет проверки границ 1 и 100</strong>
+            <span data-i18n="m4Text">Если игрок ввёл 0 или 150, лучше предупредить его через if (guess &lt; 1 || guess &gt; 100), а не тратить попытку впустую.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="stepperTitle">Интерактивный степпер: как работает цикл и break</h2>
+        <p class="muted" data-i18n="stepperDesc">Нажимай «Шаг вперёд», чтобы увидеть, как меняются переменные и как срабатывает досрочный выход break.</p>
+        <div class="stepper-grid">
+          <div class="trace-code" id="trace-code"><div class="trace-line">1  int secret = 64;</div><div class="trace-line">2  int attempts = 0, maxAttempts = 5;</div><div class="trace-line">3  boolean won = false;</div><div class="trace-line active">4  while (attempts &lt; maxAttempts) {</div><div class="trace-line">5      int guess = scanner.nextInt();</div><div class="trace-line">6      attempts++;</div><div class="trace-line">7      if (guess == secret) {</div><div class="trace-line">8          won = true; break;</div><div class="trace-line">9      } else if (guess &lt; secret) {</div><div class="trace-line">10         System.out.println("Больше!");</div><div class="trace-line">11     } else {</div><div class="trace-line">12         System.out.println("Меньше!");</div><div class="trace-line">13     }</div><div class="trace-line">14 }</div></div>
+          <div>
+            <div class="var-grid">
+              <div class="var-box">
+                <div class="var-name">secret</div>
+                <div class="var-val" id="st-secret">64</div>
+              </div>
+              <div class="var-box">
+                <div class="var-name">guess</div>
+                <div class="var-val" id="st-guess">—</div>
+              </div>
+              <div class="var-box">
+                <div class="var-name">attempts</div>
+                <div class="var-val" id="st-attempts">0</div>
+              </div>
+              <div class="var-box">
+                <div class="var-name">won</div>
+                <div class="var-val" id="st-won">false</div>
+              </div>
+            </div>
+            <div class="info-box" id="st-explain" style="margin-top:0;">Проверяем условие цикла: attempts (0) &lt; maxAttempts (5) — истинно, заходим внутрь.</div>
+            <div class="console-box" id="st-console">&gt; Старт программы...
+&gt; Вход в цикл while (0 &lt; 5 -&gt; true)</div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-outline" id="st-prev" data-i18n="stepPrev">← Назад</button>
+              <button type="button" class="btn btn-primary" id="st-next" data-i18n="stepNext">Шаг вперёд →</button>
+              <button type="button" class="btn btn-outline" id="st-reset" data-i18n="stepReset">Сброс</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CORE GAME SIMULATOR + TASK ==================== -->
+    <section id="tab-2" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim1Title">Тренажёр: «Угадай число: Битва с ИИ»</h2>
+        <p class="muted" data-i18n="sim1Desc">Сыграй прямо в браузере, чтобы прочувствовать логику уровней сложности, крайних значений (1 и 100) и подсказок «Больше / Меньше».</p>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button type="button" class="btn btn-emerald" id="g1-easy" data-i18n="diffEasy">Лёгкий (10 попыток)</button>
+          <button type="button" class="btn btn-violet" id="g1-hard" data-i18n="diffHard">Сложный (5 попыток)</button>
+          <button type="button" class="btn btn-outline" id="g1-restart" data-i18n="newGameBtn">Новая игра</button>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="stat-card">
+            <div class="stat-num" id="g1-left">10</div>
+            <div class="stat-lbl" data-i18n="statLeft">Осталось попыток</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="g1-used">0</div>
+            <div class="stat-lbl" data-i18n="statUsed">Сделано попыток</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="g1-range-txt">1 — 100</div>
+            <div class="stat-lbl" data-i18n="statRange">Диапазон поиска</div>
+          </div>
+        </div>
+
+        <div class="range-wrap">
+          <div class="range-track">
+            <div class="range-fill" id="g1-fill" style="left: 0%; width: 100%;"></div>
+          </div>
+          <div class="range-labels">
+            <span>1</span>
+            <span>50</span>
+            <span>100</span>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px; align-items:end;">
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="g1-input" data-i18n="enterGuessLbl">Введите число от 1 до 100:</label>
+            <input type="number" id="g1-input" min="1" max="100" placeholder="50">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="g1-submit" data-i18n="checkBtn">Проверить</button>
+            <button type="button" class="btn btn-outline" id="g1-edge-1">Тест: 1</button>
+            <button type="button" class="btn btn-outline" id="g1-edge-100">Тест: 100</button>
+          </div>
+        </div>
+
+        <div class="info-box" id="g1-status" style="margin-top:14px;">ИИ загадал число от 1 до 100. Введи свой первый вариант!</div>
+        <h3 data-i18n="consoleLogTitle">Лог работы программы (как в консоли IntelliJ IDEA):</h3>
+        <div class="console-box" id="g1-console">=== УГАДАЙ ЧИСЛО: БИТВА С ИИ (10 попыток) ===
+int secret = random.nextInt(100) + 1; // [???]</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task1Title">Практическое задание 1 (индивидуальное)</h2>
+        <p data-i18n="task1Intro">Создай в IntelliJ IDEA проект и напиши в классе public class Main игру «Угадай число: Битва с ИИ»:</p>
+        <ul class="checklist" id="task1-list"><li>Выведи на старте понятные правила игры (диапазон 1–100 и количество попыток).</li><li>Сделай выбор сложности: 1 — Лёгкий (10 попыток), 2 — Сложный (5 попыток).</li><li>Загадай случайное число: int secret = random.nextInt(100) + 1;.</li><li>Собери игровой цикл while со счётчиком attempts, подсказками «Больше / Меньше» и выходом через break.</li><li>Протестируй крайние значения (введи 1, 100, а также 0 и 101) — программа не должна ломаться.</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Шаблон задания 1</span>
+            <button type="button" class="copy-btn" data-copy="code-task-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-1">import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+
+        System.out.println("=== УГАДАЙ ЧИСЛО: БИТВА С ИИ ===");
+        System.out.println("Правила: ИИ загадывает число от 1 до 100.");
+        System.out.println("Выберите сложность: 1 — Лёгкий (10 попыток), 2 — Сложный (5 попыток)");
+        int level = scanner.nextInt();
+
+        int maxAttempts = (level == 2) ? 5 : 10;
+        int secret = random.nextInt(100) + 1;
+        int attempts = 0;
+        boolean won = false;
+
+        while (attempts &lt; maxAttempts) {
+            System.out.print("Введите число (1–100): ");
+            int guess = scanner.nextInt();
+
+            if (guess &lt; 1 || guess &gt; 100) {
+                System.out.println("Введите число строго от 1 до 100!");
+                continue;
+            }
+
+            attempts++;
+
+            if (guess == secret) {
+                System.out.println("Вы победили ИИ за " + attempts + " попыток!");
+                won = true;
+                break;
+            } else if (guess &lt; secret) {
+                System.out.println("Больше!");
+            } else {
+                System.out.println("Меньше!");
+            }
+        }
+
+        if (!won) {
+            System.out.println("ИИ победил! Было загадано: " + secret);
+        }
+    }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: REMATCH & RANKS SIMULATOR + TASK ==================== -->
+    <section id="tab-3" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim2Title">Тренажёр: режим «Реванш» и система званий</h2>
+        <p class="muted" data-i18n="sim2Desc">Попробуй сыграть несколько раундов подряд без перезапуска. Посмотри, какое звание присваивает программа в зависимости от количества попыток.</p>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="info-box emerald" style="margin:0;">
+            <strong data-i18n="rank1Name">🔮 Экстрасенс</strong>
+            <span data-i18n="rank1Rule">Победа за 1–3 попытки</span>
+          </div>
+          <div class="info-box" style="margin:0;">
+            <strong data-i18n="rank2Name">🎯 Опытный игрок</strong>
+            <span data-i18n="rank2Rule">Победа за 4–6 попыток</span>
+          </div>
+          <div class="info-box amber" style="margin:0;">
+            <strong data-i18n="rank3Name">🌱 Новичок</strong>
+            <span data-i18n="rank3Rule">Победа за 7–10 попыток</span>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="stat-card">
+            <div class="stat-num" id="g2-rounds">1</div>
+            <div class="stat-lbl" data-i18n="statRound">Текущий раунд</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="g2-wins">1</div>
+            <div class="stat-lbl" data-i18n="statWins">Побед в серии</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="g2-rank">🎯 Опытный игрок</div>
+            <div class="stat-lbl" data-i18n="statRank">Последнее звание</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:end;">
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="g2-input" data-i18n="g2GuessLbl">Ваш вариант (1–100, максимум 10 попыток):</label>
+            <input type="number" id="g2-input" min="1" max="100" placeholder="50" disabled="">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="g2-submit" data-i18n="checkBtn" disabled="">Проверить</button>
+            <button type="button" class="btn btn-emerald" id="g2-rematch" style="display: inline-flex;" data-i18n="rematchYes">🔁 Реванш (да)</button>
+            <button type="button" class="btn btn-outline" id="g2-stop" style="display: inline-flex;" data-i18n="rematchNo">⏹ Завершить (нет)</button>
+          </div>
+        </div>
+
+        <div class="info-box emerald" id="g2-status" style="margin-top:14px;">🏆 Победа за 5 попыток! Твоё звание: 🎯 Опытный игрок. Сыграем реванш?</div>
+        <h3 data-i18n="g2LogTitle">Журнал внешнего цикла do-while и званий:</h3>
+        <div class="console-box" id="g2-console">--- do { // Раунд #1 (attempts = 0, won = false) ---
+#1: 50 -&gt; Больше!
+#2: 75 -&gt; Меньше!
+#3: 62 -&gt; Больше!
+#4: 69 -&gt; Меньше!
+#5: 65 == 65 -&gt; break; Звание: 🎯 Опытный игрок</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task2Title">Практическое задание 2: доработка игры</h2>
+        <p data-i18n="task2Intro">Улучши свою программу из задания 1 в Main.java, добавив два новых блока:</p>
+        <ul class="checklist" id="task2-list"><li>Оберни игру во внешний цикл do { ... } while (again.equalsIgnoreCase("да")); для режима «Реванш» без перезапуска программы.</li><li>После победы выведи звание студента: 1–3 попытки — «Экстрасенс», 4–6 — «Опытный игрок», 7–10 — «Новичок».</li><li>Убедись, что в новом раунде сбрасываются attempts = 0, won = false и загадывается новое число secret.</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Реванш + Звания</span>
+            <button type="button" class="copy-btn" data-copy="code-task-2" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-2">import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+        String again;
+
+        do {
+            int secret = random.nextInt(100) + 1;
+            int maxAttempts = 10;
+            int attempts = 0;
+            boolean won = false;
+
+            System.out.println("\n=== НОВЫЙ РАУНД: УГАДАЙ ЧИСЛО ===");
+
+            while (attempts &lt; maxAttempts) {
+                System.out.print("Попытка #" + (attempts + 1) + ": ");
+                int guess = scanner.nextInt();
+
+                if (guess &lt; 1 || guess &gt; 100) {
+                    System.out.println("Только числа от 1 до 100!");
+                    continue;
+                }
+
+                attempts++;
+
+                if (guess == secret) {
+                    won = true;
+                    System.out.println("Победа за " + attempts + " попыток!");
+                    break;
+                } else if (guess &lt; secret) {
+                    System.out.println("Больше!");
+                } else {
+                    System.out.println("Меньше!");
+                }
+            }
+
+            if (won) {
+                if (attempts &lt;= 3) {
+                    System.out.println("Ваше звание: Экстрасенс!");
+                } else if (attempts &lt;= 6) {
+                    System.out.println("Ваше звание: Опытный игрок!");
+                } else {
+                    System.out.println("Ваше звание: Новичок!");
+                }
+            } else {
+                System.out.println("Вы проиграли. Число было: " + secret);
+            }
+
+            System.out.print("Реванш? Введите 'да' для новой игры: ");
+            again = scanner.next();
+        } while (again.equalsIgnoreCase("да"));
+
+        System.out.println("Спасибо за игру!");
+    }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 20-QUESTION QUIZ ==================== -->
+    <section id="tab-4" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="quizTitle">Итоговый тест (20 вопросов)</h2>
+        <p class="muted" data-i18n="quizDesc">Выбери по одному верному ответу в каждом вопросе и нажми «Проверить тест». Балл автоматически подставится во вкладку «5. Отчет и Сдача».</p>
+
+        <div class="score-banner">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="quizScoreLbl">Результат теста:</div>
+            <div class="score-big" id="quiz-score-display">— / 20</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-grade-quiz" data-i18n="gradeQuizBtn">Проверить тест</button>
+            <button type="button" class="btn btn-outline" id="btn-reset-quiz" data-i18n="resetQuizBtn">Сбросить</button>
+          </div>
+        </div>
+
+        <div id="quiz-container"><div class="q-card"><div class="q-title">1. Как правильно загадать случайное целое число от 1 до 100 в Java?</div><label class="q-opt"><input type="radio" name="q_0" value="0"><span>random.nextInt(100) + 1</span></label><label class="q-opt"><input type="radio" name="q_0" value="1"><span>random.nextInt(100)</span></label><label class="q-opt"><input type="radio" name="q_0" value="2"><span>random.nextInt(99)</span></label><label class="q-opt"><input type="radio" name="q_0" value="3"><span>random.nextInt(101)</span></label></div><div class="q-card"><div class="q-title">2. Какой диапазон чисел возвращает random.nextInt(100) без прибавления единицы?</div><label class="q-opt"><input type="radio" name="q_1" value="0"><span>От 1 до 100</span></label><label class="q-opt"><input type="radio" name="q_1" value="1"><span>От 0 до 99</span></label><label class="q-opt"><input type="radio" name="q_1" value="2"><span>От 1 до 99</span></label><label class="q-opt"><input type="radio" name="q_1" value="3"><span>От 0 до 100</span></label></div><div class="q-card"><div class="q-title">3. Какая команда немедленно прерывает цикл while при угадывании числа?</div><label class="q-opt"><input type="radio" name="q_2" value="0"><span>stop;</span></label><label class="q-opt"><input type="radio" name="q_2" value="1"><span>exit;</span></label><label class="q-opt"><input type="radio" name="q_2" value="2"><span>break;</span></label><label class="q-opt"><input type="radio" name="q_2" value="3"><span>return 0;</span></label></div><div class="q-card"><div class="q-title">4. Какой класс используется для чтения числа с клавиатуры в консоли?</div><label class="q-opt"><input type="radio" name="q_3" value="0"><span>Random</span></label><label class="q-opt"><input type="radio" name="q_3" value="1"><span>System</span></label><label class="q-opt"><input type="radio" name="q_3" value="2"><span>String</span></label><label class="q-opt"><input type="radio" name="q_3" value="3"><span>Scanner</span></label></div><div class="q-card"><div class="q-title">5. Как называется главный класс и точка входа в базовых проектах IntelliJ IDEA?</div><label class="q-opt"><input type="radio" name="q_4" value="0"><span>public class Main и public static void main</span></label><label class="q-opt"><input type="radio" name="q_4" value="1"><span>public class Game и void start()</span></label><label class="q-opt"><input type="radio" name="q_4" value="2"><span>class App и static main()</span></label><label class="q-opt"><input type="radio" name="q_4" value="3"><span>public Main и run()</span></label></div><div class="q-card"><div class="q-title">6. Что произойдёт, если в игре забыть написать break; после победы?</div><label class="q-opt"><input type="radio" name="q_5" value="0"><span>Программа не скомпилируется</span></label><label class="q-opt"><input type="radio" name="q_5" value="1"><span>Цикл продолжит спрашивать числа, пока не кончатся попытки</span></label><label class="q-opt"><input type="radio" name="q_5" value="2"><span>Компьютер перезагрузится</span></label><label class="q-opt"><input type="radio" name="q_5" value="3"><span>Число изменится на 0</span></label></div><div class="q-card"><div class="q-title">7. Какой метод Scanner считывает целое число, введённое игроком?</div><label class="q-opt"><input type="radio" name="q_6" value="0"><span>scanner.nextLine()</span></label><label class="q-opt"><input type="radio" name="q_6" value="1"><span>scanner.readInt()</span></label><label class="q-opt"><input type="radio" name="q_6" value="2"><span>scanner.nextInt()</span></label><label class="q-opt"><input type="radio" name="q_6" value="3"><span>scanner.getNumber()</span></label></div><div class="q-card"><div class="q-title">8. Как правильно увеличить счётчик попыток attempts на 1?</div><label class="q-opt"><input type="radio" name="q_7" value="0"><span>attempts == 1;</span></label><label class="q-opt"><input type="radio" name="q_7" value="1"><span>attempts + 1;</span></label><label class="q-opt"><input type="radio" name="q_7" value="2"><span>attempts = 1;</span></label><label class="q-opt"><input type="radio" name="q_7" value="3"><span>attempts++;</span></label></div><div class="q-card"><div class="q-title">9. Какое условие проверяет, что введённое число меньше загаданного (подсказка «Больше»)?</div><label class="q-opt"><input type="radio" name="q_8" value="0"><span>if (guess &lt; secret)</span></label><label class="q-opt"><input type="radio" name="q_8" value="1"><span>if (guess &gt; secret)</span></label><label class="q-opt"><input type="radio" name="q_8" value="2"><span>if (guess == secret)</span></label><label class="q-opt"><input type="radio" name="q_8" value="3"><span>if (guess != secret)</span></label></div><div class="q-card"><div class="q-title">10. Сколько попыток даётся игроку на сложном уровне по условию задачи?</div><label class="q-opt"><input type="radio" name="q_9" value="0"><span>10 попыток</span></label><label class="q-opt"><input type="radio" name="q_9" value="1"><span>5 попыток</span></label><label class="q-opt"><input type="radio" name="q_9" value="2"><span>3 попытки</span></label><label class="q-opt"><input type="radio" name="q_9" value="3"><span>15 попыток</span></label></div><div class="q-card"><div class="q-title">11. Как проверить, что число guess вышло за границы диапазона от 1 до 100?</div><label class="q-opt"><input type="radio" name="q_10" value="0"><span>guess &gt; 1 &amp;&amp; guess &lt; 100</span></label><label class="q-opt"><input type="radio" name="q_10" value="1"><span>guess == 1 || guess == 100</span></label><label class="q-opt"><input type="radio" name="q_10" value="2"><span>guess &lt; 1 || guess &gt; 100</span></label><label class="q-opt"><input type="radio" name="q_10" value="3"><span>guess &lt;= 100</span></label></div><div class="q-card"><div class="q-title">12. Что делает оператор continue; при неверном вводе (например, 0 или 150)?</div><label class="q-opt"><input type="radio" name="q_11" value="0"><span>Завершает всю программу</span></label><label class="q-opt"><input type="radio" name="q_11" value="1"><span>Удаляет переменную secret</span></label><label class="q-opt"><input type="radio" name="q_11" value="2"><span>Засчитывает победу</span></label><label class="q-opt"><input type="radio" name="q_11" value="3"><span>Пропускает остаток шага и сразу переходит к следующей итерации цикла</span></label></div><div class="q-card"><div class="q-title">13. Какой цикл удобнее всего использовать для режима «Реванш» (сыграть минимум 1 раз)?</div><label class="q-opt"><input type="radio" name="q_12" value="0"><span>do { ... } while (...);</span></label><label class="q-opt"><input type="radio" name="q_12" value="1"><span>switch (...)</span></label><label class="q-opt"><input type="radio" name="q_12" value="2"><span>if (...) else</span></label><label class="q-opt"><input type="radio" name="q_12" value="3"><span>import java.util.*</span></label></div><div class="q-card"><div class="q-title">14. Как в Java правильно сравнить строку ответа пользователя again со словом "да"?</div><label class="q-opt"><input type="radio" name="q_13" value="0"><span>again == "да"</span></label><label class="q-opt"><input type="radio" name="q_13" value="1"><span>again.equalsIgnoreCase("да")</span></label><label class="q-opt"><input type="radio" name="q_13" value="2"><span>again = "да"</span></label><label class="q-opt"><input type="radio" name="q_13" value="3"><span>again != "да"</span></label></div><div class="q-card"><div class="q-title">15. Зачем в игре нужна логическая переменная boolean won = false;?</div><label class="q-opt"><input type="radio" name="q_14" value="0"><span>Чтобы хранить загаданное число</span></label><label class="q-opt"><input type="radio" name="q_14" value="1"><span>Чтобы считать попытки</span></label><label class="q-opt"><input type="radio" name="q_14" value="2"><span>Чтобы после цикла знать, угадал ли игрок число или проиграл</span></label><label class="q-opt"><input type="radio" name="q_14" value="3"><span>Чтобы подключить Scanner</span></label></div><div class="q-card"><div class="q-title">16. Какое звание получит игрок, если угадал число за 2 попытки?</div><label class="q-opt"><input type="radio" name="q_15" value="0"><span>Новичок</span></label><label class="q-opt"><input type="radio" name="q_15" value="1"><span>Проигравший</span></label><label class="q-opt"><input type="radio" name="q_15" value="2"><span>Наблюдатель</span></label><label class="q-opt"><input type="radio" name="q_15" value="3"><span>Экстрасенс</span></label></div><div class="q-card"><div class="q-title">17. Что нужно обязательно сбросить в начале нового раунда в режиме «Реванш»?</div><label class="q-opt"><input type="radio" name="q_16" value="0"><span>Сгенерировать новый secret, обнулить attempts = 0 и won = false</span></label><label class="q-opt"><input type="radio" name="q_16" value="1"><span>Закрыть IntelliJ IDEA</span></label><label class="q-opt"><input type="radio" name="q_16" value="2"><span>Удалить Scanner</span></label><label class="q-opt"><input type="radio" name="q_16" value="3"><span>Ничего сбрасывать не нужно</span></label></div><div class="q-card"><div class="q-title">18. Какой пакет нужно импортировать, чтобы использовать класс Random?</div><label class="q-opt"><input type="radio" name="q_17" value="0"><span>import java.math.Random;</span></label><label class="q-opt"><input type="radio" name="q_17" value="1"><span>import java.util.Random;</span></label><label class="q-opt"><input type="radio" name="q_17" value="2"><span>import java.io.Random;</span></label><label class="q-opt"><input type="radio" name="q_17" value="3"><span>import java.lang.Random;</span></label></div><div class="q-card"><div class="q-title">19. Почему важно проверять крайние значения 1 и 100 при тестировании игры?</div><label class="q-opt"><input type="radio" name="q_18" value="0"><span>Потому что 1 и 100 запрещены в Java</span></label><label class="q-opt"><input type="radio" name="q_18" value="1"><span>Чтобы увеличить размер файла</span></label><label class="q-opt"><input type="radio" name="q_18" value="2"><span>Чтобы убедиться, что оба граничных числа корректно принимаются игрой</span></label><label class="q-opt"><input type="radio" name="q_18" value="3"><span>Чтобы пропустить цикл while</span></label></div><div class="q-card"><div class="q-title">20. Какая стратегия позволяет почти всегда угадать число от 1 до 100 за 7 попыток?</div><label class="q-opt"><input type="radio" name="q_19" value="0"><span>Называть числа по порядку: 1, 2, 3...</span></label><label class="q-opt"><input type="radio" name="q_19" value="1"><span>Вводить только чётные числа</span></label><label class="q-opt"><input type="radio" name="q_19" value="2"><span>Вводить случайные числа наугад</span></label><label class="q-opt"><input type="radio" name="q_19" value="3"><span>Делить текущий диапазон пополам (начинать с 50)</span></label></div></div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button type="button" class="btn btn-emerald" id="btn-grade-quiz-bottom" data-i18n="gradeQuizBtn">Проверить тест</button>
+          <button type="button" class="btn btn-outline" id="btn-go-report" data-i18n="goReportBtn">Перейти к отчёту →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: REPORT & SUBMISSION ==================== -->
+    <section id="tab-5" class="tab-panel active">
+      <div class="card">
+        <h2 data-i18n="repTitle">Отчёт по лабораторной работе</h2>
+        <p class="muted" data-i18n="repDesc">Заполни ФИО и группу. Балл за тест подставляется автоматически после прохождения вкладки 4.</p>
+
+        <div class="grid-2">
+          <div class="form-row">
+            <label for="rep-fio" data-i18n="repFioLbl">ФИО студента:</label>
+            <input type="text" id="rep-fio" placeholder="Иванов Иван Иванович">
+          </div>
+          <div class="form-row">
+            <label for="rep-group" data-i18n="repGroupLbl">Группа:</label>
+            <input type="text" id="rep-group" placeholder="ИС-21">
+          </div>
+        </div>
+
+        <div class="score-banner" style="margin-top:6px;">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="repScoreLbl">Балл за итоговый тест:</div>
+            <div class="score-big" id="rep-score-val">Не пройден (0 / 20)</div>
+          </div>
+          <span class="badge-pill emerald" id="rep-percent-badge">0%</span>
+        </div>
+
+        <div class="btn-row no-print" style="margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="btn-copy-report" data-i18n="repCopyBtn">📋 Скопировать текст (iOS / Android)</button>
+          <button type="button" class="btn btn-emerald" id="btn-dl-report" data-i18n="repDlBtn">⬇ Скачать отчёт (.html)</button>
+          <button type="button" class="btn btn-violet" id="btn-print-report" data-i18n="repPrintBtn">🖨 Печать / PDF</button>
+        </div>
+
+        <div class="info-box amber no-print" style="margin-top:18px;">
+          <strong data-i18n="iosTitle">Памятка для iPhone Safari (сдача отчёта)</strong>
+          <span data-i18n="iosText">1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скопировать текст» и вставь в чат/портал преподавателю, либо нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="portal-script">
+  (function() {
+    "use strict";
+
+    /* ===================== STORAGE HELPERS ===================== */
+    function safeGet(key, fallback) {
+      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    /* ===================== STATE ===================== */
+    var currentLang = safeGet("java_lab_lang", "ru");
+    if (currentLang !== "ru" && currentLang !== "kz") currentLang = "ru";
+    var currentTheme = safeGet("java_lab_theme", "light");
+    if (currentTheme !== "light" && currentTheme !== "dark") currentTheme = "light";
+
+    var quizAnswers = {};
+    var quizGraded = false;
+    var quizScore = null;
+
+    /* ===================== I18N DICTIONARY ===================== */
+    var I18N = {
+      ru: {
+        backMenu: "← Все лабы",
+        badgeLevel: "Базовый уровень",
+        downloadHtml: "Скачать .html",
+        heroTitle: "Игровой практикум: разработка игры «Угадай число»",
+        heroDesc: "Индивидуальная лабораторная работа по Java в IntelliJ IDEA (public class Main). Разберём архитектуру игрового цикла, генерацию чисел 1–100, подсказки «Больше / Меньше», выход по break, уровни сложности, режим «Реванш» и систему званий.",
+        tab1: "1. Полная лекция",
+        tab2: "2. Основная игра",
+        tab3: "3. Реванш и звания",
+        tab4: "4. Итоговый тест",
+        tab5: "5. Отчет и Сдача",
+        lecArchTitle: "Архитектура игры «Угадай число» на Java",
+        lecArchIntro: "Любая консольная игра строится по простой схеме: подготовка данных → игровой цикл → проверка условия победы → завершение. Вся работа выполняется индивидуально в одном классе public class Main в IntelliJ IDEA.",
+        lecAnalogyTitle: "Жизненная аналогия: игра «Холодно — Горячо»",
+        lecAnalogyText: "Представь, что друг загадал страницу в книге от 1 до 100. Ты называешь 50. Он отвечает «Больше!» — значит страницы 1–50 можно сразу отбросить. Каждая подсказка сужает поиск вдвое, а когда число совпало, вы сразу останавливаетесь (в Java это команда break).",
+        lecPart1Title: "1. Загадываем число от 1 до 100",
+        lecPart1Text: "Класс Random выдаёт случайные числа. Метод random.nextInt(100) даёт числа от 0 до 99, поэтому мы всегда прибавляем + 1, чтобы получить диапазон ровно от 1 до 100.",
+        lecPart2Title: "2. Игровой цикл и счётчик попыток",
+        lecPart2Text: "Цикл while (attempts < maxAttempts) повторяет ввод числа, пока у игрока не кончатся попытки. На каждом ходу увеличиваем счётчик: attempts++;.",
+        lecPart3Title: "3. Подсказки «Больше / Меньше» и break",
+        lecPart3Text: "Конструкция if / else if / else сравнивает ввод игрока с секретным числом. Если числа равны — выводим поздравление и пишем break;, чтобы мгновенно выйти из цикла.",
+        lecPart4Title: "4. Режим «Реванш» и звания",
+        lecPart4Text: "Внешний цикл do { ... } while (again.equalsIgnoreCase(\"да\")); позволяет сыграть заново без перезапуска программы, а проверка attempts выдаёт звание («Экстрасенс» или «Новичок»).",
+        lecCodeTitle: "Базовый пример кода (IntelliJ IDEA, public class Main)",
+        lecCodeDesc: "Чистый и самый простой вариант программы. Скопируй его в Main.java и запусти зелёной кнопкой Run.",
+        copyBtn: "Копировать",
+        copiedToast: "Скопировано в буфер обмена!",
+        lecMistakesTitle: "Частые ошибки новичков",
+        m1Title: "Ошибка 1: nextInt(100) без + 1",
+        m1Text: "random.nextInt(100) никогда не выдаст 100, но может выдать 0. Правильно: random.nextInt(100) + 1.",
+        m2Title: "Ошибка 2: Забыли break при победе",
+        m2Text: "Если не написать break;, программа поздравит игрока, но продолжит спрашивать числа, пока не кончатся все попытки.",
+        m3Title: "Ошибка 3: Сравнение строк через ==",
+        m3Text: "В режиме «Реванш» нельзя писать again == \"да\". Строки в Java всегда сравнивают через again.equalsIgnoreCase(\"да\").",
+        m4Title: "Ошибка 4: Нет проверки границ 1 и 100",
+        m4Text: "Если игрок ввёл 0 или 150, лучше предупредить его через if (guess < 1 || guess > 100), а не тратить попытку впустую.",
+        stepperTitle: "Интерактивный степпер: как работает цикл и break",
+        stepperDesc: "Нажимай «Шаг вперёд», чтобы увидеть, как меняются переменные и как срабатывает досрочный выход break.",
+        stepPrev: "← Назад",
+        stepNext: "Шаг вперёд →",
+        stepReset: "Сброс",
+        sim1Title: "Тренажёр: «Угадай число: Битва с ИИ»",
+        sim1Desc: "Сыграй прямо в браузере, чтобы прочувствовать логику уровней сложности, крайних значений (1 и 100) и подсказок «Больше / Меньше».",
+        diffEasy: "Лёгкий (10 попыток)",
+        diffHard: "Сложный (5 попыток)",
+        newGameBtn: "Новая игра",
+        statLeft: "Осталось попыток",
+        statUsed: "Сделано попыток",
+        statRange: "Диапазон поиска",
+        enterGuessLbl: "Введите число от 1 до 100:",
+        checkBtn: "Проверить",
+        consoleLogTitle: "Лог работы программы (как в консоли IntelliJ IDEA):",
+        task1Title: "Практическое задание 1 (индивидуальное)",
+        task1Intro: "Создай в IntelliJ IDEA проект и напиши в классе public class Main игру «Угадай число: Битва с ИИ»:",
+        sim2Title: "Тренажёр: режим «Реванш» и система званий",
+        sim2Desc: "Попробуй сыграть несколько раундов подряд без перезапуска. Посмотри, какое звание присваивает программа в зависимости от количества попыток.",
+        rank1Name: "🔮 Экстрасенс",
+        rank1Rule: "Победа за 1–3 попытки",
+        rank2Name: "🎯 Опытный игрок",
+        rank2Rule: "Победа за 4–6 попыток",
+        rank3Name: "🌱 Новичок",
+        rank3Rule: "Победа за 7–10 попыток",
+        statRound: "Текущий раунд",
+        statWins: "Побед в серии",
+        statRank: "Последнее звание",
+        g2GuessLbl: "Ваш вариант (1–100, максимум 10 попыток):",
+        rematchYes: "🔁 Реванш (да)",
+        rematchNo: "⏹ Завершить (нет)",
+        g2LogTitle: "Журнал внешнего цикла do-while и званий:",
+        task2Title: "Практическое задание 2: доработка игры",
+        task2Intro: "Улучши свою программу из задания 1 в Main.java, добавив два новых блока:",
+        quizTitle: "Итоговый тест (20 вопросов)",
+        quizDesc: "Выбери по одному верному ответу в каждом вопросе и нажми «Проверить тест». Балл автоматически подставится во вкладку «5. Отчет и Сдача».",
+        quizScoreLbl: "Результат теста:",
+        gradeQuizBtn: "Проверить тест",
+        resetQuizBtn: "Сбросить",
+        goReportBtn: "Перейти к отчёту →",
+        repTitle: "Отчёт по лабораторной работе",
+        repDesc: "Заполни ФИО и группу. Балл за тест подставляется автоматически после прохождения вкладки 4.",
+        repFioLbl: "ФИО студента:",
+        repGroupLbl: "Группа:",
+        repScoreLbl: "Балл за итоговый тест:",
+        repCopyBtn: "📋 Скопировать текст (iOS / Android)",
+        repDlBtn: "⬇ Скачать отчёт (.html)",
+        repPrintBtn: "🖨 Печать / PDF",
+        iosTitle: "Памятка для iPhone Safari (сдача отчёта)",
+        iosText: "1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скопировать текст» и вставь в чат/портал преподавателю, либо нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».",
+        notTaken: "Не пройден (0 / 20)",
+        pageDownloaded: "Файл java_lab_guess_number.html скачан!",
+        reportDownloaded: "Отчёт (.html) скачан!",
+        reportCopied: "Текст отчёта скопирован!",
+        quizDoneToast: "Тест проверен! Результат перенесён в отчёт.",
+        fillFioWarn: "Введите ФИО и группу перед скачиванием или копированием."
+      },
+      kz: {
+        backMenu: "← Барлық лабтар",
+        badgeLevel: "Базалық деңгей",
+        downloadHtml: ".html жүктеу",
+        heroTitle: "Ойын практикумы: «Санды тап» ойынын әзірлеу",
+        heroDesc: "IntelliJ IDEA ортасындағы (public class Main) Java бойынша жеке зертханалық жұмыс. Ойын циклінің архитектурасын, 1–100 аралығындағы кездейсоқ санды, «Көбірек / Азырақ» кеңестерін, break арқылы шығуды, күрделілік деңгейлерін, «Реванш» режимін және атақтар жүйесін меңгереміз.",
+        tab1: "1. Толық дәріс",
+        tab2: "2. Негізгі ойын",
+        tab3: "3. Реванш және атақтар",
+        tab4: "4. Қорытынды тест",
+        tab5: "5. Есеп және тапсыру",
+        lecArchTitle: "Java-дағы «Санды тап» ойынының архитектурасы",
+        lecArchIntro: "Кез келген консольдық ойын қарапайым схема бойынша құрылады: деректерді дайындау → ойын циклі → жеңіс шартын тексеру → аяқтау. Барлық жұмыс IntelliJ IDEA-да бір ғана public class Main класында жеке орындалады.",
+        lecAnalogyTitle: "Өмірлік аналогия: «Суық — Ыстық» ойыны",
+        lecAnalogyText: "Досың кітаптан 1-ден 100-ге дейін бір бетті жасырды деп елестет. Сен 50 дейсің. Ол «Көбірек!» дейді — демек 1–50 беттерін бірден алып тастауға болады. Әр кеңес іздеуді екі есе қысқартады, ал сан сәйкес келгенде бірден тоқтайсыңдар (Java-да бұл break командасы).",
+        lecPart1Title: "1. 1-ден 100-ге дейін сан жасыру",
+        lecPart1Text: "Random класы кездейсоқ сандар береді. random.nextInt(100) әдісі 0-ден 99-ға дейін қайтарады, сондықтан дәл 1–100 диапазонын алу үшін әрқашан + 1 қосамыз.",
+        lecPart2Title: "2. Ойын циклі және әрекеттер санағышы",
+        lecPart2Text: "while (attempts < maxAttempts) циклі ойыншының әрекеттері таусылғанша сан енгізуді қайталайды. Әр қадамда санағышты арттырамыз: attempts++;.",
+        lecPart3Title: "3. «Көбірек / Азырақ» кеңестері және break",
+        lecPart3Text: "if / else if / else құрылымы ойыншы енгізген санды жасырын санмен салыстырады. Егер сандар тең болса — құттықтау шығарып, циклден бірден шығу үшін break; жазамыз.",
+        lecPart4Title: "4. «Реванш» режимі және атақтар",
+        lecPart4Text: "Сыртқы do { ... } while (again.equalsIgnoreCase(\"иә\")); циклі бағдарламаны қайта іске қоспай-ақ қайта ойнауға мүмкіндік береді, ал attempts мәніне қарап атақ («Экстрасенс» немесе «Жаңадан бастаушы») беріледі.",
+        lecCodeTitle: "Базалық код үлгісі (IntelliJ IDEA, public class Main)",
+        lecCodeDesc: "Бағдарламаның ең қарапайым әрі таза нұсқасы. Оны Main.java файлына көшіріп, жасыл Run батырмасымен іске қос.",
+        copyBtn: "Көшіру",
+        copiedToast: "Алмасу буферіне көшірілді!",
+        lecMistakesTitle: "Жаңадан бастаушылардың жиі қателері",
+        m1Title: "1-қате: + 1 қоспай nextInt(100) жазу",
+        m1Text: "random.nextInt(100) ешқашан 100 бермейді, бірақ 0 беруі мүмкін. Дұрысы: random.nextInt(100) + 1.",
+        m2Title: "2-қате: Жеңгенде break жазуды ұмыту",
+        m2Text: "Егер break; жазбасаң, бағдарлама ойыншыны құттықтайды, бірақ барлық әрекет таусылғанша сан сұрай береді.",
+        m3Title: "3-қате: Жолдарды == арқылы салыстыру",
+        m3Text: "«Реванш» режимінде again == \"иә\" деп жазуға болмайды. Java-да жолдарды әрқашан again.equalsIgnoreCase(\"иә\") арқылы салыстырады.",
+        m4Title: "4-қате: 1 және 100 шекараларын тексермеу",
+        m4Text: "Ойыншы 0 немесе 150 енгізсе, әрекетті босқа жұмсамай, if (guess < 1 || guess > 100) арқылы ескерткен дұрыс.",
+        stepperTitle: "Интерактивті степпер: цикл мен break қалай жұмыс істейді",
+        stepperDesc: "Айнымалылардың қалай өзгеретінін және break командасының циклді қалай тоқтататынын көру үшін «Алға қадам» батырмасын бас.",
+        stepPrev: "← Артқа",
+        stepNext: "Алға қадам →",
+        stepReset: "Қалпына келтіру",
+        sim1Title: "Тренажёр: «Санды тап: ЖИ-мен шайқас»",
+        sim1Desc: "Күрделілік деңгейлерін, шеткі мәндерді (1 және 100) және «Көбірек / Азырақ» кеңестерін сезіну үшін дәл браузерде ойнап көр.",
+        diffEasy: "Жеңіл (10 әрекет)",
+        diffHard: "Күрделі (5 әрекет)",
+        newGameBtn: "Жаңа ойын",
+        statLeft: "Қалған әрекеттер",
+        statUsed: "Жасалған әрекеттер",
+        statRange: "Іздеу диапазоны",
+        enterGuessLbl: "1-ден 100-ге дейін сан енгізіңіз:",
+        checkBtn: "Тексеру",
+        consoleLogTitle: "Бағдарлама логы (IntelliJ IDEA консоліндегідей):",
+        task1Title: "1-практикалық тапсырма (жеке)",
+        task1Intro: "IntelliJ IDEA-да жоба ашып, public class Main класында «Санды тап: ЖИ-мен шайқас» ойынын жаз:",
+        sim2Title: "Тренажёр: «Реванш» режимі және атақтар жүйесі",
+        sim2Desc: "Бағдарламаны қайта қоспай-ақ қатарынан бірнеше раунд ойнап көр. Әрекет санына қарай бағдарлама қандай атақ беретінін бақыла.",
+        rank1Name: "🔮 Экстрасенс",
+        rank1Rule: "1–3 әрекетте жеңіс",
+        rank2Name: "🎯 Тәжірибелі ойыншы",
+        rank2Rule: "4–6 әрекетте жеңіс",
+        rank3Name: "🌱 Жаңадан бастаушы",
+        rank3Rule: "7–10 әрекетте жеңіс",
+        statRound: "Ағымдағы раунд",
+        statWins: "Сериядағы жеңістер",
+        statRank: "Соңғы атақ",
+        g2GuessLbl: "Сіздің нұсқаңыз (1–100, ең көбі 10 әрекет):",
+        rematchYes: "🔁 Реванш (иә)",
+        rematchNo: "⏹ Аяқтау (жоқ)",
+        g2LogTitle: "Сыртқы do-while циклі мен атақтар журналы:",
+        task2Title: "2-практикалық тапсырма: ойынды жетілдіру",
+        task2Intro: "1-тапсырмадағы Main.java бағдарламасын екі жаңа блок қосып жетілдір:",
+        quizTitle: "Қорытынды тест (20 сұрақ)",
+        quizDesc: "Әр сұрақтан бір дұрыс жауапты таңдап, «Тестті тексеру» батырмасын бас. Ұпай «5. Есеп және тапсыру» қойындысына автоматты түрде түседі.",
+        quizScoreLbl: "Тест нәтижесі:",
+        gradeQuizBtn: "Тестті тексеру",
+        resetQuizBtn: "Тазалау",
+        goReportBtn: "Есепке өту →",
+        repTitle: "Зертханалық жұмыс бойынша есеп",
+        repDesc: "Аты-жөнің мен тобыңды толтыр. Тест ұпайы 4-қойындыны өткен соң автоматты түрде қойылады.",
+        repFioLbl: "Студенттің Аты-жөні:",
+        repGroupLbl: "Топ:",
+        repScoreLbl: "Қорытынды тест ұпайы:",
+        repCopyBtn: "📋 Мәтінді көшіру (iOS / Android)",
+        repDlBtn: "⬇ Есепті жүктеу (.html)",
+        repPrintBtn: "🖨 Басып шығару / PDF",
+        iosTitle: "iPhone Safari нұсқаулығы (есепті тапсыру)",
+        iosText: "1) 4-қойындыда тестті өт. 2) Аты-жөнің мен тобыңды жаз. 3) «Мәтінді көшіру» басып оқытушыға жібер, немесе «Басып шығару / PDF» → алдын ала қарауды екі саусақпен үлкейт → «Бөлісу» → «Файлдарға сақтау».",
+        notTaken: "Өтілмеген (0 / 20)",
+        pageDownloaded: "java_lab_guess_number.html файлы жүктелді!",
+        reportDownloaded: "Есеп (.html) жүктелді!",
+        reportCopied: "Есеп мәтіні көшірілді!",
+        quizDoneToast: "Тест тексерілді! Нәтиже есепке түсті.",
+        fillFioWarn: "Жүктеу немесе көшіру алдында Аты-жөніңіз бен тобыңызды жазыңыз."
+      }
+    };
+
+    /* ===================== CODE SAMPLES (RU / KZ) ===================== */
+    var CODES = {
+      ru: {
+        lec1:
+`import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+
+        int secret = random.nextInt(100) + 1; // число от 1 до 100
+        int maxAttempts = 10;
+        int attempts = 0;
+        boolean won = false;
+
+        System.out.println("=== ИГРА: УГАДАЙ ЧИСЛО (1–100) ===");
+        System.out.println("У вас есть " + maxAttempts + " попыток.");
+
+        while (attempts < maxAttempts) {
+            System.out.print("Попытка #" + (attempts + 1) + ". Введите число: ");
+            int guess = scanner.nextInt();
+
+            if (guess < 1 || guess > 100) {
+                System.out.println("Ошибка! Вводите только от 1 до 100.");
+                continue;
+            }
+
+            attempts++;
+
+            if (guess == secret) {
+                System.out.println("Победа! Вы угадали число за " + attempts + " попыток!");
+                won = true;
+                break; // досрочный выход из цикла
+            } else if (guess < secret) {
+                System.out.println("Подсказка: Больше!");
+            } else {
+                System.out.println("Подсказка: Меньше!");
+            }
+        }
+
+        if (!won) {
+            System.out.println("Попытки закончились. Загаданное число: " + secret);
+        }
+    }
+}`,
+        task1:
+`import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+
+        System.out.println("=== УГАДАЙ ЧИСЛО: БИТВА С ИИ ===");
+        System.out.println("Правила: ИИ загадывает число от 1 до 100.");
+        System.out.println("Выберите сложность: 1 — Лёгкий (10 попыток), 2 — Сложный (5 попыток)");
+        int level = scanner.nextInt();
+
+        int maxAttempts = (level == 2) ? 5 : 10;
+        int secret = random.nextInt(100) + 1;
+        int attempts = 0;
+        boolean won = false;
+
+        while (attempts < maxAttempts) {
+            System.out.print("Введите число (1–100): ");
+            int guess = scanner.nextInt();
+
+            if (guess < 1 || guess > 100) {
+                System.out.println("Введите число строго от 1 до 100!");
+                continue;
+            }
+
+            attempts++;
+
+            if (guess == secret) {
+                System.out.println("Вы победили ИИ за " + attempts + " попыток!");
+                won = true;
+                break;
+            } else if (guess < secret) {
+                System.out.println("Больше!");
+            } else {
+                System.out.println("Меньше!");
+            }
+        }
+
+        if (!won) {
+            System.out.println("ИИ победил! Было загадано: " + secret);
+        }
+    }
+}`,
+        task2:
+`import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+        String again;
+
+        do {
+            int secret = random.nextInt(100) + 1;
+            int maxAttempts = 10;
+            int attempts = 0;
+            boolean won = false;
+
+            System.out.println("\\n=== НОВЫЙ РАУНД: УГАДАЙ ЧИСЛО ===");
+
+            while (attempts < maxAttempts) {
+                System.out.print("Попытка #" + (attempts + 1) + ": ");
+                int guess = scanner.nextInt();
+
+                if (guess < 1 || guess > 100) {
+                    System.out.println("Только числа от 1 до 100!");
+                    continue;
+                }
+
+                attempts++;
+
+                if (guess == secret) {
+                    won = true;
+                    System.out.println("Победа за " + attempts + " попыток!");
+                    break;
+                } else if (guess < secret) {
+                    System.out.println("Больше!");
+                } else {
+                    System.out.println("Меньше!");
+                }
+            }
+
+            if (won) {
+                if (attempts <= 3) {
+                    System.out.println("Ваше звание: Экстрасенс!");
+                } else if (attempts <= 6) {
+                    System.out.println("Ваше звание: Опытный игрок!");
+                } else {
+                    System.out.println("Ваше звание: Новичок!");
+                }
+            } else {
+                System.out.println("Вы проиграли. Число было: " + secret);
+            }
+
+            System.out.print("Реванш? Введите 'да' для новой игры: ");
+            again = scanner.next();
+        } while (again.equalsIgnoreCase("да"));
+
+        System.out.println("Спасибо за игру!");
+    }
+}`
+      },
+      kz: {
+        lec1:
+`import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+
+        int secret = random.nextInt(100) + 1; // 1-ден 100-ге дейінгі сан
+        int maxAttempts = 10;
+        int attempts = 0;
+        boolean won = false;
+
+        System.out.println("=== ОЙЫН: САНДЫ ТАП (1–100) ===");
+        System.out.println("Сізде " + maxAttempts + " әрекет бар.");
+
+        while (attempts < maxAttempts) {
+            System.out.print("#" + (attempts + 1) + " әрекет. Сан енгізіңіз: ");
+            int guess = scanner.nextInt();
+
+            if (guess < 1 || guess > 100) {
+                System.out.println("Қате! Тек 1-ден 100-ге дейін енгізіңіз.");
+                continue;
+            }
+
+            attempts++;
+
+            if (guess == secret) {
+                System.out.println("Жеңіс! Сіз санды " + attempts + " әрекетте таптыңыз!");
+                won = true;
+                break; // циклден мерзімінен бұрын шығу
+            } else if (guess < secret) {
+                System.out.println("Кеңес: Көбірек!");
+            } else {
+                System.out.println("Кеңес: Азырақ!");
+            }
+        }
+
+        if (!won) {
+            System.out.println("Әрекеттер таусылды. Жасырылған сан: " + secret);
+        }
+    }
+}`,
+        task1:
+`import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+
+        System.out.println("=== САНДЫ ТАП: ЖИ-МЕН ШАЙҚАС ===");
+        System.out.println("Ереже: ЖИ 1-ден 100-ге дейін сан жасырады.");
+        System.out.println("Деңгейді таңдаңыз: 1 — Жеңіл (10 әрекет), 2 — Күрделі (5 әрекет)");
+        int level = scanner.nextInt();
+
+        int maxAttempts = (level == 2) ? 5 : 10;
+        int secret = random.nextInt(100) + 1;
+        int attempts = 0;
+        boolean won = false;
+
+        while (attempts < maxAttempts) {
+            System.out.print("Сан енгізіңіз (1–100): ");
+            int guess = scanner.nextInt();
+
+            if (guess < 1 || guess > 100) {
+                System.out.println("Тек 1-ден 100-ге дейінгі сан енгізіңіз!");
+                continue;
+            }
+
+            attempts++;
+
+            if (guess == secret) {
+                System.out.println("Сіз ЖИ-ді " + attempts + " әрекетте жеңдіңіз!");
+                won = true;
+                break;
+            } else if (guess < secret) {
+                System.out.println("Көбірек!");
+            } else {
+                System.out.println("Азырақ!");
+            }
+        }
+
+        if (!won) {
+            System.out.println("ЖИ жеңді! Жасырылған сан: " + secret);
+        }
+    }
+}`,
+        task2:
+`import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+        String again;
+
+        do {
+            int secret = random.nextInt(100) + 1;
+            int maxAttempts = 10;
+            int attempts = 0;
+            boolean won = false;
+
+            System.out.println("\\n=== ЖАҢА РАУНД: САНДЫ ТАП ===");
+
+            while (attempts < maxAttempts) {
+                System.out.print("#" + (attempts + 1) + " әрекет: ");
+                int guess = scanner.nextInt();
+
+                if (guess < 1 || guess > 100) {
+                    System.out.println("Тек 1-ден 100-ге дейін!");
+                    continue;
+                }
+
+                attempts++;
+
+                if (guess == secret) {
+                    won = true;
+                    System.out.println(attempts + " әрекетте жеңіс!");
+                    break;
+                } else if (guess < secret) {
+                    System.out.println("Көбірек!");
+                } else {
+                    System.out.println("Азырақ!");
+                }
+            }
+
+            if (won) {
+                if (attempts <= 3) {
+                    System.out.println("Сіздің атағыңыз: Экстрасенс!");
+                } else if (attempts <= 6) {
+                    System.out.println("Сіздің атағыңыз: Тәжірибелі ойыншы!");
+                } else {
+                    System.out.println("Сіздің атағыңыз: Жаңадан бастаушы!");
+                }
+            } else {
+                System.out.println("Сіз ұтылдыңыз. Жасырылған сан: " + secret);
+            }
+
+            System.out.print("Реванш? Қайта ойнау үшін 'иә' деп жазыңыз: ");
+            again = scanner.next();
+        } while (again.equalsIgnoreCase("иә"));
+
+        System.out.println("Ойын үшін рақмет!");
+    }
+}`
+      }
+    };
+
+    var TASK_LISTS = {
+      ru: {
+        t1: [
+          "Выведи на старте понятные правила игры (диапазон 1–100 и количество попыток).",
+          "Сделай выбор сложности: 1 — Лёгкий (10 попыток), 2 — Сложный (5 попыток).",
+          "Загадай случайное число: int secret = random.nextInt(100) + 1;.",
+          "Собери игровой цикл while со счётчиком attempts, подсказками «Больше / Меньше» и выходом через break.",
+          "Протестируй крайние значения (введи 1, 100, а также 0 и 101) — программа не должна ломаться."
+        ],
+        t2: [
+          "Оберни игру во внешний цикл do { ... } while (again.equalsIgnoreCase(\"да\")); для режима «Реванш» без перезапуска программы.",
+          "После победы выведи звание студента: 1–3 попытки — «Экстрасенс», 4–6 — «Опытный игрок», 7–10 — «Новичок».",
+          "Убедись, что в новом раунде сбрасываются attempts = 0, won = false и загадывается новое число secret."
+        ]
+      },
+      kz: {
+        t1: [
+          "Басында түсінікті ойын ережелерін шығар (1–100 диапазоны және әрекет саны).",
+          "Күрделілік таңдауын жаса: 1 — Жеңіл (10 әрекет), 2 — Күрделі (5 әрекет).",
+          "Кездейсоқ сан жасыр: int secret = random.nextInt(100) + 1;.",
+          "attempts санағышы, «Көбірек / Азырақ» кеңестері және break арқылы шығуы бар while циклін құрастыр.",
+          "Шеткі мәндерді тексер (1, 100, сондай-ақ 0 мен 101 енгіз) — бағдарлама қате бермеуі керек."
+        ],
+        t2: [
+          "Бағдарламаны қайта іске қоспай ойнау («Реванш») үшін ойынды do { ... } while (again.equalsIgnoreCase(\"иә\")); сыртқы цикліне сал.",
+          "Жеңістен кейін атақ шығар: 1–3 әрекет — «Экстрасенс», 4–6 — «Тәжірибелі ойыншы», 7–10 — «Жаңадан бастаушы».",
+          "Жаңа раундта attempts = 0, won = false қалпына келіп, жаңа secret саны жасырылатынына көз жеткіз."
+        ]
+      }
+    };
+
+    /* ===================== STEPPER DATA ===================== */
+    var TRACE_LINES = [
+      "1  int secret = 64;",
+      "2  int attempts = 0, maxAttempts = 5;",
+      "3  boolean won = false;",
+      "4  while (attempts < maxAttempts) {",
+      "5      int guess = scanner.nextInt();",
+      "6      attempts++;",
+      "7      if (guess == secret) {",
+      "8          won = true; break;",
+      "9      } else if (guess < secret) {",
+      "10         System.out.println(\"Больше!\");",
+      "11     } else {",
+      "12         System.out.println(\"Меньше!\");",
+      "13     }",
+      "14 }"
+    ];
+
+    var TRACE_STEPS = [
+      {
+        line: 0, secret: "64", guess: "—", attempts: 0, won: "false",
+        console: "> Старт программы...",
+        ru: "Компьютер загадал случайное число secret = 64 (от 1 до 100).",
+        kz: "Компьютер 1-ден 100-ге дейін кездейсоқ secret = 64 санын жасырды."
+      },
+      {
+        line: 3, secret: "64", guess: "—", attempts: 0, won: "false",
+        console: "> Старт программы...\n> Вход в цикл while (0 < 5 -> true)",
+        ru: "Проверяем условие цикла: attempts (0) < maxAttempts (5) — истинно, заходим внутрь.",
+        kz: "Цикл шартын тексереміз: attempts (0) < maxAttempts (5) — ақиқат, циклге кіреміз."
+      },
+      {
+        line: 5, secret: "64", guess: "50", attempts: 1, won: "false",
+        console: "> Ввод игрока: 50\n> attempts стал равен 1",
+        ru: "Игрок ввёл 50. Счётчик attempts увеличился на 1.",
+        kz: "Ойыншы 50 енгізді. attempts санағышы 1-ге артты."
+      },
+      {
+        line: 9, secret: "64", guess: "50", attempts: 1, won: "false",
+        console: "> Ввод игрока: 50\n> Больше!",
+        ru: "50 < 64 — сработала ветка else if. Программа подсказывает «Больше!».",
+        kz: "50 < 64 — else if тармағы іске қосылды. Бағдарлама «Көбірек!» деп кеңес береді."
+      },
+      {
+        line: 5, secret: "64", guess: "75", attempts: 2, won: "false",
+        console: "> Ввод игрока: 50 -> Больше!\n> Ввод игрока: 75 (attempts = 2)",
+        ru: "Второй ход: игрок ввёл 75. Счётчик attempts = 2.",
+        kz: "Екінші жүріс: ойыншы 75 енгізді. attempts = 2."
+      },
+      {
+        line: 11, secret: "64", guess: "75", attempts: 2, won: "false",
+        console: "> Ввод игрока: 50 -> Больше!\n> Ввод игрока: 75 -> Меньше!",
+        ru: "75 > 64 — сработала ветка else. Программа подсказывает «Меньше!».",
+        kz: "75 > 64 — else тармағы іске қосылды. Бағдарлама «Азырақ!» деп кеңес береді."
+      },
+      {
+        line: 7, secret: "64", guess: "64", attempts: 3, won: "true",
+        console: "> Ввод игрока: 50 -> Больше!\n> Ввод игрока: 75 -> Меньше!\n> Ввод игрока: 64 -> ПОБЕДА! (break)",
+        ru: "Третий ход: 64 == 64! Флаг won = true, а команда break мгновенно прерывает цикл while.",
+        kz: "Үшінші жүріс: 64 == 64! won = true болады, ал break командасы while циклін бірден тоқтатады."
+      }
+    ];
+    var stepIdx = 0;
+
+    /* ===================== QUIZ DATA (20 QUESTIONS, BALANCED A/B/C/D = 5 EACH) ===================== */
+    // Correct answers distribution: 0(A): 5, 1(B): 5, 2(C): 5, 3(D): 5
+    var QUIZ = [
+      {
+        ans: 0,
+        ru: { q: "1. Как правильно загадать случайное целое число от 1 до 100 в Java?", opts: ["random.nextInt(100) + 1", "random.nextInt(100)", "random.nextInt(99)", "random.nextInt(101)"] },
+        kz: { q: "1. Java-да 1-ден 100-ге дейін кездейсоқ бүтін санды қалай дұрыс жасыруға болады?", opts: ["random.nextInt(100) + 1", "random.nextInt(100)", "random.nextInt(99)", "random.nextInt(101)"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "2. Какой диапазон чисел возвращает random.nextInt(100) без прибавления единицы?", opts: ["От 1 до 100", "От 0 до 99", "От 1 до 99", "От 0 до 100"] },
+        kz: { q: "2. Бірді қоспай жазылған random.nextInt(100) қандай сандар диапазонын қайтарады?", opts: ["1-ден 100-ге дейін", "0-ден 99-ға дейін", "1-ден 99-ға дейін", "0-ден 100-ге дейін"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "3. Какая команда немедленно прерывает цикл while при угадывании числа?", opts: ["stop;", "exit;", "break;", "return 0;"] },
+        kz: { q: "3. Санды тапқан кезде while циклін бірден тоқтататын команда қайсы?", opts: ["stop;", "exit;", "break;", "return 0;"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "4. Какой класс используется для чтения числа с клавиатуры в консоли?", opts: ["Random", "System", "String", "Scanner"] },
+        kz: { q: "4. Консольде пернетақтадан сан оқу үшін қай класс қолданылады?", opts: ["Random", "System", "String", "Scanner"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "5. Как называется главный класс и точка входа в базовых проектах IntelliJ IDEA?", opts: ["public class Main и public static void main", "public class Game и void start()", "class App и static main()", "public Main и run()"] },
+        kz: { q: "5. IntelliJ IDEA базалық жобаларында негізгі класс пен кіру нүктесі қалай аталады?", opts: ["public class Main және public static void main", "public class Game және void start()", "class App және static main()", "public Main және run()"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "6. Что произойдёт, если в игре забыть написать break; после победы?", opts: ["Программа не скомпилируется", "Цикл продолжит спрашивать числа, пока не кончатся попытки", "Компьютер перезагрузится", "Число изменится на 0"] },
+        kz: { q: "6. Жеңістен кейін break; жазуды ұмытып кетсе не болады?", opts: ["Бағдарлама компиляцияланбайды", "Цикл әрекеттер таусылғанша сан сұрай береді", "Компьютер қайта қосылады", "Сан 0-ге өзгереді"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "7. Какой метод Scanner считывает целое число, введённое игроком?", opts: ["scanner.nextLine()", "scanner.readInt()", "scanner.nextInt()", "scanner.getNumber()"] },
+        kz: { q: "7. Ойыншы енгізген бүтін санды Scanner-дің қай әдісі оқиды?", opts: ["scanner.nextLine()", "scanner.readInt()", "scanner.nextInt()", "scanner.getNumber()"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "8. Как правильно увеличить счётчик попыток attempts на 1?", opts: ["attempts == 1;", "attempts + 1;", "attempts = 1;", "attempts++;"] },
+        kz: { q: "8. attempts әрекет санағышын 1-ге арттырудың дұрыс жолы қайсы?", opts: ["attempts == 1;", "attempts + 1;", "attempts = 1;", "attempts++;"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "9. Какое условие проверяет, что введённое число меньше загаданного (подсказка «Больше»)?", opts: ["if (guess < secret)", "if (guess > secret)", "if (guess == secret)", "if (guess != secret)"] },
+        kz: { q: "9. Енгізілген сан жасырылған саннан кіші екенін («Көбірек!» кеңесі) қай шарт тексереді?", opts: ["if (guess < secret)", "if (guess > secret)", "if (guess == secret)", "if (guess != secret)"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "10. Сколько попыток даётся игроку на сложном уровне по условию задачи?", opts: ["10 попыток", "5 попыток", "3 попытки", "15 попыток"] },
+        kz: { q: "10. Есеп шарты бойынша күрделі деңгейде ойыншыға неше әрекет беріледі?", opts: ["10 әрекет", "5 әрекет", "3 әрекет", "15 әрекет"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "11. Как проверить, что число guess вышло за границы диапазона от 1 до 100?", opts: ["guess > 1 && guess < 100", "guess == 1 || guess == 100", "guess < 1 || guess > 100", "guess <= 100"] },
+        kz: { q: "11. guess саны 1-ден 100-ге дейінгі шекарадан шығып кеткенін қалай тексереді?", opts: ["guess > 1 && guess < 100", "guess == 1 || guess == 100", "guess < 1 || guess > 100", "guess <= 100"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "12. Что делает оператор continue; при неверном вводе (например, 0 или 150)?", opts: ["Завершает всю программу", "Удаляет переменную secret", "Засчитывает победу", "Пропускает остаток шага и сразу переходит к следующей итерации цикла"] },
+        kz: { q: "12. Қате енгізу кезінде (мысалы, 0 немесе 150) continue; операторы не істейді?", opts: ["Бүкіл бағдарламаны аяқтайды", "secret айнымалысын өшіреді", "Жеңісті есептейді", "Қадамның қалғанын өткізіп, циклдің келесі итерациясына өтеді"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "13. Какой цикл удобнее всего использовать для режима «Реванш» (сыграть минимум 1 раз)?", opts: ["do { ... } while (...);", "switch (...)", "if (...) else", "import java.util.*"] },
+        kz: { q: "13. «Реванш» режимі (кем дегенде 1 рет ойнау) үшін қай цикл ең ыңғайлы?", opts: ["do { ... } while (...);", "switch (...)", "if (...) else", "import java.util.*"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "14. Как в Java правильно сравнить строку ответа пользователя again со словом \"да\"?", opts: ["again == \"да\"", "again.equalsIgnoreCase(\"да\")", "again = \"да\"", "again != \"да\""] },
+        kz: { q: "14. Java-да пайдаланушының again жауап жолын «иә» сөзімен қалай дұрыс салыстырады?", opts: ["again == \"иә\"", "again.equalsIgnoreCase(\"иә\")", "again = \"иә\"", "again != \"иә\""] }
+      },
+      {
+        ans: 2,
+        ru: { q: "15. Зачем в игре нужна логическая переменная boolean won = false;?", opts: ["Чтобы хранить загаданное число", "Чтобы считать попытки", "Чтобы после цикла знать, угадал ли игрок число или проиграл", "Чтобы подключить Scanner"] },
+        kz: { q: "15. Ойында boolean won = false; логикалық айнымалысы не үшін керек?", opts: ["Жасырылған санды сақтау үшін", "Әрекеттерді санау үшін", "Циклден кейін ойыншының жеңгенін не ұтылғанын білу үшін", "Scanner-ді қосу үшін"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "16. Какое звание получит игрок, если угадал число за 2 попытки?", opts: ["Новичок", "Проигравший", "Наблюдатель", "Экстрасенс"] },
+        kz: { q: "16. Ойыншы санды 2 әрекетте тапса, қандай атақ алады?", opts: ["Жаңадан бастаушы", "Ұтылған", "Бақылаушы", "Экстрасенс"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "17. Что нужно обязательно сбросить в начале нового раунда в режиме «Реванш»?", opts: ["Сгенерировать новый secret, обнулить attempts = 0 и won = false", "Закрыть IntelliJ IDEA", "Удалить Scanner", "Ничего сбрасывать не нужно"] },
+        kz: { q: "17. «Реванш» режимінде жаңа раунд басында нені міндетті түрде қалпына келтіру керек?", opts: ["Жаңа secret жасау, attempts = 0 және won = false ету", "IntelliJ IDEA-ны жабу", "Scanner-ді өшіру", "Ештеңені қалпына келтіру керек емес"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "18. Какой пакет нужно импортировать, чтобы использовать класс Random?", opts: ["import java.math.Random;", "import java.util.Random;", "import java.io.Random;", "import java.lang.Random;"] },
+        kz: { q: "18. Random класын қолдану үшін қай пакетті импорттау керек?", opts: ["import java.math.Random;", "import java.util.Random;", "import java.io.Random;", "import java.lang.Random;"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "19. Почему важно проверять крайние значения 1 и 100 при тестировании игры?", opts: ["Потому что 1 и 100 запрещены в Java", "Чтобы увеличить размер файла", "Чтобы убедиться, что оба граничных числа корректно принимаются игрой", "Чтобы пропустить цикл while"] },
+        kz: { q: "19. Ойынды тестілеу кезінде 1 және 100 шеткі мәндерін тексеру неліктен маңызды?", opts: ["Өйткені 1 мен 100-ге Java-да тыйым салынған", "Файл өлшемін үлкейту үшін", "Екі шекаралық санның да ойында дұрыс қабылданатынына көз жеткізу үшін", "while циклін өткізіп жіберу үшін"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "20. Какая стратегия позволяет почти всегда угадать число от 1 до 100 за 7 попыток?", opts: ["Называть числа по порядку: 1, 2, 3...", "Вводить только чётные числа", "Вводить случайные числа наугад", "Делить текущий диапазон пополам (начинать с 50)"] },
+        kz: { q: "20. 1-ден 100-ге дейінгі санды 7 әрекетте дерлік әрқашан табуға қай стратегия көмектеседі?", opts: ["Сандарды ретімен айту: 1, 2, 3...", "Тек жұп сандарды енгізу", "Кездейсоқ сандарды ойланбай енгізу", "Ағымдағы диапазонды қақ бөлу (50-ден бастау)"] }
+      }
+    ];
+
+    /* ===================== TOAST ===================== */
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.classList.remove("show"); }, 2600);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast(successMsg);
+        }).catch(function() {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(successMsg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* ===================== THEME & LANG ===================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      document.getElementById("btn-theme").textContent = currentTheme === "dark" ? "🌙" : "☀️";
+      safeSet("java_lab_theme", currentTheme);
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang === "kz" ? "kk" : "ru";
+      document.getElementById("btn-ru").classList.toggle("active", currentLang === "ru");
+      document.getElementById("btn-kz").classList.toggle("active", currentLang === "kz");
+      safeSet("java_lab_lang", currentLang);
+
+      var dict = I18N[currentLang];
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++) {
+        var key = nodes[i].getAttribute("data-i18n");
+        if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+      }
+
+      // Code blocks
+      document.getElementById("code-lecture-1").textContent = CODES[currentLang].lec1;
+      document.getElementById("code-task-1").textContent = CODES[currentLang].task1;
+      document.getElementById("code-task-2").textContent = CODES[currentLang].task2;
+
+      // Task lists
+      renderList("task1-list", TASK_LISTS[currentLang].t1);
+      renderList("task2-list", TASK_LISTS[currentLang].t2);
+
+      // Stepper
+      renderStepper();
+
+      // Quiz
+      renderQuiz();
+
+      // Report score label
+      updateReportScoreUI();
+    }
+
+    function renderList(id, items) {
+      var ul = document.getElementById(id);
+      ul.innerHTML = "";
+      for (var i = 0; i < items.length; i++) {
+        var li = document.createElement("li");
+        li.textContent = items[i];
+        ul.appendChild(li);
+      }
+    }
+
+    /* ===================== TABS ===================== */
+    function switchTab(tabId) {
+      var btns = document.querySelectorAll(".tab-btn");
+      var panels = document.querySelectorAll(".tab-panel");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabId);
+      }
+      for (var j = 0; j < panels.length; j++) {
+        panels[j].classList.toggle("active", panels[j].id === tabId);
+      }
+    }
+
+    /* ===================== STEPPER ===================== */
+    function renderStepper() {
+      var st = TRACE_STEPS[stepIdx];
+      var codeEl = document.getElementById("trace-code");
+      codeEl.innerHTML = "";
+      for (var i = 0; i < TRACE_LINES.length; i++) {
+        var div = document.createElement("div");
+        div.className = "trace-line" + (i === st.line ? " active" : "");
+        div.textContent = TRACE_LINES[i];
+        codeEl.appendChild(div);
+      }
+      document.getElementById("st-secret").textContent = st.secret;
+      document.getElementById("st-guess").textContent = st.guess;
+      document.getElementById("st-attempts").textContent = st.attempts;
+      document.getElementById("st-won").textContent = st.won;
+      document.getElementById("st-explain").textContent = currentLang === "kz" ? st.kz : st.ru;
+      document.getElementById("st-console").textContent = st.console;
+      document.getElementById("st-prev").disabled = stepIdx === 0;
+      document.getElementById("st-next").disabled = stepIdx === TRACE_STEPS.length - 1;
+    }
+
+    /* ===================== SIMULATOR 1 (CORE GAME) ===================== */
+    var g1 = { secret: 50, max: 10, used: 0, low: 1, high: 100, over: false, log: [] };
+
+    function initGame1(maxAttempts) {
+      g1.max = maxAttempts || g1.max;
+      g1.secret = Math.floor(Math.random() * 100) + 1;
+      g1.used = 0;
+      g1.low = 1;
+      g1.high = 100;
+      g1.over = false;
+      g1.log = [
+        currentLang === "kz"
+          ? "=== САНДЫ ТАП: ЖИ-МЕН ШАЙҚАС (" + g1.max + " әрекет) ==="
+          : "=== УГАДАЙ ЧИСЛО: БИТВА С ИИ (" + g1.max + " попыток) ===",
+        "int secret = random.nextInt(100) + 1; // [???]"
+      ];
+      document.getElementById("g1-input").value = "";
+      document.getElementById("g1-input").disabled = false;
+      document.getElementById("g1-submit").disabled = false;
+      setG1Status(
+        currentLang === "kz"
+          ? "ЖИ 1-ден 100-ге дейін сан жасырды. Алғашқы нұсқаңды енгіз!"
+          : "ИИ загадал число от 1 до 100. Введи свой первый вариант!",
+        ""
+      );
+      renderGame1();
+    }
+
+    function setG1Status(text, tone) {
+      var box = document.getElementById("g1-status");
+      box.className = "info-box" + (tone ? " " + tone : "");
+      box.textContent = text;
+    }
+
+    function renderGame1() {
+      document.getElementById("g1-left").textContent = Math.max(0, g1.max - g1.used);
+      document.getElementById("g1-used").textContent = g1.used;
+      document.getElementById("g1-range-txt").textContent = g1.low + " — " + g1.high;
+      var fill = document.getElementById("g1-fill");
+      fill.style.left = (g1.low - 1) + "%";
+      fill.style.width = Math.max(2, g1.high - g1.low + 1) + "%";
+      document.getElementById("g1-console").textContent = g1.log.join("\n");
+    }
+
+    function submitGame1(forcedVal) {
+      if (g1.over) return;
+      var inp = document.getElementById("g1-input");
+      var val = forcedVal !== undefined ? forcedVal : parseInt(inp.value, 10);
+      if (isNaN(val)) {
+        setG1Status(currentLang === "kz" ? "Бүтін сан енгізіңіз!" : "Введите целое число!", "amber");
+        return;
+      }
+      if (val < 1 || val > 100) {
+        g1.log.push("guess = " + val + " -> if (guess < 1 || guess > 100) continue;");
+        setG1Status(currentLang === "kz" ? "Қате! Тек 1-ден 100-ге дейінгі сан." : "Ошибка! Вводите только от 1 до 100.", "rose");
+        renderGame1();
+        return;
+      }
+
+      g1.used++;
+      if (val === g1.secret) {
+        g1.over = true;
+        g1.low = val; g1.high = val;
+        g1.log.push("#" + g1.used + ": guess = " + val + " == secret -> won = true; break;");
+        setG1Status(
+          currentLang === "kz"
+            ? "🎉 Жеңіс! Сіз " + g1.secret + " санын " + g1.used + " әрекетте таптыңыз (break іске қосылды)!"
+            : "🎉 Победа! Вы угадали число " + g1.secret + " за " + g1.used + " попыток (сработал break)!",
+          "emerald"
+        );
+        inp.disabled = true;
+        document.getElementById("g1-submit").disabled = true;
+      } else if (val < g1.secret) {
+        if (val + 1 > g1.low) g1.low = Math.min(100, val + 1);
+        g1.log.push("#" + g1.used + ": guess = " + val + " < secret -> " + (currentLang === "kz" ? "Көбірек!" : "Больше!"));
+        setG1Status(currentLang === "kz" ? "⬆️ Көбірек! Жасырылған сан " + val + "-ден үлкен." : "⬆️ Больше! Загаданное число больше " + val + ".", "");
+      } else {
+        if (val - 1 < g1.high) g1.high = Math.max(1, val - 1);
+        g1.log.push("#" + g1.used + ": guess = " + val + " > secret -> " + (currentLang === "kz" ? "Азырақ!" : "Меньше!"));
+        setG1Status(currentLang === "kz" ? "⬇️ Азырақ! Жасырылған сан " + val + "-ден кіші." : "⬇️ Меньше! Загаданное число меньше " + val + ".", "");
+      }
+
+      if (!g1.over && g1.used >= g1.max) {
+        g1.over = true;
+        g1.log.push("while (attempts < maxAttempts) -> false. secret = " + g1.secret);
+        setG1Status(
+          currentLang === "kz"
+            ? "💥 Әрекеттер таусылды! ЖИ жеңді. Жасырылған сан: " + g1.secret
+            : "💥 Попытки закончились! ИИ победил. Загаданное число: " + g1.secret,
+          "rose"
+        );
+        inp.disabled = true;
+        document.getElementById("g1-submit").disabled = true;
+      }
+
+      inp.value = "";
+      renderGame1();
+    }
+
+    /* ===================== SIMULATOR 2 (REMATCH & RANKS) ===================== */
+    var g2 = { round: 1, wins: 0, secret: 42, used: 0, max: 10, over: false, rank: "—", log: [] };
+
+    function startRound2(resetSeries) {
+      if (resetSeries) {
+        g2.round = 1;
+        g2.wins = 0;
+        g2.rank = "—";
+        g2.log = [];
+      }
+      g2.secret = Math.floor(Math.random() * 100) + 1;
+      g2.used = 0;
+      g2.over = false;
+      g2.log.push("--- do { // Раунд #" + g2.round + " (attempts = 0, won = false) ---");
+      document.getElementById("g2-input").disabled = false;
+      document.getElementById("g2-submit").disabled = false;
+      document.getElementById("g2-rematch").style.display = "none";
+      document.getElementById("g2-stop").style.display = "none";
+      setG2Status(
+        currentLang === "kz"
+          ? "Раунд #" + g2.round + " басталды! 1–100 аралығында сан тап."
+          : "Раунд #" + g2.round + " начался! Угадай число от 1 до 100.",
+        ""
+      );
+      renderGame2();
+    }
+
+    function setG2Status(text, tone) {
+      var box = document.getElementById("g2-status");
+      box.className = "info-box" + (tone ? " " + tone : "");
+      box.textContent = text;
+    }
+
+    function renderGame2() {
+      document.getElementById("g2-rounds").textContent = g2.round;
+      document.getElementById("g2-wins").textContent = g2.wins;
+      document.getElementById("g2-rank").textContent = g2.rank;
+      document.getElementById("g2-console").textContent = g2.log.join("\n");
+    }
+
+    function submitGame2() {
+      if (g2.over) return;
+      var inp = document.getElementById("g2-input");
+      var val = parseInt(inp.value, 10);
+      if (isNaN(val) || val < 1 || val > 100) {
+        setG2Status(currentLang === "kz" ? "1-ден 100-ге дейін бүтін сан енгіз!" : "Введи целое число от 1 до 100!", "amber");
+        return;
+      }
+
+      g2.used++;
+      if (val === g2.secret) {
+        g2.over = true;
+        g2.wins++;
+        if (g2.used <= 3) {
+          g2.rank = currentLang === "kz" ? "🔮 Экстрасенс" : "🔮 Экстрасенс";
+        } else if (g2.used <= 6) {
+          g2.rank = currentLang === "kz" ? "🎯 Тәжірибелі" : "🎯 Опытный игрок";
+        } else {
+          g2.rank = currentLang === "kz" ? "🌱 Бастаушы" : "🌱 Новичок";
+        }
+        g2.log.push("#" + g2.used + ": " + val + " == " + g2.secret + " -> break; Звание: " + g2.rank);
+        setG2Status(
+          currentLang === "kz"
+            ? "🏆 Жеңіс (" + g2.used + " әрекет)! Атағың: " + g2.rank + ". Реванш ойнайсың ба?"
+            : "🏆 Победа за " + g2.used + " попыток! Твоё звание: " + g2.rank + ". Сыграем реванш?",
+          "emerald"
+        );
+        endRound2Controls();
+      } else if (val < g2.secret) {
+        g2.log.push("#" + g2.used + ": " + val + " -> " + (currentLang === "kz" ? "Көбірек!" : "Больше!"));
+        setG2Status(currentLang === "kz" ? "⬆️ Көбірек! (Қалды: " + (g2.max - g2.used) + ")" : "⬆️ Больше! (Осталось: " + (g2.max - g2.used) + ")", "");
+      } else {
+        g2.log.push("#" + g2.used + ": " + val + " -> " + (currentLang === "kz" ? "Азырақ!" : "Меньше!"));
+        setG2Status(currentLang === "kz" ? "⬇️ Азырақ! (Қалды: " + (g2.max - g2.used) + ")" : "⬇️ Меньше! (Осталось: " + (g2.max - g2.used) + ")", "");
+      }
+
+      if (!g2.over && g2.used >= g2.max) {
+        g2.over = true;
+        g2.rank = currentLang === "kz" ? "🛡️ Сынақшы" : "🛡️ Испытатель";
+        g2.log.push("Попытки кончились. secret = " + g2.secret + ". Реванш? (да/нет)");
+        setG2Status(
+          currentLang === "kz"
+            ? "Әрекеттер таусылды (сан: " + g2.secret + "). Реванш ойнайсың ба?"
+            : "Попытки закончились (число: " + g2.secret + "). Попробуешь реванш?",
+          "rose"
+        );
+        endRound2Controls();
+      }
+
+      inp.value = "";
+      renderGame2();
+    }
+
+    function endRound2Controls() {
+      document.getElementById("g2-input").disabled = true;
+      document.getElementById("g2-submit").disabled = true;
+      document.getElementById("g2-rematch").style.display = "inline-flex";
+      document.getElementById("g2-stop").style.display = "inline-flex";
+    }
+
+    /* ===================== QUIZ ===================== */
+    function renderQuiz() {
+      var box = document.getElementById("quiz-container");
+      box.innerHTML = "";
+      for (var i = 0; i < QUIZ.length; i++) {
+        var item = QUIZ[i];
+        var t = item[currentLang];
+        var card = document.createElement("div");
+        card.className = "q-card";
+        if (quizGraded) {
+          card.classList.add(quizAnswers[i] === item.ans ? "correct" : "wrong");
+        }
+
+        var title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = t.q;
+        card.appendChild(title);
+
+        for (var j = 0; j < t.opts.length; j++) {
+          var lbl = document.createElement("label");
+          lbl.className = "q-opt";
+          var rad = document.createElement("input");
+          rad.type = "radio";
+          rad.name = "q_" + i;
+          rad.value = String(j);
+          rad.checked = quizAnswers[i] === j;
+          rad.disabled = quizGraded;
+          (function(qIndex, optIndex) {
+            rad.addEventListener("change", function() {
+              quizAnswers[qIndex] = optIndex;
+            });
+          })(i, j);
+
+          var span = document.createElement("span");
+          span.textContent = t.opts[j];
+          lbl.appendChild(rad);
+          lbl.appendChild(span);
+          card.appendChild(lbl);
+        }
+        box.appendChild(card);
+      }
+
+      var scoreEl = document.getElementById("quiz-score-display");
+      if (quizScore === null) {
+        scoreEl.textContent = "— / 20";
+      } else {
+        var pct = Math.round((quizScore / QUIZ.length) * 100);
+        scoreEl.textContent = quizScore + " / 20 (" + pct + "%)";
+      }
+    }
+
+    function gradeQuiz() {
+      var score = 0;
+      for (var i = 0; i < QUIZ.length; i++) {
+        if (quizAnswers[i] === QUIZ[i].ans) score++;
+      }
+      quizScore = score;
+      quizGraded = true;
+      renderQuiz();
+      updateReportScoreUI();
+      showToast(I18N[currentLang].quizDoneToast);
+    }
+
+    function resetQuiz() {
+      quizAnswers = {};
+      quizGraded = false;
+      quizScore = null;
+      renderQuiz();
+      updateReportScoreUI();
+    }
+
+    /* ===================== REPORT ===================== */
+    function updateReportScoreUI() {
+      var valEl = document.getElementById("rep-score-val");
+      var badgeEl = document.getElementById("rep-percent-badge");
+      if (quizScore === null) {
+        valEl.textContent = I18N[currentLang].notTaken;
+        badgeEl.textContent = "0%";
+      } else {
+        var pct = Math.round((quizScore / QUIZ.length) * 100);
+        valEl.textContent = quizScore + " / 20";
+        badgeEl.textContent = pct + "%";
+      }
+    }
+
+    function getReportData() {
+      var fio = document.getElementById("rep-fio").value.trim();
+      var group = document.getElementById("rep-group").value.trim();
+      var scoreStr = quizScore === null ? "0 / 20 (0%)" : quizScore + " / 20 (" + Math.round((quizScore / QUIZ.length) * 100) + "%)";
+      var dateStr = new Date().toLocaleDateString(currentLang === "kz" ? "kk-KZ" : "ru-RU");
+      return { fio: fio, group: group, scoreStr: scoreStr, dateStr: dateStr };
+    }
+
+    function buildReportPlainText() {
+      var d = getReportData();
+      if (currentLang === "kz") {
+        return [
+          "ЗЕРТХАНАЛЫҚ ЖҰМЫС ЕСЕБІ — JAVA",
+          "Тақырып: «Санды тап» ойынын әзірлеу",
+          "Аты-жөні: " + (d.fio || "—"),
+          "Топ: " + (d.group || "—"),
+          "Қорытынды тест ұпайы: " + d.scoreStr,
+          "Күні: " + d.dateStr
+        ].join("\n");
+      }
+      return [
+        "ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ — JAVA",
+        "Тема: Разработка игры «Угадай число»",
+        "ФИО: " + (d.fio || "—"),
+        "Группа: " + (d.group || "—"),
+        "Балл за итоговый тест: " + d.scoreStr,
+        "Дата: " + d.dateStr
+      ].join("\n");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function downloadReportHtml() {
+      var d = getReportData();
+      if (!d.fio || !d.group) {
+        showToast(I18N[currentLang].fillFioWarn);
+      }
+      var isKz = currentLang === "kz";
+      var html = "<!DOCTYPE html><html lang=\"" + (isKz ? "kk" : "ru") + "\"><head><meta charset=\"UTF-8\">"
+        + "<title>" + (isKz ? "Java есебі" : "Отчёт Java") + "</title>"
+        + "<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:680px;margin:32px auto;padding:24px;color:#111827;background:#f8fafc;}"
+        + ".box{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:24px;}"
+        + "h1{margin-top:0;color:#4f46e5;font-size:22px;} .row{padding:10px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;gap:12px;}"
+        + ".lbl{font-weight:700;color:#475569;} .val{font-weight:600;}</style></head><body><div class=\"box\">"
+        + "<h1>" + (isKz ? "Зертханалық жұмыс есебі (Java)" : "Отчёт по лабораторной работе (Java)") + "</h1>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Тақырып:" : "Тема:") + "</span><span class=\"val\">" + (isKz ? "«Санды тап» ойыны" : "Игра «Угадай число»") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Студент:" : "ФИО:") + "</span><span class=\"val\">" + escapeHtml(d.fio || "—") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Топ:" : "Группа:") + "</span><span class=\"val\">" + escapeHtml(d.group || "—") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Тест ұпайы:" : "Балл за тест:") + "</span><span class=\"val\">" + escapeHtml(d.scoreStr) + "</span></div>"
+        + "<div class=\"row\" style=\"border:none;\"><span class=\"lbl\">" + (isKz ? "Күні:" : "Дата:") + "</span><span class=\"val\">" + escapeHtml(d.dateStr) + "</span></div>"
+        + "</div></body></html>";
+
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_guess_number_report.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(I18N[currentLang].reportDownloaded);
+    }
+
+    /* ===================== DOWNLOAD CLEAN STANDALONE PAGE ===================== */
+    function downloadCleanPage() {
+      var clone = document.documentElement.cloneNode(true);
+      // Strip any technical/preview scripts not belonging to the portal
+      var scripts = clone.querySelectorAll("script");
+      for (var i = 0; i < scripts.length; i++) {
+        if (scripts[i].id !== "portal-script") {
+          scripts[i].parentNode.removeChild(scripts[i]);
+        }
+      }
+      var cleanHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      var blob = new Blob([cleanHtml], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_guess_number.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(I18N[currentLang].pageDownloaded);
+    }
+
+    /* ===================== EVENT WIRING ===================== */
+    document.getElementById("btn-ru").addEventListener("click", function() {
+      currentLang = "ru"; applyLanguage();
+    });
+    document.getElementById("btn-kz").addEventListener("click", function() {
+      currentLang = "kz"; applyLanguage();
+    });
+    document.getElementById("btn-theme").addEventListener("click", function() {
+      currentTheme = currentTheme === "light" ? "dark" : "light"; applyTheme();
+    });
+    document.getElementById("btn-download-page").addEventListener("click", downloadCleanPage);
+
+    var tabButtons = document.querySelectorAll(".tab-btn");
+    for (var t = 0; t < tabButtons.length; t++) {
+      tabButtons[t].addEventListener("click", function() {
+        switchTab(this.getAttribute("data-tab"));
+      });
+    }
+
+    var copyButtons = document.querySelectorAll(".copy-btn");
+    for (var c = 0; c < copyButtons.length; c++) {
+      copyButtons[c].addEventListener("click", function() {
+        var targetId = this.getAttribute("data-copy");
+        var codeEl = document.getElementById(targetId);
+        if (codeEl) copyText(codeEl.textContent, I18N[currentLang].copiedToast);
+      });
+    }
+
+    // Stepper controls
+    document.getElementById("st-prev").addEventListener("click", function() {
+      if (stepIdx > 0) { stepIdx--; renderStepper(); }
+    });
+    document.getElementById("st-next").addEventListener("click", function() {
+      if (stepIdx < TRACE_STEPS.length - 1) { stepIdx++; renderStepper(); }
+    });
+    document.getElementById("st-reset").addEventListener("click", function() {
+      stepIdx = 0; renderStepper();
+    });
+
+    // Simulator 1 controls
+    document.getElementById("g1-easy").addEventListener("click", function() { initGame1(10); });
+    document.getElementById("g1-hard").addEventListener("click", function() { initGame1(5); });
+    document.getElementById("g1-restart").addEventListener("click", function() { initGame1(g1.max); });
+    document.getElementById("g1-submit").addEventListener("click", function() { submitGame1(); });
+    document.getElementById("g1-edge-1").addEventListener("click", function() { submitGame1(1); });
+    document.getElementById("g1-edge-100").addEventListener("click", function() { submitGame1(100); });
+    document.getElementById("g1-input").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") submitGame1();
+    });
+
+    // Simulator 2 controls
+    document.getElementById("g2-submit").addEventListener("click", submitGame2);
+    document.getElementById("g2-input").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") submitGame2();
+    });
+    document.getElementById("g2-rematch").addEventListener("click", function() {
+      g2.log.push("again = \"да\" -> equalsIgnoreCase(\"да\") == true (новый раунд!)");
+      g2.round++;
+      startRound2(false);
+    });
+    document.getElementById("g2-stop").addEventListener("click", function() {
+      g2.log.push("again = \"нет\" -> выход из цикла do-while. Спасибо за игру!");
+      document.getElementById("g2-rematch").style.display = "none";
+      document.getElementById("g2-stop").style.display = "none";
+      setG2Status(
+        currentLang === "kz"
+          ? "Серия аяқталды! Барлық жеңістер: " + g2.wins + ". Жаңадан бастау үшін бетті жаңартыңыз немесе Реванш түймесін басыңыз."
+          : "Серия завершена! Всего побед: " + g2.wins + ". Отличная работа!",
+        "emerald"
+      );
+      renderGame2();
+    });
+
+    // Quiz controls
+    document.getElementById("btn-grade-quiz").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-grade-quiz-bottom").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-reset-quiz").addEventListener("click", resetQuiz);
+    document.getElementById("btn-go-report").addEventListener("click", function() {
+      switchTab("tab-5");
+    });
+
+    // Report controls
+    document.getElementById("btn-copy-report").addEventListener("click", function() {
+      var d = getReportData();
+      if (!d.fio || !d.group) showToast(I18N[currentLang].fillFioWarn);
+      copyText(buildReportPlainText(), I18N[currentLang].reportCopied);
+    });
+    document.getElementById("btn-dl-report").addEventListener("click", downloadReportHtml);
+    document.getElementById("btn-print-report").addEventListener("click", function() {
+      window.print();
+    });
+
+    /* ===================== INIT ===================== */
+    applyTheme();
+    applyLanguage();
+    initGame1(10);
+    startRound2(true);
+  })();
+  </script>
+
+</body></html>
