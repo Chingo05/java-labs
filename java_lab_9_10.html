@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Java Lab 9–10 — Одномерные массивы и String[]</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --border: #dbe2f0;
+      --text: #161b2e;
+      --text-muted: #52607a;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --code-border: #1f2937;
+      --shadow: 0 8px 24px rgba(22, 27, 46, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1b2440;
+      --border: #273356;
+      --text: #eef2ff;
+      --text-muted: #9aa7c7;
+      --indigo: #6366f1;
+      --indigo-hover: #818cf8;
+      --violet: #a78bfa;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+      --code-bg: #070b14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-link, .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .badge-link:hover, .hdr-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .badge-link:active, .hdr-btn:active {
+      transform: scale(0.98);
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+    }
+
+    .badge-pill.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .lang-btn {
+      min-height: 42px;
+      min-width: 44px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn.active {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .hdr-btn.download-btn {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .hdr-btn.download-btn:hover {
+      opacity: 0.93;
+      color: #ffffff;
+    }
+
+    /* Hero */
+    .hero-wrap {
+      max-width: 1120px;
+      margin: 18px auto 0;
+      padding: 0 18px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(21px, 3vw, 29px);
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0 0 14px;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 800px;
+      font-size: 15.5px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Tabs */
+    .tabs-bar-wrap {
+      max-width: 1120px;
+      margin: 16px auto 0;
+      padding: 0 18px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 6px;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { border-color: var(--indigo); color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Main */
+    .main-wrap {
+      max-width: 1120px;
+      margin: 14px auto 48px;
+      padding: 0 18px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card h3 {
+      margin: 18px 0 8px;
+      font-size: 16.5px;
+    }
+
+    .muted { color: var(--text-muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-box {
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+      border-left: 4px solid var(--indigo);
+      background: var(--surface-2);
+      margin: 14px 0;
+    }
+
+    .info-box.emerald { border-left-color: var(--emerald); background: var(--emerald-bg); }
+    .info-box.amber { border-left-color: var(--amber); background: var(--amber-bg); }
+    .info-box.rose { border-left-color: var(--rose); background: var(--rose-bg); }
+    .info-box strong { display: block; margin-bottom: 4px; }
+
+    /* Code blocks */
+    .code-wrap {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+      margin: 14px 0;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: var(--indigo); border-color: var(--indigo); }
+
+    pre.code-body {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .btn-primary { background: var(--indigo); color: #ffffff; }
+    .btn-primary:hover { background: var(--indigo-hover); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { opacity: 0.92; }
+    .btn-violet { background: var(--violet); color: #ffffff; }
+    .btn-violet:hover { opacity: 0.92; }
+    .btn-rose { background: var(--rose); color: #ffffff; }
+    .btn-rose:hover { opacity: 0.92; }
+    .btn-outline { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px; /* Prevents iPhone Safari zoom */
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--indigo); }
+
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-weight: 700; font-size: 14.5px; margin-bottom: 6px; }
+
+    /* Locker / Array visual cells */
+    .array-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .array-row.five {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .cell-box {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.15s, background 0.2s;
+    }
+
+    .cell-box.highlight {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      transform: translateY(-2px);
+    }
+
+    .cell-box.active-idx {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    .cell-idx {
+      font-size: 12px;
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--indigo);
+      margin-bottom: 6px;
+    }
+
+    .cell-val {
+      font-size: 16px;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .cell-box input[type="number"] {
+      text-align: center;
+      font-weight: 800;
+      padding: 8px 4px;
+    }
+
+    /* Stepper */
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .trace-code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-sm);
+      padding: 12px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+
+    .trace-line {
+      padding: 3px 14px;
+      white-space: pre;
+      border-left: 3px solid transparent;
+    }
+
+    .trace-line.active {
+      background: rgba(99, 102, 241, 0.28);
+      border-left-color: #34d399;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .var-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .var-name { font-size: 12px; font-family: monospace; color: var(--text-muted); }
+    .var-val { font-size: 19px; font-weight: 800; color: var(--indigo); }
+
+    .console-box {
+      background: #090d16;
+      color: #34d399;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      min-height: 110px;
+      max-height: 230px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      border: 1px solid #1e293b;
+    }
+
+    .stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-num { font-size: 24px; font-weight: 800; color: var(--indigo); }
+    .stat-lbl { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Quiz */
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--surface);
+    }
+
+    .q-card.correct { border-color: var(--emerald); background: var(--emerald-bg); }
+    .q-card.wrong { border-color: var(--rose); background: var(--rose-bg); }
+    .q-title { font-weight: 700; margin-bottom: 10px; font-size: 15.5px; }
+
+    .q-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 14.5px;
+    }
+
+    .q-opt:hover { border-color: var(--indigo); }
+    .q-opt input[type="radio"] {
+      width: 18px; height: 18px; margin-top: 2px; accent-color: var(--indigo); flex: 0 0 auto;
+    }
+
+    .score-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(16,185,129,0.12));
+      border: 1px solid var(--indigo);
+      margin-bottom: 16px;
+    }
+
+    .score-big { font-size: 26px; font-weight: 800; color: var(--indigo); }
+
+    .checklist { list-style: none; padding: 0; margin: 10px 0; }
+    .checklist li { padding: 7px 0 7px 26px; position: relative; }
+    .checklist li::before {
+      content: "✓"; position: absolute; left: 0; color: var(--emerald); font-weight: 900;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 200;
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile <= 768px */
+    @media (max-width: 768px) {
+      .site-header { position: static; }
+      .header-inner { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 14px; }
+      .header-left, .header-right { width: 100%; justify-content: space-between; }
+      .grid-2, .grid-3, .stepper-grid { grid-template-columns: 1fr; }
+      .array-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .array-row.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero { padding: 18px 16px; }
+      .card { padding: 16px; }
+      .tabs-bar-wrap, .hero-wrap, .main-wrap { padding: 0 12px; }
+    }
+
+    @media print {
+      .site-header, .tabs-bar-wrap, .no-print, .toast { display: none !important; }
+      body { background: #ffffff; color: #000000; }
+      .tab-panel { display: none !important; }
+      #tab-5 { display: block !important; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="badge-link" id="back-link">
+          <span data-i18n="backMenu">← Все лабы</span>
+        </a>
+        <span class="badge-pill" data-i18n="badgePair">Пары 9–10 • Java</span>
+        <span class="badge-pill emerald" data-i18n="badgeLevel">Базовый уровень</span>
+      </div>
+      <div class="header-right">
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="btn-ru">RU</button>
+          <button type="button" class="lang-btn" id="btn-kz">KZ</button>
+        </div>
+        <button type="button" class="hdr-btn" id="btn-theme" title="Тема">☀️</button>
+        <button type="button" class="hdr-btn download-btn" id="btn-download-page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span data-i18n="downloadHtml">Скачать .html</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero-wrap">
+    <section class="hero">
+      <h1 data-i18n="heroTitle">Пары 9–10: Одномерные массивы (int[], String[]) и поиск элементов</h1>
+      <p data-i18n="heroDesc">Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main). Научимся создавать массивы, работать с индексами от 0, перебирать элементы циклом for, избегать ArrayIndexOutOfBoundsException, искать слова через .equals() и менять предметы в инвентаре.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">🗄️ int[] grades = new int[5]</span>
+        <span class="hero-tag">🔁 for + .length</span>
+        <span class="hero-tag">🎒 String[] + .equals()</span>
+        <span class="hero-tag">🔍 boolean found</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="tabs-bar-wrap">
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn" data-tab="tab-1" data-i18n="tab1">1. Полная лекция</button>
+      <button type="button" class="tab-btn" data-tab="tab-2" data-i18n="tab2">2. Пара 9</button>
+      <button type="button" class="tab-btn" data-tab="tab-3" data-i18n="tab3">3. Пара 10</button>
+      <button type="button" class="tab-btn" data-tab="tab-4" data-i18n="tab4">4. Итоговый тест</button>
+      <button type="button" class="tab-btn active" data-tab="tab-5" data-i18n="tab5">5. Отчет и Сдача</button>
+    </nav>
+  </div>
+
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: FULL LECTURE ==================== -->
+    <section id="tab-1" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="lecTitle">Что такое одномерный массив в Java?</h2>
+        <p data-i18n="lecIntro">Массив — это набор ячеек одного типа, которые стоят в памяти друг за другом под одним общим именем. Вместо 6 отдельных переменных g1, g2, g3... мы создаём один массив int[] grades = new int[6];.</p>
+
+        <div class="grid-2">
+          <div class="info-box emerald">
+            <strong data-i18n="an1Title">Аналогия 1 (Пара 9): Камера хранения / таблетница</strong>
+            <span data-i18n="an1Text">Представь длинный шкафчик в супермаркете с пронумерованными ячейками. В Java нумерация ячеек (индексов) ВСЕГДА начинается с 0, а не с 1! Если в массиве 5 ячеек, их номера: 0, 1, 2, 3, 4.</span>
+          </div>
+          <div class="info-box">
+            <strong data-i18n="an2Title">Аналогия 2 (Пара 10): Рюкзак героя в Minecraft</strong>
+            <span data-i18n="an2Text">В рюкзаке 5 слотов — это массив строк String[] inventory. Чтобы узнать, есть ли внутри «Алмазная кирка», нужно пройтись по слотам 0..4 и сравнить каждый предмет методом .equals().</span>
+          </div>
+        </div>
+
+        <h3 data-i18n="lecVisualTitle">Как выглядит массив int[] grades = {4, 5, 3, 5, 4} в памяти:</h3>
+        <div class="array-row five">
+          <div class="cell-box"><div class="cell-idx">индекс [0]</div><div class="cell-val">4</div></div>
+          <div class="cell-box"><div class="cell-idx">индекс [1]</div><div class="cell-val">5</div></div>
+          <div class="cell-box"><div class="cell-idx">индекс [2]</div><div class="cell-val">3</div></div>
+          <div class="cell-box"><div class="cell-idx">индекс [3]</div><div class="cell-val">5</div></div>
+          <div class="cell-box"><div class="cell-idx">индекс [4]</div><div class="cell-val">4</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="info-box">
+            <strong data-i18n="p1Title">Создание и длина (.length)</strong>
+            <span data-i18n="p1Text">Создать пустой массив на 5 чисел: int[] grades = new int[5];. Узнать его размер: grades.length (вернёт 5). Последний индекс всегда равен grades.length - 1 (то есть 4).</span>
+          </div>
+          <div class="info-box">
+            <strong data-i18n="p2Title">Перебор циклом for и поиск в String[]</strong>
+            <span data-i18n="p2Text">Классический цикл: for (int i = 0; i &lt; grades.length; i++). Для поиска слова в String[] заводим флаг boolean found = false; и проверяем items[i].equalsIgnoreCase(target).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="lecCodeTitle">Базовый пример кода (IntelliJ IDEA, public class Main)</h2>
+        <p class="muted" data-i18n="lecCodeDesc">Простой пример перебора массива чисел и поиска строки в массиве предметов.</p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java</span>
+            <button type="button" class="copy-btn" data-copy="code-lecture-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-lecture-1">public class Main {
+    public static void main(String[] args) {
+        // 1. Массив чисел (индексы от 0 до 4)
+        int[] grades = {4, 5, 3, 5, 4};
+
+        int sum = 0;
+        for (int i = 0; i &lt; grades.length; i++) {
+            System.out.println("Ячейка [" + i + "] = " + grades[i]);
+            sum = sum + grades[i];
+        }
+        System.out.println("Сумма: " + sum);
+
+        // 2. Массив строк (рюкзак из 5 слотов)
+        String[] backpack = {"Меч", "Факел", "Алмазная кирка", "Хлеб", "Щит"};
+        boolean found = false;
+
+        for (int i = 0; i &lt; backpack.length; i++) {
+            if (backpack[i].equals("Алмазная кирка")) {
+                System.out.println("Найдено в слоте #" + i);
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            System.out.println("Предмет не найден.");
+        }
+    }
+}</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="mistakesTitle">Частые ошибки новичков</h2>
+        <div class="grid-2">
+          <div class="info-box rose">
+            <strong data-i18n="m1Title">Ошибка 1: ArrayIndexOutOfBoundsException</strong>
+            <span data-i18n="m1Text">Если в массиве 5 элементов, обращение к grades[5] аварийно остановит программу! Максимальный индекс — 4.</span>
+          </div>
+          <div class="info-box rose">
+            <strong data-i18n="m2Title">Ошибка 2: Знак &lt;= вместо &lt; в цикле for</strong>
+            <span data-i18n="m2Text">for (int i = 0; i &lt;= grades.length; i++) выйдет за границу на последнем шаге. Всегда пишите строго i &lt; grades.length.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m3Title">Ошибка 3: Сравнение строк через ==</strong>
+            <span data-i18n="m3Text">inventory[i] == "Алмазная кирка" работает неверно для ввода с клавиатуры. Всегда используйте .equals() или .equalsIgnoreCase().</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m4Title">Ошибка 4: Целочисленное деление среднего балла</strong>
+            <span data-i18n="m4Text">Если sum и length оба int, то sum / grades.length отрежет дробную часть. Пишите (double) sum / grades.length.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="stepperTitle">Интерактивный степпер: перебор массива циклом for</h2>
+        <p class="muted" data-i18n="stepperDesc">Нажимай «Шаг вперёд», чтобы увидеть, как цикл for проходит по ячейкам [0]..[4] и считает сумму, максимум и отличников.</p>
+        <div class="array-row five" id="stepper-cells"><div class="cell-box"><div class="cell-idx">[0]</div><div class="cell-val">4</div></div><div class="cell-box"><div class="cell-idx">[1]</div><div class="cell-val">5</div></div><div class="cell-box"><div class="cell-idx">[2]</div><div class="cell-val">3</div></div><div class="cell-box"><div class="cell-idx">[3]</div><div class="cell-val">5</div></div><div class="cell-box"><div class="cell-idx">[4]</div><div class="cell-val">4</div></div></div>
+        <div class="stepper-grid">
+          <div class="trace-code" id="trace-code"><div class="trace-line active">1  int[] grades = {4, 5, 3, 5, 4};</div><div class="trace-line">2  int sum = 0, max = grades[0], exc = 0;</div><div class="trace-line">3  for (int i = 0; i &lt; grades.length; i++) {</div><div class="trace-line">4      sum += grades[i];</div><div class="trace-line">5      if (grades[i] &gt; max) max = grades[i];</div><div class="trace-line">6      if (grades[i] == 5) exc++;</div><div class="trace-line">7  }</div><div class="trace-line">8  double avg = (double) sum / grades.length;</div></div>
+          <div>
+            <div class="var-grid">
+              <div class="var-box"><div class="var-name">i (индекс)</div><div class="var-val" id="st-i">—</div></div>
+              <div class="var-box"><div class="var-name">grades[i]</div><div class="var-val" id="st-val">—</div></div>
+              <div class="var-box"><div class="var-name">sum / max</div><div class="var-val" id="st-sum">0 / 4</div></div>
+              <div class="var-box"><div class="var-name">excellent (==5)</div><div class="var-val" id="st-exc">0</div></div>
+            </div>
+            <div class="info-box" id="st-explain" style="margin-top:0;">Создаём массив grades на 5 элементов. Индексы: 0, 1, 2, 3, 4.</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline" id="st-prev" data-i18n="stepPrev" disabled="">← Назад</button>
+              <button type="button" class="btn btn-primary" id="st-next" data-i18n="stepNext">Шаг вперёд →</button>
+              <button type="button" class="btn btn-outline" id="st-reset" data-i18n="stepReset">Сброс</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PAIR 9 (INT[] GRADES ANALYZER) ==================== -->
+    <section id="tab-2" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim1Title">Тренажёр Пары 9: «Анализатор оценок группы» (6 студентов)</h2>
+        <p class="muted" data-i18n="sim1Desc">Измени оценки (от 2 до 5) в ячейках массива grades[0..5] и посмотри, как цикл for вычисляет средний балл, максимум и число отличников. Попробуй также нажать кнопку проверки выхода за границы!</p>
+
+        <div class="array-row" id="grades-inputs"><div class="cell-box"><div class="cell-idx">grades[0]</div><input type="number" min="2" max="5"></div><div class="cell-box"><div class="cell-idx">grades[1]</div><input type="number" min="2" max="5"></div><div class="cell-box"><div class="cell-idx">grades[2]</div><input type="number" min="2" max="5"></div><div class="cell-box"><div class="cell-idx">grades[3]</div><input type="number" min="2" max="5"></div><div class="cell-box"><div class="cell-idx">grades[4]</div><input type="number" min="2" max="5"></div><div class="cell-box"><div class="cell-idx">grades[5]</div><input type="number" min="2" max="5"></div></div>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button type="button" class="btn btn-primary" id="btn-calc-grades" data-i18n="calcGradesBtn">Анализировать массив</button>
+          <button type="button" class="btn btn-emerald" id="btn-rand-grades" data-i18n="randGradesBtn">Случайные оценки</button>
+          <button type="button" class="btn btn-rose" id="btn-oob-test" data-i18n="oobBtn">Тест: grades[6] (ошибка!)</button>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="stat-card">
+            <div class="stat-num" id="g-avg">3.33</div>
+            <div class="stat-lbl" data-i18n="statAvg">Средний балл</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="g-max">5</div>
+            <div class="stat-lbl" data-i18n="statMax">Самая высокая оценка</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="g-exc">1</div>
+            <div class="stat-lbl" data-i18n="statExc">Отличников (оценка 5)</div>
+          </div>
+        </div>
+
+        <div class="info-box emerald" id="g-status">Анализ завершён! Средний балл: 3.33, максимум: 5, отличников: 1.</div>
+        <h3 data-i18n="consoleLogTitle">Лог работы цикла (как в консоли IntelliJ IDEA):</h3>
+        <div class="console-box" id="g-console">int[] grades = {3, 4, 5, 4, 2, 2}; // length = 6
+i=0 -&gt; grades[0] = 3 | sum=3, max=3, exc=0
+i=1 -&gt; grades[1] = 4 | sum=7, max=4, exc=0
+i=2 -&gt; grades[2] = 5 | sum=12, max=5, exc=1
+i=3 -&gt; grades[3] = 4 | sum=16, max=5, exc=1
+i=4 -&gt; grades[4] = 2 | sum=18, max=5, exc=1
+i=5 -&gt; grades[5] = 2 | sum=20, max=5, exc=1
+avg = (double) 20 / 6 = 3.33</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task1Title">Практическое задание (Пара 9 — индивидуально)</h2>
+        <p data-i18n="task1Intro">Выполни в IntelliJ IDEA (public class Main) основную задачу и самостоятельную работу (СРС):</p>
+        <ul class="checklist" id="task1-list"><li>Создай массив int[] grades = new int[6]; и заполни его с клавиатуры через Scanner.</li><li>В цикле for (int i = 0; i &lt; grades.length; i++) найди сумму, максимальную оценку и количество отличников (== 5).</li><li>Вычисли средний балл как (double) sum / grades.length и выведи результаты.</li><li>Проверь, что цикл строго использует i &lt; grades.length (без ArrayIndexOutOfBoundsException).</li><li>Выполни СРС: массив расходов за 7 дней недели (общая сумма и день с наибольшими тратами).</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 9 (Анализатор оценок)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-1">import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        int[] grades = new int[6]; // 6 студентов (индексы 0..5)
+
+        for (int i = 0; i &lt; grades.length; i++) {
+            System.out.print("Введите оценку студента #" + (i + 1) + ": ");
+            grades[i] = scanner.nextInt();
+        }
+
+        int sum = 0;
+        int max = grades[0];
+        int excellent = 0;
+
+        for (int i = 0; i &lt; grades.length; i++) {
+            sum += grades[i];
+            if (grades[i] &gt; max) {
+                max = grades[i];
+            }
+            if (grades[i] == 5) {
+                excellent++;
+            }
+        }
+
+        double avg = (double) sum / grades.length;
+        System.out.println("Средний балл: " + avg);
+        System.out.println("Максимальная оценка: " + max);
+        System.out.println("Количество отличников: " + excellent);
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs1Title">СРС (Пара 9): Расходы за 7 дней недели</strong>
+          <span data-i18n="srs1Text">Создай массив int[] expenses = new int[7]; и массив названий дней String[] days = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"};. Посчитай общую сумму трат и найди индекс дня с максимальным расходом.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PAIR 10 (STRING[] INVENTORY) ==================== -->
+    <section id="tab-3" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim2Title">Тренажёр Пары 10: «Инвентарь выжившего» (String[5])</h2>
+        <p class="muted" data-i18n="sim2Desc">У тебя есть рюкзак на 5 слотов (индексы 0–4). Проверь поиск предмета через .equalsIgnoreCase() с флагом found и замени любой сломанный предмет на новый.</p>
+
+        <div class="array-row five" id="inv-slots"><div class="cell-box highlight active-idx"><div class="cell-idx">inventory[0]</div><div class="cell-val">Меч</div></div><div class="cell-box"><div class="cell-idx">inventory[1]</div><div class="cell-val">Факел</div></div><div class="cell-box"><div class="cell-idx">inventory[2]</div><div class="cell-val">Алмазная кирка</div></div><div class="cell-box"><div class="cell-idx">inventory[3]</div><div class="cell-val">Хлеб</div></div><div class="cell-box"><div class="cell-idx">inventory[4]</div><div class="cell-val">Щит</div></div></div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="card" style="margin-bottom:0; padding:16px; box-shadow:none;">
+            <h3 style="margin-top:0;" data-i18n="invSearchTitle">🔍 Поиск предмета (флаг found)</h3>
+            <div class="form-row">
+              <label for="inv-search-input" data-i18n="invSearchLbl">Название предмета:</label>
+              <input type="text" id="inv-search-input" placeholder="Алмазная кирка">
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-inv-search" data-i18n="invSearchBtn">Найти в рюкзаке</button>
+              <button type="button" class="btn btn-outline" id="btn-inv-pickaxe" data-i18n="invQuickPickaxe">Искать кирку</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0; padding:16px; box-shadow:none;">
+            <h3 style="margin-top:0;" data-i18n="invReplaceTitle">🛠️ Замена сломанного предмета</h3>
+            <div class="grid-2" style="gap:10px;">
+              <div class="form-row" style="margin-bottom:8px;">
+                <label for="inv-slot-idx" data-i18n="invSlotLbl">Слот (индекс):</label>
+                <select id="inv-slot-idx">
+                  <option value="0">[0]</option>
+                  <option value="1">[1]</option>
+                  <option value="2">[2]</option>
+                  <option value="3">[3]</option>
+                  <option value="4">[4]</option>
+                </select>
+              </div>
+              <div class="form-row" style="margin-bottom:8px;">
+                <label for="inv-new-item" data-i18n="invNewLbl">Новый предмет:</label>
+                <input type="text" id="inv-new-item" placeholder="Железный меч">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-emerald" id="btn-inv-replace" data-i18n="invReplaceBtn">Заменить слот</button>
+              <button type="button" class="btn btn-outline" id="btn-inv-reset" data-i18n="invResetBtn">Сбросить рюкзак</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box amber" id="inv-status" style="margin-top:14px;">Введи название нового предмета!</div>
+        <h3 data-i18n="invLogTitle">Лог поиска и замены (Java):</h3>
+        <div class="console-box" id="inv-console">String target = "Меч";
+boolean found = false;
+i=0: "Меч".equalsIgnoreCase("Меч") -&gt; true
+found = true; break;</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task2Title">Практическое задание (Пара 10 — индивидуально)</h2>
+        <p data-i18n="task2Intro">Напиши в IntelliJ IDEA (public class Main) программу «Инвентарь выжившего» и выполни СРС:</p>
+        <ul class="checklist" id="task2-list"><li>Создай массив из 5 предметов String[] inventory и выведи все слоты с номерами [0]..[4].</li><li>Реализуй поиск предмета по названию с флагом boolean found = false; и методом .equalsIgnoreCase().</li><li>Добавь замену сломанного предмета: запроси индекс слота (0–4), проверь границы и запиши новое название.</li><li>Выполни СРС: мини-викторина из 4 вопросов с массивами questions[] и answers[] и подсчётом баллов.</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 10 (Инвентарь выжившего)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-2" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-2">import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        String[] inventory = {"Меч", "Факел", "Алмазная кирка", "Хлеб", "Щит"};
+
+        // 1. Вывод инвентаря
+        System.out.println("=== ИНВЕНТАРЬ ВЫЖИВШЕГО ===");
+        for (int i = 0; i &lt; inventory.length; i++) {
+            System.out.println("[" + i + "] " + inventory[i]);
+        }
+
+        // 2. Поиск предмета с флагом found
+        System.out.print("Что ищем? ");
+        String target = scanner.nextLine();
+        boolean found = false;
+
+        for (int i = 0; i &lt; inventory.length; i++) {
+            if (inventory[i].equalsIgnoreCase(target)) {
+                System.out.println("Предмет найден в слоте [" + i + "]!");
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            System.out.println("Такого предмета в рюкзаке нет.");
+        }
+
+        // 3. Замена сломанного предмета
+        System.out.print("Номер слота для замены (0–4): ");
+        int slot = scanner.nextInt();
+        scanner.nextLine(); // очистка переноса строки
+        if (slot &gt;= 0 &amp;&amp; slot &lt; inventory.length) {
+            System.out.print("Новый предмет: ");
+            inventory[slot] = scanner.nextLine();
+            System.out.println("Слот [" + slot + "] обновлён: " + inventory[slot]);
+        }
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs2Title">СРС (Пара 10): Мини-викторина из 4 вопросов</strong>
+          <span data-i18n="srs2Text">Создай два массива длиной 4: String[] questions (вопросы) и String[] answers (правильные ответы). В цикле for задавай вопрос, считывай ответ игрока, сравнивай через .equalsIgnoreCase() и начисляй score++.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 20-QUESTION QUIZ ==================== -->
+    <section id="tab-4" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="quizTitle">Итоговый тест (20 вопросов)</h2>
+        <p class="muted" data-i18n="quizDesc">Выбери по одному верному ответу в каждом вопросе и нажми «Проверить тест». Балл автоматически подставится во вкладку «5. Отчет и Сдача».</p>
+
+        <div class="score-banner">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="quizScoreLbl">Результат теста:</div>
+            <div class="score-big" id="quiz-score-display">— / 20</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-grade-quiz" data-i18n="gradeQuizBtn">Проверить тест</button>
+            <button type="button" class="btn btn-outline" id="btn-reset-quiz" data-i18n="resetQuizBtn">Сбросить</button>
+          </div>
+        </div>
+
+        <div id="quiz-container"><div class="q-card"><div class="q-title">1. С какого индекса всегда начинается нумерация элементов массива в Java?</div><label class="q-opt"><input type="radio" name="q_0" value="0"><span>С 0</span></label><label class="q-opt"><input type="radio" name="q_0" value="1"><span>С 1</span></label><label class="q-opt"><input type="radio" name="q_0" value="2"><span>С -1</span></label><label class="q-opt"><input type="radio" name="q_0" value="3"><span>С любого числа</span></label></div><div class="q-card"><div class="q-title">2. Как правильно создать пустой массив из 5 целых чисел?</div><label class="q-opt"><input type="radio" name="q_1" value="0"><span>int grades = new int[5];</span></label><label class="q-opt"><input type="radio" name="q_1" value="1"><span>int[] grades = new int[5];</span></label><label class="q-opt"><input type="radio" name="q_1" value="2"><span>array int grades[5];</span></label><label class="q-opt"><input type="radio" name="q_1" value="3"><span>int[] grades = int(5);</span></label></div><div class="q-card"><div class="q-title">3. Какой последний допустимый индекс у массива int[] grades = new int[6];?</div><label class="q-opt"><input type="radio" name="q_2" value="0"><span>6</span></label><label class="q-opt"><input type="radio" name="q_2" value="1"><span>7</span></label><label class="q-opt"><input type="radio" name="q_2" value="2"><span>5</span></label><label class="q-opt"><input type="radio" name="q_2" value="3"><span>4</span></label></div><div class="q-card"><div class="q-title">4. Какое свойство возвращает количество элементов в массиве grades?</div><label class="q-opt"><input type="radio" name="q_3" value="0"><span>grades.size()</span></label><label class="q-opt"><input type="radio" name="q_3" value="1"><span>grades.count</span></label><label class="q-opt"><input type="radio" name="q_3" value="2"><span>grades.len()</span></label><label class="q-opt"><input type="radio" name="q_3" value="3"><span>grades.length</span></label></div><div class="q-card"><div class="q-title">5. Какая ошибка возникает при обращении к несуществующему индексу (например, grades[6] в массиве из 6 элементов)?</div><label class="q-opt"><input type="radio" name="q_4" value="0"><span>ArrayIndexOutOfBoundsException</span></label><label class="q-opt"><input type="radio" name="q_4" value="1"><span>NullPointerException</span></label><label class="q-opt"><input type="radio" name="q_4" value="2"><span>ArithmeticException</span></label><label class="q-opt"><input type="radio" name="q_4" value="3"><span>FileNotFoundException</span></label></div><div class="q-card"><div class="q-title">6. Какой заголовок цикла for правильно перебирает все элементы массива grades?</div><label class="q-opt"><input type="radio" name="q_5" value="0"><span>for (int i = 1; i &lt;= grades.length; i++)</span></label><label class="q-opt"><input type="radio" name="q_5" value="1"><span>for (int i = 0; i &lt; grades.length; i++)</span></label><label class="q-opt"><input type="radio" name="q_5" value="2"><span>for (int i = 0; i &lt;= grades.length; i++)</span></label><label class="q-opt"><input type="radio" name="q_5" value="3"><span>for (int i = 0; i &lt; grades.length - 1; i++)</span></label></div><div class="q-card"><div class="q-title">7. Что выведет код: int[] a = {10, 20, 30}; System.out.println(a[1]);?</div><label class="q-opt"><input type="radio" name="q_6" value="0"><span>10</span></label><label class="q-opt"><input type="radio" name="q_6" value="1"><span>30</span></label><label class="q-opt"><input type="radio" name="q_6" value="2"><span>20</span></label><label class="q-opt"><input type="radio" name="q_6" value="3"><span>Ошибку</span></label></div><div class="q-card"><div class="q-title">8. Как правильно вычислить дробный средний балл из int sum и массива grades?</div><label class="q-opt"><input type="radio" name="q_7" value="0"><span>int avg = sum / grades.length;</span></label><label class="q-opt"><input type="radio" name="q_7" value="1"><span>double avg = sum / grades.length;</span></label><label class="q-opt"><input type="radio" name="q_7" value="2"><span>double avg = sum % grades.length;</span></label><label class="q-opt"><input type="radio" name="q_7" value="3"><span>double avg = (double) sum / grades.length;</span></label></div><div class="q-card"><div class="q-title">9. Чему равно начальное значение переменной max при поиске максимума в массиве grades?</div><label class="q-opt"><input type="radio" name="q_8" value="0"><span>int max = grades[0];</span></label><label class="q-opt"><input type="radio" name="q_8" value="1"><span>int max = 100;</span></label><label class="q-opt"><input type="radio" name="q_8" value="2"><span>int max = grades.length;</span></label><label class="q-opt"><input type="radio" name="q_8" value="3"><span>int max = grades[6];</span></label></div><div class="q-card"><div class="q-title">10. Как создать массив из 5 строк для инвентаря игрока?</div><label class="q-opt"><input type="radio" name="q_9" value="0"><span>int[] inventory = new int[5];</span></label><label class="q-opt"><input type="radio" name="q_9" value="1"><span>String[] inventory = new String[5];</span></label><label class="q-opt"><input type="radio" name="q_9" value="2"><span>char[] inventory = new String[5];</span></label><label class="q-opt"><input type="radio" name="q_9" value="3"><span>String inventory = new String[5];</span></label></div><div class="q-card"><div class="q-title">11. Как правильно сравнить элемент массива строк inventory[i] со словом target?</div><label class="q-opt"><input type="radio" name="q_10" value="0"><span>inventory[i] == target</span></label><label class="q-opt"><input type="radio" name="q_10" value="1"><span>inventory[i] = target</span></label><label class="q-opt"><input type="radio" name="q_10" value="2"><span>inventory[i].equals(target)</span></label><label class="q-opt"><input type="radio" name="q_10" value="3"><span>inventory[i].compare(target)</span></label></div><div class="q-card"><div class="q-title">12. Чем метод .equalsIgnoreCase() отличается от .equals()?</div><label class="q-opt"><input type="radio" name="q_11" value="0"><span>Он работает только с числами</span></label><label class="q-opt"><input type="radio" name="q_11" value="1"><span>Он удаляет пробелы</span></label><label class="q-opt"><input type="radio" name="q_11" value="2"><span>Он сравнивает длину массива</span></label><label class="q-opt"><input type="radio" name="q_11" value="3"><span>Он не учитывает регистр букв (заглавные и строчные)</span></label></div><div class="q-card"><div class="q-title">13. Зачем при поиске предмета в массиве используют переменную boolean found = false;?</div><label class="q-opt"><input type="radio" name="q_12" value="0"><span>Чтобы после цикла понять, был ли предмет найден хотя бы в одном слоте</span></label><label class="q-opt"><input type="radio" name="q_12" value="1"><span>Чтобы хранить номер слота</span></label><label class="q-opt"><input type="radio" name="q_12" value="2"><span>Чтобы очистить массив</span></label><label class="q-opt"><input type="radio" name="q_12" value="3"><span>Чтобы увеличить длину массива</span></label></div><div class="q-card"><div class="q-title">14. Как заменить предмет в третьем по счёту слоте рюкзака (индекс 2) на "Лук"?</div><label class="q-opt"><input type="radio" name="q_13" value="0"><span>inventory[3] = "Лук";</span></label><label class="q-opt"><input type="radio" name="q_13" value="1"><span>inventory[2] = "Лук";</span></label><label class="q-opt"><input type="radio" name="q_13" value="2"><span>inventory.replace(2, "Лук");</span></label><label class="q-opt"><input type="radio" name="q_13" value="3"><span>inventory = "Лук";</span></label></div><div class="q-card"><div class="q-title">15. Что делает оператор break; внутри цикла поиска предмета?</div><label class="q-opt"><input type="radio" name="q_14" value="0"><span>Перезапускает цикл с нуля</span></label><label class="q-opt"><input type="radio" name="q_14" value="1"><span>Удаляет найденный элемент</span></label><label class="q-opt"><input type="radio" name="q_14" value="2"><span>Сразу останавливает цикл, чтобы не проверять оставшиеся слоты</span></label><label class="q-opt"><input type="radio" name="q_14" value="3"><span>Выводит ошибку</span></label></div><div class="q-card"><div class="q-title">16. Можно ли в массиве int[] хранить одновременно числа и слова (String)?</div><label class="q-opt"><input type="radio" name="q_15" value="0"><span>Да, в любых ячейках</span></label><label class="q-opt"><input type="radio" name="q_15" value="1"><span>Да, если размер больше 5</span></label><label class="q-opt"><input type="radio" name="q_15" value="2"><span>Только в ячейке [0]</span></label><label class="q-opt"><input type="radio" name="q_15" value="3"><span>Нет, все элементы массива должны быть одного типа</span></label></div><div class="q-card"><div class="q-title">17. Какие значения по умолчанию лежат в новом массиве int[] a = new int[4];?</div><label class="q-opt"><input type="radio" name="q_16" value="0"><span>Нули (0)</span></label><label class="q-opt"><input type="radio" name="q_16" value="1"><span>Единицы (1)</span></label><label class="q-opt"><input type="radio" name="q_16" value="2"><span>Случайные числа</span></label><label class="q-opt"><input type="radio" name="q_16" value="3"><span>Пустые строки</span></label></div><div class="q-card"><div class="q-title">18. В задаче о расходах за 7 дней (СРС) какой размер должен быть у массива expenses?</div><label class="q-opt"><input type="radio" name="q_17" value="0"><span>6</span></label><label class="q-opt"><input type="radio" name="q_17" value="1"><span>7</span></label><label class="q-opt"><input type="radio" name="q_17" value="2"><span>8</span></label><label class="q-opt"><input type="radio" name="q_17" value="3"><span>30</span></label></div><div class="q-card"><div class="q-title">19. Как в мини-викторине (СРС) связать i-й вопрос с его правильным ответом?</div><label class="q-opt"><input type="radio" name="q_18" value="0"><span>Использовать разные индексы</span></label><label class="q-opt"><input type="radio" name="q_18" value="1"><span>Хранить всё в одной строке</span></label><label class="q-opt"><input type="radio" name="q_18" value="2"><span>Использовать один и тот же индекс i в questions[i] и answers[i]</span></label><label class="q-opt"><input type="radio" name="q_18" value="3"><span>Запустить два несвязанных цикла</span></label></div><div class="q-card"><div class="q-title">20. Какое условие безопасно проверяет, что индекс slot подходит для замены в массиве inventory?</div><label class="q-opt"><input type="radio" name="q_19" value="0"><span>slot &gt; 0 &amp;&amp; slot &lt;= inventory.length</span></label><label class="q-opt"><input type="radio" name="q_19" value="1"><span>slot == inventory.length</span></label><label class="q-opt"><input type="radio" name="q_19" value="2"><span>slot &lt; 0 || slot &gt; 5</span></label><label class="q-opt"><input type="radio" name="q_19" value="3"><span>slot &gt;= 0 &amp;&amp; slot &lt; inventory.length</span></label></div></div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button type="button" class="btn btn-emerald" id="btn-grade-quiz-bottom" data-i18n="gradeQuizBtn">Проверить тест</button>
+          <button type="button" class="btn btn-outline" id="btn-go-report" data-i18n="goReportBtn">Перейти к отчёту →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: REPORT & SUBMISSION ==================== -->
+    <section id="tab-5" class="tab-panel active">
+      <div class="card">
+        <h2 data-i18n="repTitle">Отчёт по лабораторной работе (Пары 9–10)</h2>
+        <p class="muted" data-i18n="repDesc">Заполни ФИО и группу. Балл за тест подставляется автоматически после прохождения вкладки 4.</p>
+
+        <div class="grid-2">
+          <div class="form-row">
+            <label for="rep-fio" data-i18n="repFioLbl">ФИО студента:</label>
+            <input type="text" id="rep-fio" placeholder="Иванов Иван Иванович">
+          </div>
+          <div class="form-row">
+            <label for="rep-group" data-i18n="repGroupLbl">Группа:</label>
+            <input type="text" id="rep-group" placeholder="ИС-21">
+          </div>
+        </div>
+
+        <div class="score-banner" style="margin-top:6px;">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="repScoreLbl">Балл за итоговый тест:</div>
+            <div class="score-big" id="rep-score-val">Не пройден (0 / 20)</div>
+          </div>
+          <span class="badge-pill emerald" id="rep-percent-badge">0%</span>
+        </div>
+
+        <div class="btn-row no-print" style="margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="btn-copy-report" data-i18n="repCopyBtn">📋 Скопировать текст (iOS / Android)</button>
+          <button type="button" class="btn btn-emerald" id="btn-dl-report" data-i18n="repDlBtn">⬇ Скачать отчёт (.html)</button>
+          <button type="button" class="btn btn-violet" id="btn-print-report" data-i18n="repPrintBtn">🖨 Печать / PDF</button>
+        </div>
+
+        <div class="info-box amber no-print" style="margin-top:18px;">
+          <strong data-i18n="iosTitle">Памятка для iPhone Safari (сдача отчёта)</strong>
+          <span data-i18n="iosText">1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скопировать текст» и вставь в чат/портал преподавателю, либо нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="portal-script">
+  (function() {
+    "use strict";
+
+    function safeGet(key, fallback) {
+      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    var currentLang = safeGet("java_lab_lang", "ru");
+    if (currentLang !== "ru" && currentLang !== "kz") currentLang = "ru";
+    var currentTheme = safeGet("java_lab_theme", "light");
+    if (currentTheme !== "light" && currentTheme !== "dark") currentTheme = "light";
+
+    var quizAnswers = {};
+    var quizGraded = false;
+    var quizScore = null;
+
+    /* ===================== I18N ===================== */
+    var I18N = {
+      ru: {
+        backMenu: "← Все лабы",
+        badgePair: "Пары 9–10 • Java",
+        badgeLevel: "Базовый уровень",
+        downloadHtml: "Скачать .html",
+        heroTitle: "Пары 9–10: Одномерные массивы (int[], String[]) и поиск элементов",
+        heroDesc: "Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main). Научимся создавать массивы, работать с индексами от 0, перебирать элементы циклом for, избегать ArrayIndexOutOfBoundsException, искать слова через .equals() и менять предметы в инвентаре.",
+        tab1: "1. Полная лекция",
+        tab2: "2. Пара 9",
+        tab3: "3. Пара 10",
+        tab4: "4. Итоговый тест",
+        tab5: "5. Отчет и Сдача",
+        lecTitle: "Что такое одномерный массив в Java?",
+        lecIntro: "Массив — это набор ячеек одного типа, которые стоят в памяти друг за другом под одним общим именем. Вместо 6 отдельных переменных g1, g2, g3... мы создаём один массив int[] grades = new int[6];.",
+        an1Title: "Аналогия 1 (Пара 9): Камера хранения / таблетница",
+        an1Text: "Представь длинный шкафчик в супермаркете с пронумерованными ячейками. В Java нумерация ячеек (индексов) ВСЕГДА начинается с 0, а не с 1! Если в массиве 5 ячеек, их номера: 0, 1, 2, 3, 4.",
+        an2Title: "Аналогия 2 (Пара 10): Рюкзак героя в Minecraft",
+        an2Text: "В рюкзаке 5 слотов — это массив строк String[] inventory. Чтобы узнать, есть ли внутри «Алмазная кирка», нужно пройтись по слотам 0..4 и сравнить каждый предмет методом .equals().",
+        lecVisualTitle: "Как выглядит массив int[] grades = {4, 5, 3, 5, 4} в памяти:",
+        p1Title: "Создание и длина (.length)",
+        p1Text: "Создать пустой массив на 5 чисел: int[] grades = new int[5];. Узнать его размер: grades.length (вернёт 5). Последний индекс всегда равен grades.length - 1 (то есть 4).",
+        p2Title: "Перебор циклом for и поиск в String[]",
+        p2Text: "Классический цикл: for (int i = 0; i < grades.length; i++). Для поиска слова в String[] заводим флаг boolean found = false; и проверяем items[i].equalsIgnoreCase(target).",
+        lecCodeTitle: "Базовый пример кода (IntelliJ IDEA, public class Main)",
+        lecCodeDesc: "Простой пример перебора массива чисел и поиска строки в массиве предметов.",
+        copyBtn: "Копировать",
+        copiedToast: "Скопировано в буфер обмена!",
+        mistakesTitle: "Частые ошибки новичков",
+        m1Title: "Ошибка 1: ArrayIndexOutOfBoundsException",
+        m1Text: "Если в массиве 5 элементов, обращение к grades[5] аварийно остановит программу! Максимальный индекс — 4.",
+        m2Title: "Ошибка 2: Знак <= вместо < в цикле for",
+        m2Text: "for (int i = 0; i <= grades.length; i++) выйдет за границу на последнем шаге. Всегда пишите строго i < grades.length.",
+        m3Title: "Ошибка 3: Сравнение строк через ==",
+        m3Text: "inventory[i] == \"Алмазная кирка\" работает неверно для ввода с клавиатуры. Всегда используйте .equals() или .equalsIgnoreCase().",
+        m4Title: "Ошибка 4: Целочисленное деление среднего балла",
+        m4Text: "Если sum и length оба int, то sum / grades.length отрежет дробную часть. Пишите (double) sum / grades.length.",
+        stepperTitle: "Интерактивный степпер: перебор массива циклом for",
+        stepperDesc: "Нажимай «Шаг вперёд», чтобы увидеть, как цикл for проходит по ячейкам [0]..[4] и считает сумму, максимум и отличников.",
+        stepPrev: "← Назад",
+        stepNext: "Шаг вперёд →",
+        stepReset: "Сброс",
+        sim1Title: "Тренажёр Пары 9: «Анализатор оценок группы» (6 студентов)",
+        sim1Desc: "Измени оценки (от 2 до 5) в ячейках массива grades[0..5] и посмотри, как цикл for вычисляет средний балл, максимум и число отличников. Попробуй также нажать кнопку проверки выхода за границы!",
+        calcGradesBtn: "Анализировать массив",
+        randGradesBtn: "Случайные оценки",
+        oobBtn: "Тест: grades[6] (ошибка!)",
+        statAvg: "Средний балл",
+        statMax: "Самая высокая оценка",
+        statExc: "Отличников (оценка 5)",
+        consoleLogTitle: "Лог работы цикла (как в консоли IntelliJ IDEA):",
+        task1Title: "Практическое задание (Пара 9 — индивидуально)",
+        task1Intro: "Выполни в IntelliJ IDEA (public class Main) основную задачу и самостоятельную работу (СРС):",
+        srs1Title: "СРС (Пара 9): Расходы за 7 дней недели",
+        srs1Text: "Создай массив int[] expenses = new int[7]; и массив названий дней String[] days = {\"Пн\", \"Вт\", \"Ср\", \"Чт\", \"Пт\", \"Сб\", \"Вс\"};. Посчитай общую сумму трат и найди индекс дня с максимальным расходом.",
+        sim2Title: "Тренажёр Пары 10: «Инвентарь выжившего» (String[5])",
+        sim2Desc: "У тебя есть рюкзак на 5 слотов (индексы 0–4). Проверь поиск предмета через .equalsIgnoreCase() с флагом found и замени любой сломанный предмет на новый.",
+        invSearchTitle: "🔍 Поиск предмета (флаг found)",
+        invSearchLbl: "Название предмета:",
+        invSearchBtn: "Найти в рюкзаке",
+        invQuickPickaxe: "Искать кирку",
+        invReplaceTitle: "🛠️ Замена сломанного предмета",
+        invSlotLbl: "Слот (индекс):",
+        invNewLbl: "Новый предмет:",
+        invReplaceBtn: "Заменить слот",
+        invResetBtn: "Сбросить рюкзак",
+        invLogTitle: "Лог поиска и замены (Java):",
+        task2Title: "Практическое задание (Пара 10 — индивидуально)",
+        task2Intro: "Напиши в IntelliJ IDEA (public class Main) программу «Инвентарь выжившего» и выполни СРС:",
+        srs2Title: "СРС (Пара 10): Мини-викторина из 4 вопросов",
+        srs2Text: "Создай два массива длиной 4: String[] questions (вопросы) и String[] answers (правильные ответы). В цикле for задавай вопрос, считывай ответ игрока, сравнивай через .equalsIgnoreCase() и начисляй score++.",
+        quizTitle: "Итоговый тест (20 вопросов)",
+        quizDesc: "Выбери по одному верному ответу в каждом вопросе и нажми «Проверить тест». Балл автоматически подставится во вкладку «5. Отчет и Сдача».",
+        quizScoreLbl: "Результат теста:",
+        gradeQuizBtn: "Проверить тест",
+        resetQuizBtn: "Сбросить",
+        goReportBtn: "Перейти к отчёту →",
+        repTitle: "Отчёт по лабораторной работе (Пары 9–10)",
+        repDesc: "Заполни ФИО и группу. Балл за тест подставляется автоматически после прохождения вкладки 4.",
+        repFioLbl: "ФИО студента:",
+        repGroupLbl: "Группа:",
+        repScoreLbl: "Балл за итоговый тест:",
+        repCopyBtn: "📋 Скопировать текст (iOS / Android)",
+        repDlBtn: "⬇ Скачать отчёт (.html)",
+        repPrintBtn: "🖨 Печать / PDF",
+        iosTitle: "Памятка для iPhone Safari (сдача отчёта)",
+        iosText: "1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скопировать текст» и вставь в чат/портал преподавателю, либо нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».",
+        notTaken: "Не пройден (0 / 20)",
+        pageDownloaded: "Файл java_lab_9_10.html скачан!",
+        reportDownloaded: "Отчёт (.html) скачан!",
+        reportCopied: "Текст отчёта скопирован!",
+        quizDoneToast: "Тест проверен! Результат перенесён в отчёт.",
+        fillFioWarn: "Введите ФИО и группу перед скачиванием или копированием."
+      },
+      kz: {
+        backMenu: "← Барлық лабтар",
+        badgePair: "9–10 жұптар • Java",
+        badgeLevel: "Базалық деңгей",
+        downloadHtml: ".html жүктеу",
+        heroTitle: "9–10 жұптар: Бірөлшемді массивтер (int[], String[]) және элементтерді іздеу",
+        heroDesc: "IntelliJ IDEA (public class Main) ортасындағы жеке зертханалық жұмыс. Массив құруды, 0-ден басталатын индекстермен жұмысты, for циклімен аралауды, ArrayIndexOutOfBoundsException қатесінен сақтануды, .equals() арқылы сөз іздеуді және инвентарь заттарын ауыстыруды үйренеміз.",
+        tab1: "1. Толық дәріс",
+        tab2: "2. 9-жұп",
+        tab3: "3. 10-жұп",
+        tab4: "4. Қорытынды тест",
+        tab5: "5. Есеп және тапсыру",
+        lecTitle: "Java-дағы бірөлшемді массив деген не?",
+        lecIntro: "Массив — бір ортақ атаумен жадта қатар орналасқан бір типті ұяшықтар жиынтығы. 6 бөлек айнымалы g1, g2, g3... ашқанша, бір ғана int[] grades = new int[6]; массивін құрамыз.",
+        an1Title: "1-аналогия (9-жұп): Супермаркеттегі сақтау камерасы / дәрі қорабы",
+        an1Text: "Супермаркеттегі нөмірленген ұяшықтары бар ұзын шкафты елестет. Java-да ұяшықтардың нөмірі (индексі) ӘРҚАШАН 1-ден емес, 0-ден басталады! 5 ұяшық болса, индекстері: 0, 1, 2, 3, 4.",
+        an2Title: "2-аналогия (10-жұп): Minecraft кейіпкерінің рюкзагы",
+        an2Text: "Рюкзакта 5 слот бар — бұл String[] inventory жолдар массиві. Ішінде «Алмаз қайла» бар-жоғын білу үшін 0..4 слоттарын аралап, әр затты .equals() әдісімен салыстыру керек.",
+        lecVisualTitle: "int[] grades = {4, 5, 3, 5, 4} массиві жадта қалай көрінеді:",
+        p1Title: "Құру және ұзындығы (.length)",
+        p1Text: "5 санға арналған бос массив құру: int[] grades = new int[5];. Өлшемін білу: grades.length (5 қайтарады). Соңғы индекс әрқашан grades.length - 1 (яғни 4).",
+        p2Title: "for циклімен аралау және String[] ішінен іздеу",
+        p2Text: "Классикалық цикл: for (int i = 0; i < grades.length; i++). String[] ішінен сөз іздеу үшін boolean found = false; жалаушасын ашып, items[i].equalsIgnoreCase(target) тексереміз.",
+        lecCodeTitle: "Базалық код үлгісі (IntelliJ IDEA, public class Main)",
+        lecCodeDesc: "Сандар массивін аралау және заттар массивінен жол іздеудің қарапайым үлгісі.",
+        copyBtn: "Көшіру",
+        copiedToast: "Алмасу буферіне көшірілді!",
+        mistakesTitle: "Жаңадан бастаушылардың жиі қателері",
+        m1Title: "1-қате: ArrayIndexOutOfBoundsException",
+        m1Text: "Массивте 5 элемент болса, grades[5] деп жүгіну бағдарламаны апатты түрде тоқтатады! Ең үлкен индекс — 4.",
+        m2Title: "2-қате: for циклінде < орнына <= жазу",
+        m2Text: "for (int i = 0; i <= grades.length; i++) соңғы қадамда шекарадан шығып кетеді. Әрқашан қатаң түрде i < grades.length жазыңыз.",
+        m3Title: "3-қате: Жолдарды == арқылы салыстыру",
+        m3Text: "inventory[i] == \"Алмаз қайла\" пернетақтадан енгізілген сөзбен дұрыс жұмыс істемейді. Әрқашан .equals() немесе .equalsIgnoreCase() қолданыңыз.",
+        m4Title: "4-қате: Орташа балды бүтін санмен бөлу",
+        m4Text: "sum мен length екеуі де int болса, sum / grades.length бөлшек бөлігін кесіп тастайды. (double) sum / grades.length деп жазыңыз.",
+        stepperTitle: "Интерактивті степпер: массивті for циклімен аралау",
+        stepperDesc: "for циклі [0]..[4] ұяшықтарын қалай аралап, қосындыны, максимумды және үздіктерді санайтынын көру үшін «Алға қадам» бас.",
+        stepPrev: "← Артқа",
+        stepNext: "Алға қадам →",
+        stepReset: "Қалпына келтіру",
+        sim1Title: "9-жұп тренажёрі: «Топ бағаларын талдаушы» (6 студент)",
+        sim1Desc: "grades[0..5] ұяшықтарындағы бағаларды (2-ден 5-ке дейін) өзгертіп, for циклінің орташа балды, максимумды және үздіктер санын қалай есептейтінін көр. Шекарадан шығу тестін де басып көр!",
+        calcGradesBtn: "Массивті талдау",
+        randGradesBtn: "Кездейсоқ бағалар",
+        oobBtn: "Тест: grades[6] (қате!)",
+        statAvg: "Орташа балл",
+        statMax: "Ең жоғары баға",
+        statExc: "Үздіктер (5 бағасы)",
+        consoleLogTitle: "Цикл логы (IntelliJ IDEA консоліндегідей):",
+        task1Title: "Практикалық тапсырма (9-жұп — жеке)",
+        task1Intro: "IntelliJ IDEA-да (public class Main) негізгі есепті және СӨЖ (СРС) тапсырмасын орында:",
+        srs1Title: "СӨЖ (9-жұп): Аптаның 7 күніндегі шығындар",
+        srs1Text: "int[] expenses = new int[7]; және String[] days = {\"Дс\", \"Сс\", \"Ср\", \"Бс\", \"Жм\", \"Сб\", \"Жс\"}; массивтерін құр. Жалпы шығын сомасын және ең көп ақша жұмсалған күнді тап.",
+        sim2Title: "10-жұп тренажёрі: «Тірі қалушының инвентары» (String[5])",
+        sim2Desc: "Сенде 5 слотты рюкзак бар (0–4 индекстер). found жалаушасы мен .equalsIgnoreCase() арқылы зат іздеуді тексер және сынған затты жаңасына ауыстыр.",
+        invSearchTitle: "🔍 Затты іздеу (found жалаушасы)",
+        invSearchLbl: "Заттың атауы:",
+        invSearchBtn: "Рюкзактан іздеу",
+        invQuickPickaxe: "Қайланы іздеу",
+        invReplaceTitle: "🛠️ Сынған затты ауыстыру",
+        invSlotLbl: "Слот (индекс):",
+        invNewLbl: "Жаңа зат:",
+        invReplaceBtn: "Слотты ауыстыру",
+        invResetBtn: "Рюкзакты қалпына келтіру",
+        invLogTitle: "Іздеу және ауыстыру логы (Java):",
+        task2Title: "Практикалық тапсырма (10-жұп — жеке)",
+        task2Intro: "IntelliJ IDEA-да (public class Main) «Тірі қалушының инвентары» бағдарламасын жаз және СӨЖ орында:",
+        srs2Title: "СӨЖ (10-жұп): 4 сұрақтан тұратын шағын викторина",
+        srs2Text: "Ұзындығы 4 болатын екі массив құр: String[] questions (сұрақтар) және String[] answers (дұрыс жауаптар). for циклінде сұрақ қойып, жауапты .equalsIgnoreCase() арқылы тексер және score++ есепте.",
+        quizTitle: "Қорытынды тест (20 сұрақ)",
+        quizDesc: "Әр сұрақтан бір дұрыс жауапты таңдап, «Тестті тексеру» батырмасын бас. Ұпай «5. Есеп және тапсыру» қойындысына автоматты түрде түседі.",
+        quizScoreLbl: "Тест нәтижесі:",
+        gradeQuizBtn: "Тестті тексеру",
+        resetQuizBtn: "Тазалау",
+        goReportBtn: "Есепке өту →",
+        repTitle: "Зертханалық жұмыс бойынша есеп (9–10 жұптар)",
+        repDesc: "Аты-жөнің мен тобыңды толтыр. Тест ұпайы 4-қойындыны өткен соң автоматты түрде қойылады.",
+        repFioLbl: "Студенттің Аты-жөні:",
+        repGroupLbl: "Топ:",
+        repScoreLbl: "Қорытынды тест ұпайы:",
+        repCopyBtn: "📋 Мәтінді көшіру (iOS / Android)",
+        repDlBtn: "⬇ Есепті жүктеу (.html)",
+        repPrintBtn: "🖨 Басып шығару / PDF",
+        iosTitle: "iPhone Safari нұсқаулығы (есепті тапсыру)",
+        iosText: "1) 4-қойындыда тестті өт. 2) Аты-жөнің мен тобыңды жаз. 3) «Мәтінді көшіру» басып оқытушыға жібер, немесе «Басып шығару / PDF» → алдын ала қарауды екі саусақпен үлкейт → «Бөлісу» → «Файлдарға сақтау».",
+        notTaken: "Өтілмеген (0 / 20)",
+        pageDownloaded: "java_lab_9_10.html файлы жүктелді!",
+        reportDownloaded: "Есеп (.html) жүктелді!",
+        reportCopied: "Есеп мәтіні көшірілді!",
+        quizDoneToast: "Тест тексерілді! Нәтиже есепке түсті.",
+        fillFioWarn: "Жүктеу немесе көшіру алдында Аты-жөніңіз бен тобыңызды жазыңыз."
+      }
+    };
+
+    /* ===================== CODE SAMPLES ===================== */
+    var CODES = {
+      ru: {
+        lec1:
+`public class Main {
+    public static void main(String[] args) {
+        // 1. Массив чисел (индексы от 0 до 4)
+        int[] grades = {4, 5, 3, 5, 4};
+
+        int sum = 0;
+        for (int i = 0; i < grades.length; i++) {
+            System.out.println("Ячейка [" + i + "] = " + grades[i]);
+            sum = sum + grades[i];
+        }
+        System.out.println("Сумма: " + sum);
+
+        // 2. Массив строк (рюкзак из 5 слотов)
+        String[] backpack = {"Меч", "Факел", "Алмазная кирка", "Хлеб", "Щит"};
+        boolean found = false;
+
+        for (int i = 0; i < backpack.length; i++) {
+            if (backpack[i].equals("Алмазная кирка")) {
+                System.out.println("Найдено в слоте #" + i);
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            System.out.println("Предмет не найден.");
+        }
+    }
+}`,
+        task1:
+`import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        int[] grades = new int[6]; // 6 студентов (индексы 0..5)
+
+        for (int i = 0; i < grades.length; i++) {
+            System.out.print("Введите оценку студента #" + (i + 1) + ": ");
+            grades[i] = scanner.nextInt();
+        }
+
+        int sum = 0;
+        int max = grades[0];
+        int excellent = 0;
+
+        for (int i = 0; i < grades.length; i++) {
+            sum += grades[i];
+            if (grades[i] > max) {
+                max = grades[i];
+            }
+            if (grades[i] == 5) {
+                excellent++;
+            }
+        }
+
+        double avg = (double) sum / grades.length;
+        System.out.println("Средний балл: " + avg);
+        System.out.println("Максимальная оценка: " + max);
+        System.out.println("Количество отличников: " + excellent);
+    }
+}`,
+        task2:
+`import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        String[] inventory = {"Меч", "Факел", "Алмазная кирка", "Хлеб", "Щит"};
+
+        // 1. Вывод инвентаря
+        System.out.println("=== ИНВЕНТАРЬ ВЫЖИВШЕГО ===");
+        for (int i = 0; i < inventory.length; i++) {
+            System.out.println("[" + i + "] " + inventory[i]);
+        }
+
+        // 2. Поиск предмета с флагом found
+        System.out.print("Что ищем? ");
+        String target = scanner.nextLine();
+        boolean found = false;
+
+        for (int i = 0; i < inventory.length; i++) {
+            if (inventory[i].equalsIgnoreCase(target)) {
+                System.out.println("Предмет найден в слоте [" + i + "]!");
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            System.out.println("Такого предмета в рюкзаке нет.");
+        }
+
+        // 3. Замена сломанного предмета
+        System.out.print("Номер слота для замены (0–4): ");
+        int slot = scanner.nextInt();
+        scanner.nextLine(); // очистка переноса строки
+        if (slot >= 0 && slot < inventory.length) {
+            System.out.print("Новый предмет: ");
+            inventory[slot] = scanner.nextLine();
+            System.out.println("Слот [" + slot + "] обновлён: " + inventory[slot]);
+        }
+    }
+}`
+      },
+      kz: {
+        lec1:
+`public class Main {
+    public static void main(String[] args) {
+        // 1. Сандар массиві (индекстер 0-ден 4-ке дейін)
+        int[] grades = {4, 5, 3, 5, 4};
+
+        int sum = 0;
+        for (int i = 0; i < grades.length; i++) {
+            System.out.println("Ұяшық [" + i + "] = " + grades[i]);
+            sum = sum + grades[i];
+        }
+        System.out.println("Қосынды: " + sum);
+
+        // 2. Жолдар массиві (5 слотты рюкзак)
+        String[] backpack = {"Қылыш", "Алау", "Алмаз қайла", "Нан", "Қалқан"};
+        boolean found = false;
+
+        for (int i = 0; i < backpack.length; i++) {
+            if (backpack[i].equals("Алмаз қайла")) {
+                System.out.println("#" + i + " слоттан табылды!");
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            System.out.println("Зат табылмады.");
+        }
+    }
+}`,
+        task1:
+`import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        int[] grades = new int[6]; // 6 студент (0..5 индекстері)
+
+        for (int i = 0; i < grades.length; i++) {
+            System.out.print("#" + (i + 1) + " студенттің бағасын енгізіңіз: ");
+            grades[i] = scanner.nextInt();
+        }
+
+        int sum = 0;
+        int max = grades[0];
+        int excellent = 0;
+
+        for (int i = 0; i < grades.length; i++) {
+            sum += grades[i];
+            if (grades[i] > max) {
+                max = grades[i];
+            }
+            if (grades[i] == 5) {
+                excellent++;
+            }
+        }
+
+        double avg = (double) sum / grades.length;
+        System.out.println("Орташа балл: " + avg);
+        System.out.println("Ең жоғары баға: " + max);
+        System.out.println("Үздіктер саны: " + excellent);
+    }
+}`,
+        task2:
+`import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        String[] inventory = {"Қылыш", "Алау", "Алмаз қайла", "Нан", "Қалқан"};
+
+        // 1. Инвентарды шығару
+        System.out.println("=== ТІРІ ҚАЛУШЫНЫҢ ИНВЕНТАРЫ ===");
+        for (int i = 0; i < inventory.length; i++) {
+            System.out.println("[" + i + "] " + inventory[i]);
+        }
+
+        // 2. found жалаушасымен зат іздеу
+        System.out.print("Не іздейміз? ");
+        String target = scanner.nextLine();
+        boolean found = false;
+
+        for (int i = 0; i < inventory.length; i++) {
+            if (inventory[i].equalsIgnoreCase(target)) {
+                System.out.println("Зат [" + i + "] слоттан табылды!");
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            System.out.println("Мұндай зат рюкзакта жоқ.");
+        }
+
+        // 3. Сынған затты ауыстыру
+        System.out.print("Ауыстыратын слот нөмірі (0–4): ");
+        int slot = scanner.nextInt();
+        scanner.nextLine(); // бос жолды тазалау
+        if (slot >= 0 && slot < inventory.length) {
+            System.out.print("Жаңа зат: ");
+            inventory[slot] = scanner.nextLine();
+            System.out.println("[" + slot + "] слот жаңартылды: " + inventory[slot]);
+        }
+    }
+}`
+      }
+    };
+
+    var TASK_LISTS = {
+      ru: {
+        t1: [
+          "Создай массив int[] grades = new int[6]; и заполни его с клавиатуры через Scanner.",
+          "В цикле for (int i = 0; i < grades.length; i++) найди сумму, максимальную оценку и количество отличников (== 5).",
+          "Вычисли средний балл как (double) sum / grades.length и выведи результаты.",
+          "Проверь, что цикл строго использует i < grades.length (без ArrayIndexOutOfBoundsException).",
+          "Выполни СРС: массив расходов за 7 дней недели (общая сумма и день с наибольшими тратами)."
+        ],
+        t2: [
+          "Создай массив из 5 предметов String[] inventory и выведи все слоты с номерами [0]..[4].",
+          "Реализуй поиск предмета по названию с флагом boolean found = false; и методом .equalsIgnoreCase().",
+          "Добавь замену сломанного предмета: запроси индекс слота (0–4), проверь границы и запиши новое название.",
+          "Выполни СРС: мини-викторина из 4 вопросов с массивами questions[] и answers[] и подсчётом баллов."
+        ]
+      },
+      kz: {
+        t1: [
+          "int[] grades = new int[6]; массивін құрып, Scanner арқылы пернетақтадан толтыр.",
+          "for (int i = 0; i < grades.length; i++) циклінде қосындыны, ең жоғары бағаны және үздіктер санын (== 5) тап.",
+          "Орташа балды (double) sum / grades.length арқылы есептеп, экранға шығар.",
+          "Циклде қатаң түрде i < grades.length жазылғанын тексер (ArrayIndexOutOfBoundsException болмауы керек).",
+          "СӨЖ орында: аптаның 7 күніндегі шығындар массиві (жалпы сома және ең көп шығын болған күн)."
+        ],
+        t2: [
+          "5 заттан тұратын String[] inventory массивін құрып, [0]..[4] слоттарын экранға шығар.",
+          "boolean found = false; жалаушасы мен .equalsIgnoreCase() әдісі арқылы зат іздеуді жаса.",
+          "Сынған затты ауыстыруды қос: слот индексін (0–4) сұрап, шекарасын тексер де жаңа атауды жаз.",
+          "СӨЖ орында: questions[] және answers[] массивтерімен 4 сұрақтық шағын викторина және ұпай санау."
+        ]
+      }
+    };
+
+    /* ===================== STEPPER ===================== */
+    var STEPPER_ARR = [4, 5, 3, 5, 4];
+    var TRACE_LINES = [
+      "1  int[] grades = {4, 5, 3, 5, 4};",
+      "2  int sum = 0, max = grades[0], exc = 0;",
+      "3  for (int i = 0; i < grades.length; i++) {",
+      "4      sum += grades[i];",
+      "5      if (grades[i] > max) max = grades[i];",
+      "6      if (grades[i] == 5) exc++;",
+      "7  }",
+      "8  double avg = (double) sum / grades.length;"
+    ];
+    var TRACE_STEPS = [
+      { line: 0, idx: -1, val: "—", sum: "0 / 4", exc: 0,
+        ru: "Создаём массив grades на 5 элементов. Индексы: 0, 1, 2, 3, 4.",
+        kz: "5 элементтен тұратын grades массивін құрамыз. Индекстері: 0, 1, 2, 3, 4." },
+      { line: 3, idx: 0, val: "4", sum: "4 / 4", exc: 0,
+        ru: "i = 0: берём grades[0] = 4. sum стал 4, max = 4, отличников 0.",
+        kz: "i = 0: grades[0] = 4 аламыз. sum = 4, max = 4, үздіктер 0." },
+      { line: 5, idx: 1, val: "5", sum: "9 / 5", exc: 1,
+        ru: "i = 1: берём grades[1] = 5. sum = 9, новый max = 5, exc увеличился до 1!",
+        kz: "i = 1: grades[1] = 5. sum = 9, жаңа max = 5, exc = 1 болды!" },
+      { line: 3, idx: 2, val: "3", sum: "12 / 5", exc: 1,
+        ru: "i = 2: берём grades[2] = 3. sum = 12, max остаётся 5, exc = 1.",
+        kz: "i = 2: grades[2] = 3. sum = 12, max = 5 күйінде қалады, exc = 1." },
+      { line: 5, idx: 3, val: "5", sum: "17 / 5", exc: 2,
+        ru: "i = 3: берём grades[3] = 5. sum = 17, max = 5, exc стал 2!",
+        kz: "i = 3: grades[3] = 5. sum = 17, max = 5, exc = 2 болды!" },
+      { line: 3, idx: 4, val: "4", sum: "21 / 5", exc: 2,
+        ru: "i = 4 (последний индекс!): grades[4] = 4. sum = 21. На следующем шаге i=5 < 5 станет false.",
+        kz: "i = 4 (соңғы индекс!): grades[4] = 4. sum = 21. Келесі қадамда i=5 < 5 жалған болады." },
+      { line: 7, idx: -1, val: "avg=4.2", sum: "21 / 5", exc: 2,
+        ru: "Цикл завершён! Считаем средний балл: (double) 21 / 5 = 4.2.",
+        kz: "Цикл аяқталды! Орташа балл: (double) 21 / 5 = 4.2." }
+    ];
+    var stepIdx = 0;
+
+    function renderStepper() {
+      var st = TRACE_STEPS[stepIdx];
+      var cellsEl = document.getElementById("stepper-cells");
+      cellsEl.innerHTML = "";
+      for (var c = 0; c < STEPPER_ARR.length; c++) {
+        var box = document.createElement("div");
+        box.className = "cell-box" + (c === st.idx ? " active-idx highlight" : "");
+        box.innerHTML = "<div class='cell-idx'>[" + c + "]</div><div class='cell-val'>" + STEPPER_ARR[c] + "</div>";
+        cellsEl.appendChild(box);
+      }
+      var codeEl = document.getElementById("trace-code");
+      codeEl.innerHTML = "";
+      for (var i = 0; i < TRACE_LINES.length; i++) {
+        var d = document.createElement("div");
+        d.className = "trace-line" + (i === st.line ? " active" : "");
+        d.textContent = TRACE_LINES[i];
+        codeEl.appendChild(d);
+      }
+      document.getElementById("st-i").textContent = st.idx === -1 ? "—" : st.idx;
+      document.getElementById("st-val").textContent = st.val;
+      document.getElementById("st-sum").textContent = st.sum;
+      document.getElementById("st-exc").textContent = st.exc;
+      document.getElementById("st-explain").textContent = currentLang === "kz" ? st.kz : st.ru;
+      document.getElementById("st-prev").disabled = stepIdx === 0;
+      document.getElementById("st-next").disabled = stepIdx === TRACE_STEPS.length - 1;
+    }
+
+    /* ===================== SIMULATOR 1: GRADES (PAIR 9) ===================== */
+    var gradesArr = [4, 5, 3, 5, 4, 5];
+
+    function renderGradesInputs() {
+      var wrap = document.getElementById("grades-inputs");
+      wrap.innerHTML = "";
+      for (var i = 0; i < gradesArr.length; i++) {
+        var cell = document.createElement("div");
+        cell.className = "cell-box";
+        var idxDiv = document.createElement("div");
+        idxDiv.className = "cell-idx";
+        idxDiv.textContent = "grades[" + i + "]";
+        var inp = document.createElement("input");
+        inp.type = "number";
+        inp.min = "2";
+        inp.max = "5";
+        inp.value = String(gradesArr[i]);
+        (function(pos) {
+          inp.addEventListener("input", function() {
+            var v = parseInt(this.value, 10);
+            if (!isNaN(v)) gradesArr[pos] = v;
+          });
+        })(i);
+        cell.appendChild(idxDiv);
+        cell.appendChild(inp);
+        wrap.appendChild(cell);
+      }
+    }
+
+    function analyzeGrades() {
+      var sum = 0;
+      var max = gradesArr[0];
+      var exc = 0;
+      var logs = ["int[] grades = {" + gradesArr.join(", ") + "}; // length = " + gradesArr.length];
+      for (var i = 0; i < gradesArr.length; i++) {
+        var g = gradesArr[i];
+        sum += g;
+        if (g > max) max = g;
+        if (g === 5) exc++;
+        logs.push("i=" + i + " -> grades[" + i + "] = " + g + " | sum=" + sum + ", max=" + max + ", exc=" + exc);
+      }
+      var avg = (sum / gradesArr.length).toFixed(2);
+      logs.push("avg = (double) " + sum + " / " + gradesArr.length + " = " + avg);
+
+      document.getElementById("g-avg").textContent = avg;
+      document.getElementById("g-max").textContent = max;
+      document.getElementById("g-exc").textContent = exc;
+      document.getElementById("g-console").textContent = logs.join("\n");
+
+      var st = document.getElementById("g-status");
+      st.className = "info-box emerald";
+      st.textContent = currentLang === "kz"
+        ? "Талдау аяқталды! Орташа балл: " + avg + ", ең жоғары баға: " + max + ", үздіктер: " + exc + "."
+        : "Анализ завершён! Средний балл: " + avg + ", максимум: " + max + ", отличников: " + exc + ".";
+    }
+
+    function triggerOobDemo() {
+      var st = document.getElementById("g-status");
+      st.className = "info-box rose";
+      st.textContent = currentLang === "kz"
+        ? "💥 Қате: ArrayIndexOutOfBoundsException! grades массивінде 6 элемент бар (индекстер 0..5). grades[6] ұяшығы жоқ!"
+        : "💥 Ошибка: ArrayIndexOutOfBoundsException! В массиве grades 6 элементов (индексы 0..5). Ячейки grades[6] не существует!";
+      document.getElementById("g-console").textContent =
+        "System.out.println(grades[6]);\n" +
+        "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 6 out of bounds for length 6\n" +
+        "    at Main.main(Main.java:14)";
+    }
+
+    /* ===================== SIMULATOR 2: INVENTORY (PAIR 10) ===================== */
+    var DEFAULT_INV = {
+      ru: ["Меч", "Факел", "Алмазная кирка", "Хлеб", "Щит"],
+      kz: ["Қылыш", "Алау", "Алмаз қайла", "Нан", "Қалқан"]
+    };
+    var invArr = DEFAULT_INV[currentLang].slice();
+    var invHighlight = -1;
+
+    function renderInvSlots() {
+      var wrap = document.getElementById("inv-slots");
+      wrap.innerHTML = "";
+      for (var i = 0; i < invArr.length; i++) {
+        var box = document.createElement("div");
+        box.className = "cell-box" + (i === invHighlight ? " highlight active-idx" : "");
+        box.innerHTML = "<div class='cell-idx'>inventory[" + i + "]</div><div class='cell-val'></div>";
+        box.querySelector(".cell-val").textContent = invArr[i];
+        wrap.appendChild(box);
+      }
+    }
+
+    function searchInventory(forcedQuery) {
+      var inp = document.getElementById("inv-search-input");
+      var q = (forcedQuery !== undefined ? forcedQuery : inp.value).trim();
+      if (forcedQuery !== undefined) inp.value = q;
+      if (!q) {
+        setInvStatus(currentLang === "kz" ? "Іздеу үшін заттың атауын жаз!" : "Введи название предмета для поиска!", "amber");
+        return;
+      }
+      var logs = ["String target = \"" + q + "\";", "boolean found = false;"];
+      var foundIdx = -1;
+      for (var i = 0; i < invArr.length; i++) {
+        var match = invArr[i].toLowerCase() === q.toLowerCase();
+        logs.push("i=" + i + ": \"" + invArr[i] + "\".equalsIgnoreCase(\"" + q + "\") -> " + match);
+        if (match) {
+          foundIdx = i;
+          logs.push("found = true; break;");
+          break;
+        }
+      }
+      invHighlight = foundIdx;
+      renderInvSlots();
+      document.getElementById("inv-console").textContent = logs.join("\n");
+      if (foundIdx !== -1) {
+        setInvStatus(
+          currentLang === "kz"
+            ? "✅ Табылды! «" + invArr[foundIdx] + "» [" + foundIdx + "] слотта жатыр (found = true)."
+            : "✅ Найдено! «" + invArr[foundIdx] + "» лежит в слоте [" + foundIdx + "] (found = true).",
+          "emerald"
+        );
+      } else {
+        setInvStatus(
+          currentLang === "kz"
+            ? "❌ «" + q + "» рюкзакта жоқ (found = false)."
+            : "❌ Предмет «" + q + "» в рюкзаке не найден (found = false).",
+          "rose"
+        );
+      }
+    }
+
+    function replaceInventory() {
+      var slot = parseInt(document.getElementById("inv-slot-idx").value, 10);
+      var newVal = document.getElementById("inv-new-item").value.trim();
+      if (!newVal) {
+        setInvStatus(currentLang === "kz" ? "Жаңа заттың атауын енгіз!" : "Введи название нового предмета!", "amber");
+        return;
+      }
+      var oldVal = invArr[slot];
+      invArr[slot] = newVal;
+      invHighlight = slot;
+      renderInvSlots();
+      document.getElementById("inv-new-item").value = "";
+      document.getElementById("inv-console").textContent =
+        "// " + (currentLang === "kz" ? "Бұрынғы зат: " : "Старый предмет: ") + oldVal + "\n" +
+        "inventory[" + slot + "] = \"" + newVal + "\";\n" +
+        "System.out.println(inventory[" + slot + "]); // " + newVal;
+      setInvStatus(
+        currentLang === "kz"
+          ? "🛠️ [" + slot + "] слот жаңартылды: «" + oldVal + "» → «" + newVal + "»."
+          : "🛠️ Слот [" + slot + "] обновлён: «" + oldVal + "» → «" + newVal + "».",
+        "emerald"
+      );
+    }
+
+    function setInvStatus(text, tone) {
+      var box = document.getElementById("inv-status");
+      box.className = "info-box" + (tone ? " " + tone : "");
+      box.textContent = text;
+    }
+
+    /* ===================== QUIZ (20 QUESTIONS, BALANCED 5/5/5/5) ===================== */
+    var QUIZ = [
+      {
+        ans: 0,
+        ru: { q: "1. С какого индекса всегда начинается нумерация элементов массива в Java?", opts: ["С 0", "С 1", "С -1", "С любого числа"] },
+        kz: { q: "1. Java-да массив элементтерінің нөмірленуі әрқашан қай индекстен басталады?", opts: ["0-ден", "1-ден", "-1-ден", "Кез келген саннан"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "2. Как правильно создать пустой массив из 5 целых чисел?", opts: ["int grades = new int[5];", "int[] grades = new int[5];", "array int grades[5];", "int[] grades = int(5);"] },
+        kz: { q: "2. 5 бүтін саннан тұратын бос массивті қалай дұрыс құруға болады?", opts: ["int grades = new int[5];", "int[] grades = new int[5];", "array int grades[5];", "int[] grades = int(5);"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "3. Какой последний допустимый индекс у массива int[] grades = new int[6];?", opts: ["6", "7", "5", "4"] },
+        kz: { q: "3. int[] grades = new int[6]; массивінің соңғы рұқсат етілген индексі қайсы?", opts: ["6", "7", "5", "4"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "4. Какое свойство возвращает количество элементов в массиве grades?", opts: ["grades.size()", "grades.count", "grades.len()", "grades.length"] },
+        kz: { q: "4. grades массивіндегі элементтер санын қай қасиет қайтарады?", opts: ["grades.size()", "grades.count", "grades.len()", "grades.length"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "5. Какая ошибка возникает при обращении к несуществующему индексу (например, grades[6] в массиве из 6 элементов)?", opts: ["ArrayIndexOutOfBoundsException", "NullPointerException", "ArithmeticException", "FileNotFoundException"] },
+        kz: { q: "5. Жоқ индекске жүгінгенде (мысалы, 6 элементтік массивте grades[6]) қандай қате шығады?", opts: ["ArrayIndexOutOfBoundsException", "NullPointerException", "ArithmeticException", "FileNotFoundException"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "6. Какой заголовок цикла for правильно перебирает все элементы массива grades?", opts: ["for (int i = 1; i <= grades.length; i++)", "for (int i = 0; i < grades.length; i++)", "for (int i = 0; i <= grades.length; i++)", "for (int i = 0; i < grades.length - 1; i++)"] },
+        kz: { q: "6. Қай for циклінің тақырыбы grades массивінің барлық элементін дұрыс аралайды?", opts: ["for (int i = 1; i <= grades.length; i++)", "for (int i = 0; i < grades.length; i++)", "for (int i = 0; i <= grades.length; i++)", "for (int i = 0; i < grades.length - 1; i++)"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "7. Что выведет код: int[] a = {10, 20, 30}; System.out.println(a[1]);?", opts: ["10", "30", "20", "Ошибку"] },
+        kz: { q: "7. int[] a = {10, 20, 30}; System.out.println(a[1]); коды не шығарады?", opts: ["10", "30", "20", "Қате"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "8. Как правильно вычислить дробный средний балл из int sum и массива grades?", opts: ["int avg = sum / grades.length;", "double avg = sum / grades.length;", "double avg = sum % grades.length;", "double avg = (double) sum / grades.length;"] },
+        kz: { q: "8. int sum мен grades массивінен бөлшек орташа балды қалай дұрыс есептейді?", opts: ["int avg = sum / grades.length;", "double avg = sum / grades.length;", "double avg = sum % grades.length;", "double avg = (double) sum / grades.length;"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "9. Чему равно начальное значение переменной max при поиске максимума в массиве grades?", opts: ["int max = grades[0];", "int max = 100;", "int max = grades.length;", "int max = grades[6];"] },
+        kz: { q: "9. grades массивінен максимумды іздегенде max айнымалысының бастапқы мәні қандай болғаны дұрыс?", opts: ["int max = grades[0];", "int max = 100;", "int max = grades.length;", "int max = grades[6];"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "10. Как создать массив из 5 строк для инвентаря игрока?", opts: ["int[] inventory = new int[5];", "String[] inventory = new String[5];", "char[] inventory = new String[5];", "String inventory = new String[5];"] },
+        kz: { q: "10. Ойыншы инвентары үшін 5 жолдан тұратын массивті қалай құрады?", opts: ["int[] inventory = new int[5];", "String[] inventory = new String[5];", "char[] inventory = new String[5];", "String inventory = new String[5];"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "11. Как правильно сравнить элемент массива строк inventory[i] со словом target?", opts: ["inventory[i] == target", "inventory[i] = target", "inventory[i].equals(target)", "inventory[i].compare(target)"] },
+        kz: { q: "11. Жолдар массивінің inventory[i] элементін target сөзімен қалай дұрыс салыстырады?", opts: ["inventory[i] == target", "inventory[i] = target", "inventory[i].equals(target)", "inventory[i].compare(target)"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "12. Чем метод .equalsIgnoreCase() отличается от .equals()?", opts: ["Он работает только с числами", "Он удаляет пробелы", "Он сравнивает длину массива", "Он не учитывает регистр букв (заглавные и строчные)"] },
+        kz: { q: "12. .equalsIgnoreCase() әдісінің .equals() әдісінен айырмашылығы неде?", opts: ["Тек сандармен жұмыс істейді", "Бос орындарды өшіреді", "Массив ұзындығын салыстырады", "Әріптердің бас немесе кіші екенін ескермейді"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "13. Зачем при поиске предмета в массиве используют переменную boolean found = false;?", opts: ["Чтобы после цикла понять, был ли предмет найден хотя бы в одном слоте", "Чтобы хранить номер слота", "Чтобы очистить массив", "Чтобы увеличить длину массива"] },
+        kz: { q: "13. Массивтен зат іздегенде boolean found = false; айнымалысы не үшін қолданылады?", opts: ["Циклден кейін заттың кем дегенде бір слоттан табылған-табылмағанын білу үшін", "Слот нөмірін сақтау үшін", "Массивті тазалау үшін", "Массив ұзындығын арттыру үшін"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "14. Как заменить предмет в третьем по счёту слоте рюкзака (индекс 2) на \"Лук\"?", opts: ["inventory[3] = \"Лук\";", "inventory[2] = \"Лук\";", "inventory.replace(2, \"Лук\");", "inventory = \"Лук\";"] },
+        kz: { q: "14. Рюкзактың реті бойынша үшінші слотындағы (индекс 2) затты «Садақ» деп қалай ауыстырады?", opts: ["inventory[3] = \"Садақ\";", "inventory[2] = \"Садақ\";", "inventory.replace(2, \"Садақ\");", "inventory = \"Садақ\";"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "15. Что делает оператор break; внутри цикла поиска предмета?", opts: ["Перезапускает цикл с нуля", "Удаляет найденный элемент", "Сразу останавливает цикл, чтобы не проверять оставшиеся слоты", "Выводит ошибку"] },
+        kz: { q: "15. Зат іздеу циклінің ішінде break; операторы не істейді?", opts: ["Циклді нөлден қайта бастайды", "Табылған элементті өшіреді", "Қалған слоттарды тексермей, циклді бірден тоқтатады", "Қате шығарады"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "16. Можно ли в массиве int[] хранить одновременно числа и слова (String)?", opts: ["Да, в любых ячейках", "Да, если размер больше 5", "Только в ячейке [0]", "Нет, все элементы массива должны быть одного типа"] },
+        kz: { q: "16. int[] массивінде сандар мен сөздерді (String) бірге сақтауға бола ма?", opts: ["Иә, кез келген ұяшықта", "Иә, өлшемі 5-тен үлкен болса", "Тек [0] ұяшықта", "Жоқ, массивтің барлық элементі бір типті болуы тиіс"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "17. Какие значения по умолчанию лежат в новом массиве int[] a = new int[4];?", opts: ["Нули (0)", "Единицы (1)", "Случайные числа", "Пустые строки"] },
+        kz: { q: "17. Жаңадан құрылған int[] a = new int[4]; массивінде әдепкі бойынша қандай мәндер жатады?", opts: ["Нөлдер (0)", "Бірліктер (1)", "Кездейсоқ сандар", "Бос жолдар"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "18. В задаче о расходах за 7 дней (СРС) какой размер должен быть у массива expenses?", opts: ["6", "7", "8", "30"] },
+        kz: { q: "18. 7 күндік шығындар есебінде (СӨЖ) expenses массивінің өлшемі қандай болуы керек?", opts: ["6", "7", "8", "30"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "19. Как в мини-викторине (СРС) связать i-й вопрос с его правильным ответом?", opts: ["Использовать разные индексы", "Хранить всё в одной строке", "Использовать один и тот же индекс i в questions[i] и answers[i]", "Запустить два несвязанных цикла"] },
+        kz: { q: "19. Шағын викторинада (СӨЖ) i-ші сұрақты оның дұрыс жауабымен қалай байланыстырады?", opts: ["Әртүрлі индекстер қолдану", "Бәрін бір жолда сақтау", "questions[i] және answers[i] үшін бірдей i индексін қолдану", "Екі байланыссыз цикл іске қосу"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "20. Какое условие безопасно проверяет, что индекс slot подходит для замены в массиве inventory?", opts: ["slot > 0 && slot <= inventory.length", "slot == inventory.length", "slot < 0 || slot > 5", "slot >= 0 && slot < inventory.length"] },
+        kz: { q: "20. inventory массивінде ауыстыру үшін slot индексі дұрыс екенін қай шарт қауіпсіз тексереді?", opts: ["slot > 0 && slot <= inventory.length", "slot == inventory.length", "slot < 0 || slot > 5", "slot >= 0 && slot < inventory.length"] }
+      }
+    ];
+
+    /* ===================== TOAST & COPY ===================== */
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.classList.remove("show"); }, 2600);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast(successMsg);
+        }).catch(function() {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(successMsg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* ===================== THEME & LANGUAGE ===================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      document.getElementById("btn-theme").textContent = currentTheme === "dark" ? "🌙" : "☀️";
+      safeSet("java_lab_theme", currentTheme);
+    }
+
+    function renderList(id, items) {
+      var ul = document.getElementById(id);
+      ul.innerHTML = "";
+      for (var i = 0; i < items.length; i++) {
+        var li = document.createElement("li");
+        li.textContent = items[i];
+        ul.appendChild(li);
+      }
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang === "kz" ? "kk" : "ru";
+      document.getElementById("btn-ru").classList.toggle("active", currentLang === "ru");
+      document.getElementById("btn-kz").classList.toggle("active", currentLang === "kz");
+      safeSet("java_lab_lang", currentLang);
+
+      var dict = I18N[currentLang];
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++) {
+        var key = nodes[i].getAttribute("data-i18n");
+        if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+      }
+
+      document.getElementById("code-lecture-1").textContent = CODES[currentLang].lec1;
+      document.getElementById("code-task-1").textContent = CODES[currentLang].task1;
+      document.getElementById("code-task-2").textContent = CODES[currentLang].task2;
+
+      renderList("task1-list", TASK_LISTS[currentLang].t1);
+      renderList("task2-list", TASK_LISTS[currentLang].t2);
+
+      document.getElementById("inv-search-input").placeholder = currentLang === "kz" ? "Алмаз қайла" : "Алмазная кирка";
+      document.getElementById("inv-new-item").placeholder = currentLang === "kz" ? "Темір қылыш" : "Железный меч";
+
+      renderStepper();
+      analyzeGrades();
+      renderInvSlots();
+      renderQuiz();
+      updateReportScoreUI();
+    }
+
+    function switchTab(tabId) {
+      var btns = document.querySelectorAll(".tab-btn");
+      var panels = document.querySelectorAll(".tab-panel");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabId);
+      }
+      for (var j = 0; j < panels.length; j++) {
+        panels[j].classList.toggle("active", panels[j].id === tabId);
+      }
+    }
+
+    /* ===================== QUIZ ===================== */
+    function renderQuiz() {
+      var box = document.getElementById("quiz-container");
+      box.innerHTML = "";
+      for (var i = 0; i < QUIZ.length; i++) {
+        var item = QUIZ[i];
+        var t = item[currentLang];
+        var card = document.createElement("div");
+        card.className = "q-card";
+        if (quizGraded) {
+          card.classList.add(quizAnswers[i] === item.ans ? "correct" : "wrong");
+        }
+
+        var title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = t.q;
+        card.appendChild(title);
+
+        for (var j = 0; j < t.opts.length; j++) {
+          var lbl = document.createElement("label");
+          lbl.className = "q-opt";
+          var rad = document.createElement("input");
+          rad.type = "radio";
+          rad.name = "q_" + i;
+          rad.value = String(j);
+          rad.checked = quizAnswers[i] === j;
+          rad.disabled = quizGraded;
+          (function(qIndex, optIndex) {
+            rad.addEventListener("change", function() {
+              quizAnswers[qIndex] = optIndex;
+            });
+          })(i, j);
+
+          var span = document.createElement("span");
+          span.textContent = t.opts[j];
+          lbl.appendChild(rad);
+          lbl.appendChild(span);
+          card.appendChild(lbl);
+        }
+        box.appendChild(card);
+      }
+
+      var scoreEl = document.getElementById("quiz-score-display");
+      if (quizScore === null) {
+        scoreEl.textContent = "— / 20";
+      } else {
+        var pct = Math.round((quizScore / QUIZ.length) * 100);
+        scoreEl.textContent = quizScore + " / 20 (" + pct + "%)";
+      }
+    }
+
+    function gradeQuiz() {
+      var score = 0;
+      for (var i = 0; i < QUIZ.length; i++) {
+        if (quizAnswers[i] === QUIZ[i].ans) score++;
+      }
+      quizScore = score;
+      quizGraded = true;
+      renderQuiz();
+      updateReportScoreUI();
+      showToast(I18N[currentLang].quizDoneToast);
+    }
+
+    function resetQuiz() {
+      quizAnswers = {};
+      quizGraded = false;
+      quizScore = null;
+      renderQuiz();
+      updateReportScoreUI();
+    }
+
+    /* ===================== REPORT (ONLY FIO, GROUP, TEST SCORE) ===================== */
+    function updateReportScoreUI() {
+      var valEl = document.getElementById("rep-score-val");
+      var badgeEl = document.getElementById("rep-percent-badge");
+      if (quizScore === null) {
+        valEl.textContent = I18N[currentLang].notTaken;
+        badgeEl.textContent = "0%";
+      } else {
+        var pct = Math.round((quizScore / QUIZ.length) * 100);
+        valEl.textContent = quizScore + " / 20";
+        badgeEl.textContent = pct + "%";
+      }
+    }
+
+    function getReportData() {
+      var fio = document.getElementById("rep-fio").value.trim();
+      var group = document.getElementById("rep-group").value.trim();
+      var scoreStr = quizScore === null ? "0 / 20 (0%)" : quizScore + " / 20 (" + Math.round((quizScore / QUIZ.length) * 100) + "%)";
+      var dateStr = new Date().toLocaleDateString(currentLang === "kz" ? "kk-KZ" : "ru-RU");
+      return { fio: fio, group: group, scoreStr: scoreStr, dateStr: dateStr };
+    }
+
+    function buildReportPlainText() {
+      var d = getReportData();
+      if (currentLang === "kz") {
+        return [
+          "ЗЕРТХАНАЛЫҚ ЖҰМЫС ЕСЕБІ — JAVA (9–10 ЖҰПТАР)",
+          "Тақырып: Бірөлшемді массивтер (int[], String[]) және элементтерді іздеу",
+          "Аты-жөні: " + (d.fio || "—"),
+          "Топ: " + (d.group || "—"),
+          "Қорытынды тест ұпайы: " + d.scoreStr,
+          "Күні: " + d.dateStr
+        ].join("\n");
+      }
+      return [
+        "ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ — JAVA (ПАРЫ 9–10)",
+        "Тема: Одномерные массивы (int[], String[]) и поиск элементов",
+        "ФИО: " + (d.fio || "—"),
+        "Группа: " + (d.group || "—"),
+        "Балл за итоговый тест: " + d.scoreStr,
+        "Дата: " + d.dateStr
+      ].join("\n");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function downloadReportHtml() {
+      var d = getReportData();
+      if (!d.fio || !d.group) showToast(I18N[currentLang].fillFioWarn);
+      var isKz = currentLang === "kz";
+      var html = "<!DOCTYPE html><html lang=\"" + (isKz ? "kk" : "ru") + "\"><head><meta charset=\"UTF-8\">"
+        + "<title>" + (isKz ? "Java есебі (9–10)" : "Отчёт Java (9–10)") + "</title>"
+        + "<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:680px;margin:32px auto;padding:24px;color:#111827;background:#f8fafc;}"
+        + ".box{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:24px;}"
+        + "h1{margin-top:0;color:#4f46e5;font-size:22px;} .row{padding:10px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;gap:12px;}"
+        + ".lbl{font-weight:700;color:#475569;} .val{font-weight:600;}</style></head><body><div class=\"box\">"
+        + "<h1>" + (isKz ? "Зертханалық жұмыс есебі (Java • 9–10 жұптар)" : "Отчёт по лабораторной работе (Java • Пары 9–10)") + "</h1>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Тақырып:" : "Тема:") + "</span><span class=\"val\">" + (isKz ? "Бірөлшемді массивтер (int[], String[])" : "Одномерные массивы (int[], String[])") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Студент:" : "ФИО:") + "</span><span class=\"val\">" + escapeHtml(d.fio || "—") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Топ:" : "Группа:") + "</span><span class=\"val\">" + escapeHtml(d.group || "—") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Тест ұпайы:" : "Балл за тест:") + "</span><span class=\"val\">" + escapeHtml(d.scoreStr) + "</span></div>"
+        + "<div class=\"row\" style=\"border:none;\"><span class=\"lbl\">" + (isKz ? "Күні:" : "Дата:") + "</span><span class=\"val\">" + escapeHtml(d.dateStr) + "</span></div>"
+        + "</div></body></html>";
+
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_9_10_report.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(I18N[currentLang].reportDownloaded);
+    }
+
+    /* ===================== DOWNLOAD CLEAN STANDALONE PAGE ===================== */
+    function downloadCleanPage() {
+      var clone = document.documentElement.cloneNode(true);
+      var unwanted = clone.querySelectorAll("base, [data-bard-client-injected]");
+      for (var u = 0; u < unwanted.length; u++) {
+        unwanted[u].parentNode.removeChild(unwanted[u]);
+      }
+      var scripts = clone.querySelectorAll("script");
+      for (var i = 0; i < scripts.length; i++) {
+        if (scripts[i].id !== "portal-script") {
+          scripts[i].parentNode.removeChild(scripts[i]);
+        }
+      }
+      var links = clone.querySelectorAll("a");
+      for (var l = 0; l < links.length; l++) {
+        links[l].removeAttribute("target");
+        links[l].removeAttribute("rel");
+      }
+      var cleanHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      var blob = new Blob([cleanHtml], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_9_10.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(I18N[currentLang].pageDownloaded);
+    }
+
+    /* ===================== EVENT WIRING ===================== */
+    document.getElementById("back-link").addEventListener("click", function(e) {
+      e.preventDefault();
+      window.location.href = "index.html";
+    });
+    document.getElementById("btn-ru").addEventListener("click", function() {
+      currentLang = "ru";
+      invArr = DEFAULT_INV.ru.slice();
+      invHighlight = -1;
+      applyLanguage();
+    });
+    document.getElementById("btn-kz").addEventListener("click", function() {
+      currentLang = "kz";
+      invArr = DEFAULT_INV.kz.slice();
+      invHighlight = -1;
+      applyLanguage();
+    });
+    document.getElementById("btn-theme").addEventListener("click", function() {
+      currentTheme = currentTheme === "light" ? "dark" : "light"; applyTheme();
+    });
+    document.getElementById("btn-download-page").addEventListener("click", downloadCleanPage);
+
+    var tabButtons = document.querySelectorAll(".tab-btn");
+    for (var t = 0; t < tabButtons.length; t++) {
+      tabButtons[t].addEventListener("click", function() {
+        switchTab(this.getAttribute("data-tab"));
+      });
+    }
+
+    var copyButtons = document.querySelectorAll(".copy-btn");
+    for (var c = 0; c < copyButtons.length; c++) {
+      copyButtons[c].addEventListener("click", function() {
+        var targetId = this.getAttribute("data-copy");
+        var codeEl = document.getElementById(targetId);
+        if (codeEl) copyText(codeEl.textContent, I18N[currentLang].copiedToast);
+      });
+    }
+
+    // Stepper
+    document.getElementById("st-prev").addEventListener("click", function() {
+      if (stepIdx > 0) { stepIdx--; renderStepper(); }
+    });
+    document.getElementById("st-next").addEventListener("click", function() {
+      if (stepIdx < TRACE_STEPS.length - 1) { stepIdx++; renderStepper(); }
+    });
+    document.getElementById("st-reset").addEventListener("click", function() {
+      stepIdx = 0; renderStepper();
+    });
+
+    // Simulator 1 (Grades)
+    document.getElementById("btn-calc-grades").addEventListener("click", analyzeGrades);
+    document.getElementById("btn-rand-grades").addEventListener("click", function() {
+      for (var i = 0; i < gradesArr.length; i++) {
+        gradesArr[i] = Math.floor(Math.random() * 4) + 2; // 2..5
+      }
+      renderGradesInputs();
+      analyzeGrades();
+    });
+    document.getElementById("btn-oob-test").addEventListener("click", triggerOobDemo);
+
+    // Simulator 2 (Inventory)
+    document.getElementById("btn-inv-search").addEventListener("click", function() { searchInventory(); });
+    document.getElementById("btn-inv-pickaxe").addEventListener("click", function() {
+      searchInventory(currentLang === "kz" ? "Алмаз қайла" : "Алмазная кирка");
+    });
+    document.getElementById("inv-search-input").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") searchInventory();
+    });
+    document.getElementById("btn-inv-replace").addEventListener("click", replaceInventory);
+    document.getElementById("btn-inv-reset").addEventListener("click", function() {
+      invArr = DEFAULT_INV[currentLang].slice();
+      invHighlight = -1;
+      renderInvSlots();
+      document.getElementById("inv-console").textContent = "// " + (currentLang === "kz" ? "Рюкзак қалпына келтірілді" : "Рюкзак сброшен к исходным 5 слотам");
+      setInvStatus(currentLang === "kz" ? "Рюкзак бастапқы күйіне келтірілді." : "Рюкзак сброшен к исходным предметам.", "");
+    });
+
+    // Quiz
+    document.getElementById("btn-grade-quiz").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-grade-quiz-bottom").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-reset-quiz").addEventListener("click", resetQuiz);
+    document.getElementById("btn-go-report").addEventListener("click", function() { switchTab("tab-5"); });
+
+    // Report
+    document.getElementById("btn-copy-report").addEventListener("click", function() {
+      var d = getReportData();
+      if (!d.fio || !d.group) showToast(I18N[currentLang].fillFioWarn);
+      copyText(buildReportPlainText(), I18N[currentLang].reportCopied);
+    });
+    document.getElementById("btn-dl-report").addEventListener("click", downloadReportHtml);
+    document.getElementById("btn-print-report").addEventListener("click", function() { window.print(); });
+
+    /* ===================== INIT ===================== */
+    applyTheme();
+    renderGradesInputs();
+    applyLanguage();
+    setInvStatus(
+      currentLang === "kz"
+        ? "Рюкзакта 5 слот дайын. «Қайланы іздеу» батырмасын басып көр!"
+        : "В рюкзаке 5 слотов готовы. Нажми «Искать кирку» или введи свой предмет!",
+      ""
+    );
+    document.getElementById("inv-console").textContent = "String[] inventory = {\"" + invArr.join("\", \"") + "\"};";
+  })();
+  </script>
+
+</body></html>
