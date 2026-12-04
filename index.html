@@ -406,6 +406,24 @@
             color: #ffffff;
         }
 
+        .lab-card.is-soon {
+            cursor: default;
+            border-style: dashed;
+            box-shadow: none;
+        }
+
+        .lab-card.is-soon:hover {
+            transform: none;
+            border-color: var(--border);
+            box-shadow: none;
+        }
+
+        .lab-card.is-soon .card-cta,
+        .lab-card.is-soon:hover .card-cta {
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+        }
+
         /* =====================================================================
            4. ФУТЕР И TOAST
            ===================================================================== */
@@ -501,11 +519,11 @@
             </div>
         </section>
 
-        <div class="section-heading" data-ru="Доступные лабораторные работы (7)" data-kz="Қолжетімді зертханалық жұмыстар (7)">Доступные лабораторные работы (7)</div>
+        <div class="section-heading" data-ru="Лабораторные работы: доступно 4 из 7" data-kz="Зертханалық жұмыстар: 7 ішінен 4 қолжетімді">Лабораторные работы: доступно 4 из 7</div>
 
         <section class="cards-grid" aria-label="Список лабораторных работ по Java">
             <!-- Карточка 1: Пары 2–3 -->
-            <a href="java_lab_1_2.html" class="lab-card">
+            <div class="lab-card is-soon" aria-disabled="true">
                 <div>
                     <div class="card-top">
                         <span class="pair-badge" data-ru="Пары 2–3" data-kz="2–3 жұптар">Пары 2–3</span>
@@ -518,8 +536,8 @@
                     <h3 data-ru="Переменные, типы данных и ввод (Scanner)" data-kz="Айнымалылар, деректер типтері және енгізу (Scanner)">Переменные, типы данных и ввод (Scanner)</h3>
                     <p data-ru="int, double, String, boolean, арифметика, ловушка деления и интерактивная касса донерной." data-kz="int, double, String, boolean, арифметика, бөлу ерекшеліктері және интерактивті дөнер кассасы.">int, double, String, boolean, арифметика, ловушка деления и интерактивная касса донерной.</p>
                 </div>
-                <span class="card-cta" data-ru="Открыть лабораторную →" data-kz="Зертханалықты ашу →">Открыть лабораторную →</span>
-            </a>
+                <span class="card-cta" data-ru="Скоро" data-kz="Жақында">Скоро</span>
+            </div>
 
             <!-- Карточка 2: Пары 4–5 -->
             <a href="java_lab_4_5.html" class="lab-card">
@@ -599,7 +617,7 @@
             </a>
 
             <!-- Карточка 6: Пары 11–12 -->
-            <a href="java_lab_11_12.html" class="lab-card">
+            <div class="lab-card is-soon" aria-disabled="true">
                 <div>
                     <div class="card-top">
                         <span class="pair-badge" data-ru="Пары 11–12" data-kz="11–12 жұптар">Пары 11–12</span>
@@ -613,11 +631,11 @@
                     <h3 data-ru="Лабораторная работа: Пары 11–12" data-kz="Зертханалық жұмыс: 11–12 жұптар">Лабораторная работа: Пары 11–12</h3>
                     <p data-ru="Интерактивный практикум по темам пар 11–12: лекция, тренажёры, итоговый тест и отчёт." data-kz="11–12 жұптар тақырыптары бойынша интерактивті практикум: дәріс, тренажёрлар, тест және есеп.">Интерактивный практикум по темам пар 11–12: лекция, тренажёры, итоговый тест и отчёт.</p>
                 </div>
-                <span class="card-cta" data-ru="Открыть лабораторную →" data-kz="Зертханалықты ашу →">Открыть лабораторную →</span>
-            </a>
+                <span class="card-cta" data-ru="Скоро" data-kz="Жақында">Скоро</span>
+            </div>
 
             <!-- Карточка 7: Пары 13–14 -->
-            <a href="java_lab_13_14.html" class="lab-card">
+            <div class="lab-card is-soon" aria-disabled="true">
                 <div>
                     <div class="card-top">
                         <span class="pair-badge" data-ru="Пары 13–14" data-kz="13–14 жұптар">Пары 13–14</span>
@@ -632,8 +650,8 @@
                     <h3 data-ru="Лабораторная работа: Пары 13–14" data-kz="Зертханалық жұмыс: 13–14 жұптар">Лабораторная работа: Пары 13–14</h3>
                     <p data-ru="Интерактивный практикум по темам пар 13–14: лекция, тренажёры, итоговый тест и отчёт." data-kz="13–14 жұптар тақырыптары бойынша интерактивті практикум: дәріс, тренажёрлар, тест және есеп.">Интерактивный практикум по темам пар 13–14: лекция, тренажёры, итоговый тест и отчёт.</p>
                 </div>
-                <span class="card-cta" data-ru="Открыть лабораторную →" data-kz="Зертханалықты ашу →">Открыть лабораторную →</span>
-            </a>
+                <span class="card-cta" data-ru="Скоро" data-kz="Жақында">Скоро</span>
+            </div>
         </section>
     </main>
 
