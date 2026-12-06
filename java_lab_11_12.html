@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Java Lab 11–12 — Методы (void, параметры) и return</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --border: #dbe2f0;
+      --text: #161b2e;
+      --text-muted: #52607a;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --code-border: #1f2937;
+      --shadow: 0 8px 24px rgba(22, 27, 46, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1b2440;
+      --border: #273356;
+      --text: #eef2ff;
+      --text-muted: #9aa7c7;
+      --indigo: #6366f1;
+      --indigo-hover: #818cf8;
+      --violet: #a78bfa;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+      --code-bg: #070b14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-link, .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .badge-link:hover, .hdr-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .badge-link:active, .hdr-btn:active { transform: scale(0.98); }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+    }
+
+    .badge-pill.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .lang-btn {
+      min-height: 42px;
+      min-width: 44px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn.active {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .hdr-btn.download-btn {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .hdr-btn.download-btn:hover { opacity: 0.93; color: #ffffff; }
+
+    /* Hero */
+    .hero-wrap {
+      max-width: 1120px;
+      margin: 18px auto 0;
+      padding: 0 18px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(21px, 3vw, 29px);
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0 0 14px;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 820px;
+      font-size: 15.5px;
+    }
+
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Tabs */
+    .tabs-bar-wrap {
+      max-width: 1120px;
+      margin: 16px auto 0;
+      padding: 0 18px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 6px;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { border-color: var(--indigo); color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Main */
+    .main-wrap {
+      max-width: 1120px;
+      margin: 14px auto 48px;
+      padding: 0 18px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card h3 { margin: 18px 0 8px; font-size: 16.5px; }
+    .muted { color: var(--text-muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .info-box {
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+      border-left: 4px solid var(--indigo);
+      background: var(--surface-2);
+      margin: 14px 0;
+    }
+
+    .info-box.emerald { border-left-color: var(--emerald); background: var(--emerald-bg); }
+    .info-box.amber { border-left-color: var(--amber); background: var(--amber-bg); }
+    .info-box.rose { border-left-color: var(--rose); background: var(--rose-bg); }
+    .info-box strong { display: block; margin-bottom: 4px; }
+
+    /* Code blocks */
+    .code-wrap {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+      margin: 14px 0;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: var(--indigo); border-color: var(--indigo); }
+
+    pre.code-body {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .btn-primary { background: var(--indigo); color: #ffffff; }
+    .btn-primary:hover { background: var(--indigo-hover); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { opacity: 0.92; }
+    .btn-violet { background: var(--violet); color: #ffffff; }
+    .btn-violet:hover { opacity: 0.92; }
+    .btn-rose { background: var(--rose); color: #ffffff; }
+    .btn-rose:hover { opacity: 0.92; }
+    .btn-amber { background: var(--amber); color: #ffffff; }
+    .btn-amber:hover { opacity: 0.92; }
+    .btn-outline { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px; /* Prevents iPhone Safari zoom */
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--indigo); }
+
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-weight: 700; font-size: 14.5px; margin-bottom: 6px; }
+
+    /* Stepper */
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .trace-code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-sm);
+      padding: 12px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+
+    .trace-line {
+      padding: 3px 14px;
+      white-space: pre;
+      border-left: 3px solid transparent;
+    }
+
+    .trace-line.active {
+      background: rgba(99, 102, 241, 0.28);
+      border-left-color: #34d399;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .var-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .var-name { font-size: 12px; font-family: monospace; color: var(--text-muted); }
+    .var-val { font-size: 18px; font-weight: 800; color: var(--indigo); word-break: break-word; }
+
+    .console-box {
+      background: #090d16;
+      color: #34d399;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      min-height: 110px;
+      max-height: 230px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      border: 1px solid #1e293b;
+    }
+
+    .stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-num { font-size: 23px; font-weight: 800; color: var(--indigo); }
+    .stat-lbl { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* HP Bar for Robot */
+    .hp-bar-wrap {
+      height: 14px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--indigo));
+      transition: width 0.25s ease;
+    }
+
+    .hp-bar-fill.enemy {
+      background: linear-gradient(90deg, var(--amber), var(--rose));
+    }
+
+    /* Quiz */
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--surface);
+    }
+
+    .q-card.correct { border-color: var(--emerald); background: var(--emerald-bg); }
+    .q-card.wrong { border-color: var(--rose); background: var(--rose-bg); }
+    .q-title { font-weight: 700; margin-bottom: 10px; font-size: 15.5px; }
+
+    .q-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 14.5px;
+    }
+
+    .q-opt:hover { border-color: var(--indigo); }
+    .q-opt input[type="radio"] {
+      width: 18px; height: 18px; margin-top: 2px; accent-color: var(--indigo); flex: 0 0 auto;
+    }
+
+    .score-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(16,185,129,0.12));
+      border: 1px solid var(--indigo);
+      margin-bottom: 16px;
+    }
+
+    .score-big { font-size: 26px; font-weight: 800; color: var(--indigo); }
+
+    .checklist { list-style: none; padding: 0; margin: 10px 0; }
+    .checklist li { padding: 7px 0 7px 26px; position: relative; }
+    .checklist li::before {
+      content: "✓"; position: absolute; left: 0; color: var(--emerald); font-weight: 900;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 200;
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile <= 768px */
+    @media (max-width: 768px) {
+      .site-header { position: static; }
+      .header-inner { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 14px; }
+      .header-left, .header-right { width: 100%; justify-content: space-between; }
+      .grid-2, .grid-3, .grid-4, .stepper-grid { grid-template-columns: 1fr; }
+      .hero { padding: 18px 16px; }
+      .card { padding: 16px; }
+      .tabs-bar-wrap, .hero-wrap, .main-wrap { padding: 0 12px; }
+    }
+
+    @media print {
+      .site-header, .tabs-bar-wrap, .no-print, .toast { display: none !important; }
+      body { background: #ffffff; color: #000000; }
+      .tab-panel { display: none !important; }
+      #tab-5 { display: block !important; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="badge-link" id="back-link">
+          <span data-i18n="backMenu">← Все лабы</span>
+        </a>
+        <span class="badge-pill" data-i18n="badgePair">Пары 11–12 • Java</span>
+        <span class="badge-pill emerald" data-i18n="badgeLevel">Базовый уровень</span>
+      </div>
+      <div class="header-right">
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="btn-ru">RU</button>
+          <button type="button" class="lang-btn" id="btn-kz">KZ</button>
+        </div>
+        <button type="button" class="hdr-btn" id="btn-theme" title="Тема">☀️</button>
+        <button type="button" class="hdr-btn download-btn" id="btn-download-page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="downloadHtml">Скачать .html</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero-wrap">
+    <section class="hero">
+      <h1 data-i18n="heroTitle">Пары 11–12: Методы в Java (void, параметры, DRY) и возврат через return</h1>
+      <p data-i18n="heroDesc">Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main). Разберём принцип DRY («Не повторяйся»), создание методов public static void с параметрами, разницу между void и return, соберём боевого робота и модульный калькулятор.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">☕ DRY &amp; public static void</span>
+        <span class="hero-tag">🤖 Конструктор робота</span>
+        <span class="hero-tag">🧾 return (возврат результата)</span>
+        <span class="hero-tag">🧮 Модульный калькулятор</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="tabs-bar-wrap">
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab-1" data-i18n="tab1">1. Полная лекция</button>
+      <button type="button" class="tab-btn" data-tab="tab-2" data-i18n="tab2">2. Пара 11</button>
+      <button type="button" class="tab-btn" data-tab="tab-3" data-i18n="tab3">3. Пара 12</button>
+      <button type="button" class="tab-btn" data-tab="tab-4" data-i18n="tab4">4. Итоговый тест</button>
+      <button type="button" class="tab-btn" data-tab="tab-5" data-i18n="tab5">5. Отчет и Сдача</button>
+    </nav>
+  </div>
+
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: FULL LECTURE ==================== -->
+    <section id="tab-1" class="tab-panel active">
+      <div class="card">
+        <h2 data-i18n="lecTitle">Зачем нужны методы и принцип DRY («Не повторяйся»)</h2>
+        <p data-i18n="lecIntro">Метод (функция) — это отдельный именованный блок кода внутри класса <code>public class Main</code>, который можно вызывать сколько угодно раз. Принцип <b>DRY (Don't Repeat Yourself)</b> учит не копировать одни и те же строки, а выносить их в метод.</p>
+
+        <div class="grid-2">
+          <div class="info-box emerald">
+            <strong data-i18n="an1Title">Аналогия 1 (Пара 11): Кофемашина и рецепт</strong>
+            <span data-i18n="an1Text">Вместо того чтобы каждый раз вручную молоть зёрна, греть воду и наливать молоко (копировать 10 строк кода), мы один раз программируем кнопку <code>makeCoffee(String type)</code> и просто нажимаем её с нужным параметром: <code>makeCoffee("Латте")</code>.</span>
+          </div>
+          <div class="info-box">
+            <strong data-i18n="an2Title">Аналогия 2 (Пара 12): void против return (чек в руки)</strong>
+            <span data-i18n="an2Text">Метод <code>void</code> — как помощник, который «просто сделал и промолчал» (например, напечатал текст на экран). Метод с <code>return</code> — как кассир, который «посчитал и вернул чек прямо в руки» вызывающему коду, чтобы результат можно было сохранить в переменную.</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="info-box">
+            <strong data-i18n="p1Title">Синтаксис void-метода с параметрами</strong>
+            <span data-i18n="p1Text"><code>public static void makeCoffee(String type)</code> — ничего не возвращает, просто выполняет действия внутри фигурных скобок <code>{ ... }</code>.</span>
+          </div>
+          <div class="info-box">
+            <strong data-i18n="p2Title">Синтаксис метода с return</strong>
+            <span data-i18n="p2Text"><code>public static double add(double a, double b) { return a + b; }</code> — вместо <code>void</code> пишем тип ответа (<code>int</code>, <code>double</code>, <code>String</code>), а внутри обязательно возвращаем значение через <code>return</code>.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="lecCodeTitle">Базовый пример кода (IntelliJ IDEA, public class Main)</h2>
+        <p class="muted" data-i18n="lecCodeDesc">Сравни два метода рядом: <code>makeCoffee</code> (void) и <code>add</code> (с возвратом <code>return</code>).</p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java</span>
+            <button type="button" class="copy-btn" data-copy="code-lecture-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-lecture-1"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="mistakesTitle">Частые ошибки новичков</h2>
+        <div class="grid-2">
+          <div class="info-box rose">
+            <strong data-i18n="m1Title">Ошибка 1: Создали метод, но забыли вызвать его в main</strong>
+            <span data-i18n="m1Text">Сам по себе метод не запускается. Чтобы он сработал, его нужно вызвать внутри <code>main</code>, например: <code>makeCoffee("Эспрессо");</code>.</span>
+          </div>
+          <div class="info-box rose">
+            <strong data-i18n="m2Title">Ошибка 2: Попытка сохранить void в переменную</strong>
+            <span data-i18n="m2Text">Нельзя написать <code>int x = greetRobot();</code>, если метод объявлен как <code>void</code>. У <code>void</code> нет возвращаемого значения.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m3Title">Ошибка 3: Забыли слово static</strong>
+            <span data-i18n="m3Text">Так как <code>main</code> является <code>static</code>, все наши базовые методы внутри <code>Main</code> тоже должны начинаться с <code>public static</code>.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m4Title">Ошибка 4: Код после return и деление на 0</strong>
+            <span data-i18n="m4Text">Оператор <code>return</code> сразу завершает метод — строки ниже него не выполнятся. А в методе <code>divide(a, b)</code> всегда проверяй <code>if (b == 0)</code>!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="stepperTitle">Интерактивный степпер: как вызывается метод и работает return</h2>
+        <p class="muted" data-i18n="stepperDesc">Нажимай «Шаг вперёд», чтобы увидеть, как управление прыгает из <code>main()</code> в метод <code>add(a, b)</code> и возвращается обратно с готовым результатом.</p>
+        <div class="stepper-grid">
+          <div class="trace-code" id="trace-code"></div>
+          <div>
+            <div class="var-grid">
+              <div class="var-box"><div class="var-name" data-i18n="stWhereLbl">Текущий метод</div><div class="var-val" id="st-where">main()</div></div>
+              <div class="var-box"><div class="var-name">a, b</div><div class="var-val" id="st-args">—</div></div>
+              <div class="var-box"><div class="var-name">return</div><div class="var-val" id="st-ret">—</div></div>
+              <div class="var-box"><div class="var-name">total (в main)</div><div class="var-val" id="st-total">—</div></div>
+            </div>
+            <div class="info-box" id="st-explain" style="margin-top:0;"></div>
+            <div class="console-box" id="st-console"></div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-outline" id="st-prev" data-i18n="stepPrev">← Назад</button>
+              <button type="button" class="btn btn-primary" id="st-next" data-i18n="stepNext">Шаг вперёд →</button>
+              <button type="button" class="btn btn-outline" id="st-reset" data-i18n="stepReset">Сброс</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PAIR 11 (BATTLE ROBOT METHODS) ==================== -->
+    <section id="tab-2" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim1Title">Тренажёр Пары 11: «Конструктор боевого робота» (4 void-метода)</h2>
+        <p class="muted" data-i18n="sim1Desc">Настрой параметры робота и вызывай 4 отдельных метода кнопками ниже. Смотри в консоли, какая именно команда Java срабатывает при каждом клике.</p>
+
+        <div class="grid-3">
+          <div class="form-row">
+            <label for="rb-name" data-i18n="rbNameLbl">Имя робота (String name):</label>
+            <input type="text" id="rb-name" value="Titan-X">
+          </div>
+          <div class="form-row">
+            <label for="rb-power" data-i18n="rbPowerLbl">Сила атаки (int power):</label>
+            <input type="number" id="rb-power" min="5" max="60" value="25">
+          </div>
+          <div class="form-row">
+            <label for="rb-heal" data-i18n="rbHealLbl">Лечение (int heal):</label>
+            <input type="number" id="rb-heal" min="5" max="50" value="20">
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="stat-card" style="text-align:left;">
+            <div style="display:flex;justify-content:space-between;font-weight:700;">
+              <span id="rb-hero-lbl">🤖 Titan-X HP</span>
+              <span id="rb-hp-txt">80 / 100</span>
+            </div>
+            <div class="hp-bar-wrap"><div class="hp-bar-fill" id="rb-hp-bar" style="width:80%;"></div></div>
+          </div>
+          <div class="stat-card" style="text-align:left;">
+            <div style="display:flex;justify-content:space-between;font-weight:700;">
+              <span data-i18n="rbEnemyLbl">👾 Враг HP</span>
+              <span id="rb-enemy-txt">100 / 100</span>
+            </div>
+            <div class="hp-bar-wrap"><div class="hp-bar-fill enemy" id="rb-enemy-bar" style="width:100%;"></div></div>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button type="button" class="btn btn-primary" id="btn-rb-greet">1. greetRobot(name)</button>
+          <button type="button" class="btn btn-violet" id="btn-rb-armor">2. showArmor(hp)</button>
+          <button type="button" class="btn btn-rose" id="btn-rb-attack">3. attackEnemy(power)</button>
+          <button type="button" class="btn btn-emerald" id="btn-rb-heal">4. healRobot(heal)</button>
+          <button type="button" class="btn btn-outline" id="btn-rb-reset" data-i18n="rbResetBtn">Сбросить бой</button>
+        </div>
+
+        <h3 data-i18n="consoleLogTitle">Лог вызовов методов (как в консоли IntelliJ IDEA):</h3>
+        <div class="console-box" id="rb-console"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task1Title">Практическое задание (Пара 11 — индивидуально)</h2>
+        <p data-i18n="task1Intro">Создай в IntelliJ IDEA (<code>public class Main</code>) программу «Конструктор боевого робота» с 4 методами и выполни СРС:</p>
+        <ul class="checklist" id="task1-list"></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 11 (Боевой робот)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-1"></pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs1Title">СРС (Пара 11): 3 метода для геометрии</strong>
+          <span data-i18n="srs1Text">Напиши 3 метода <code>public static void</code>: <code>printSquare(int a)</code> (выводит площадь и периметр квадрата), <code>printRectangle(int a, int b)</code> (прямоугольник) и <code>printTriangle(int h)</code> (рисует треугольник из звёздочек <code>*</code> высотой <code>h</code>).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PAIR 12 (MODULAR CALCULATOR + RETURN) ==================== -->
+    <section id="tab-3" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim2Title">Тренажёр Пары 12: «Модульный калькулятор» и конвертер тенге (return)</h2>
+        <p class="muted" data-i18n="sim2Desc">Введи числа <code>a</code> и <code>b</code>, нажми любую операцию и посмотри, какое значение возвращает метод через <code>return</code>. Обязательно проверь деление на 0!</p>
+
+        <div class="grid-2">
+          <div class="form-row">
+            <label for="calc-a" data-i18n="calcALbl">Число a (double a):</label>
+            <input type="number" id="calc-a" step="any" value="120">
+          </div>
+          <div class="form-row">
+            <label for="calc-b" data-i18n="calcBLbl">Число b (double b):</label>
+            <input type="number" id="calc-b" step="any" value="15">
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button type="button" class="btn btn-primary" data-op="add">add(a, b)</button>
+          <button type="button" class="btn btn-primary" data-op="sub">subtract(a, b)</button>
+          <button type="button" class="btn btn-violet" data-op="mul">multiply(a, b)</button>
+          <button type="button" class="btn btn-emerald" data-op="div">divide(a, b)</button>
+          <button type="button" class="btn btn-amber" data-op="pct">calcPercent(a, b)</button>
+          <button type="button" class="btn btn-rose" id="btn-div-zero" data-i18n="divZeroBtn">Тест: b = 0</button>
+        </div>
+
+        <div class="info-box emerald" id="calc-result-box"></div>
+
+        <h3 data-i18n="convTitle">💱 Бонус СРС: конвертер тенге (KZT) через return</h3>
+        <div class="grid-2" style="align-items:end;">
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="kzt-input" data-i18n="kztLbl">Сумма в тенге (double kzt):</label>
+            <input type="number" id="kzt-input" min="0" step="any" value="50000">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-emerald" id="btn-kzt-usd">toUSD(kzt)</button>
+            <button type="button" class="btn btn-violet" id="btn-kzt-eur">toEUR(kzt)</button>
+            <button type="button" class="btn btn-primary" id="btn-kzt-rub">toRUB(kzt)</button>
+          </div>
+        </div>
+
+        <h3 data-i18n="calcLogTitle">Лог возвращаемых значений (return):</h3>
+        <div class="console-box" id="calc-console"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task2Title">Практическое задание (Пара 12 — индивидуально)</h2>
+        <p data-i18n="task2Intro">Собери в IntelliJ IDEA (<code>public class Main</code>) модульный калькулятор на методах с <code>return</code> и выполни СРС:</p>
+        <ul class="checklist" id="task2-list"></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 12 (Модульный калькулятор)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-2" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-2"></pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs2Title">СРС (Пара 12): Конвертер тенге (USD, EUR, RUB)</strong>
+          <span data-i18n="srs2Text">Добавь в <code>Main.java</code> метод <code>public static double convertKzt(double kzt, double rate) { return kzt / rate; }</code> (или 3 отдельных метода <code>toUSD</code>, <code>toEUR</code>, <code>toRUB</code>) и выведи результат в <code>main</code>.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 20-QUESTION QUIZ ==================== -->
+    <section id="tab-4" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="quizTitle">Итоговый тест (20 вопросов)</h2>
+        <p class="muted" data-i18n="quizDesc">Выбери по одному верному ответу в каждом вопросе и нажми «Проверить тест». Балл автоматически подставится во вкладку «5. Отчет и Сдача».</p>
+
+        <div class="score-banner">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="quizScoreLbl">Результат теста:</div>
+            <div class="score-big" id="quiz-score-display">— / 20</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-grade-quiz" data-i18n="gradeQuizBtn">Проверить тест</button>
+            <button type="button" class="btn btn-outline" id="btn-reset-quiz" data-i18n="resetQuizBtn">Сбросить</button>
+          </div>
+        </div>
+
+        <div id="quiz-container"></div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button type="button" class="btn btn-emerald" id="btn-grade-quiz-bottom" data-i18n="gradeQuizBtn">Проверить тест</button>
+          <button type="button" class="btn btn-outline" id="btn-go-report" data-i18n="goReportBtn">Перейти к отчёту →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: REPORT & SUBMISSION ==================== -->
+    <section id="tab-5" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="repTitle">Отчёт по лабораторной работе (Пары 11–12)</h2>
+        <p class="muted" data-i18n="repDesc">Заполни ФИО и группу. Балл за тест подставляется автоматически после прохождения вкладки 4.</p>
+
+        <div class="grid-2">
+          <div class="form-row">
+            <label for="rep-fio" data-i18n="repFioLbl">ФИО студента:</label>
+            <input type="text" id="rep-fio" placeholder="Иванов Иван Иванович">
+          </div>
+          <div class="form-row">
+            <label for="rep-group" data-i18n="repGroupLbl">Группа:</label>
+            <input type="text" id="rep-group" placeholder="ИС-21">
+          </div>
+        </div>
+
+        <div class="score-banner" style="margin-top:6px;">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="repScoreLbl">Балл за итоговый тест:</div>
+            <div class="score-big" id="rep-score-val">Не пройден (0 / 20)</div>
+          </div>
+          <span class="badge-pill emerald" id="rep-percent-badge">0%</span>
+        </div>
+
+        <div class="btn-row no-print" style="margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="btn-copy-report" data-i18n="repCopyBtn">📋 Скопировать текст (iOS / Android)</button>
+          <button type="button" class="btn btn-emerald" id="btn-dl-report" data-i18n="repDlBtn">⬇ Скачать отчёт (.html)</button>
+          <button type="button" class="btn btn-violet" id="btn-print-report" data-i18n="repPrintBtn">🖨 Печать / PDF</button>
+        </div>
+
+        <div class="info-box amber no-print" style="margin-top:18px;">
+          <strong data-i18n="iosTitle">Памятка для iPhone Safari (сдача отчёта)</strong>
+          <span data-i18n="iosText">1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скопировать текст» и вставь в чат/портал преподавателю, либо нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="portal-script">
+  (function() {
+    "use strict";
+
+    function safeGet(key, fallback) {
+      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    var currentLang = safeGet("java_lab_lang", "ru");
+    if (currentLang !== "ru" && currentLang !== "kz") currentLang = "ru";
+    var currentTheme = safeGet("java_lab_theme", "light");
+    if (currentTheme !== "light" && currentTheme !== "dark") currentTheme = "light";
+
+    var quizAnswers = {};
+    var quizGraded = false;
+    var quizScore = null;
+
+    /* ===================== I18N ===================== */
+    var I18N = {
+      ru: {
+        backMenu: "← Все лабы",
+        badgePair: "Пары 11–12 • Java",
+        badgeLevel: "Базовый уровень",
+        downloadHtml: "Скачать .html",
+        heroTitle: "Пары 11–12: Методы в Java (void, параметры, DRY) и возврат через return",
+        heroDesc: "Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main). Разберём принцип DRY («Не повторяйся»), создание методов public static void с параметрами, разницу между void и return, соберём боевого робота и модульный калькулятор.",
+        tab1: "1. Полная лекция",
+        tab2: "2. Пара 11",
+        tab3: "3. Пара 12",
+        tab4: "4. Итоговый тест",
+        tab5: "5. Отчет и Сдача",
+        lecTitle: "Зачем нужны методы и принцип DRY («Не повторяйся»)",
+        lecIntro: "Метод (функция) — это отдельный именованный блок кода внутри класса public class Main, который можно вызывать сколько угодно раз. Принцип DRY (Don't Repeat Yourself) учит не копировать одни и те же строки, а выносить их в метод.",
+        an1Title: "Аналогия 1 (Пара 11): Кофемашина и рецепт",
+        an1Text: "Вместо того чтобы каждый раз вручную молоть зёрна, греть воду и наливать молоко (копировать 10 строк кода), мы один раз программируем кнопку makeCoffee(String type) и просто нажимаем её с нужным параметром: makeCoffee(\"Латте\").",
+        an2Title: "Аналогия 2 (Пара 12): void против return (чек в руки)",
+        an2Text: "Метод void — как помощник, который «просто сделал и промолчал» (например, напечатал текст на экран). Метод с return — как кассир, который «посчитал и вернул чек прямо в руки» вызывающему коду, чтобы результат можно было сохранить в переменную.",
+        p1Title: "Синтаксис void-метода с параметрами",
+        p1Text: "public static void makeCoffee(String type) — ничего не возвращает, просто выполняет действия внутри фигурных скобок { ... }.",
+        p2Title: "Синтаксис метода с return",
+        p2Text: "public static double add(double a, double b) { return a + b; } — вместо void пишем тип ответа (int, double, String), а внутри обязательно возвращаем значение через return.",
+        lecCodeTitle: "Базовый пример кода (IntelliJ IDEA, public class Main)",
+        lecCodeDesc: "Сравни два метода рядом: makeCoffee (void) и add (с возвратом return).",
+        copyBtn: "Копировать",
+        copiedToast: "Скопировано в буфер обмена!",
+        mistakesTitle: "Частые ошибки новичков",
+        m1Title: "Ошибка 1: Создали метод, но забыли вызвать его в main",
+        m1Text: "Сам по себе метод не запускается. Чтобы он сработал, его нужно вызвать внутри main, например: makeCoffee(\"Эспрессо\");.",
+        m2Title: "Ошибка 2: Попытка сохранить void в переменную",
+        m2Text: "Нельзя написать int x = greetRobot();, если метод объявлен как void. У void нет возвращаемого значения.",
+        m3Title: "Ошибка 3: Забыли слово static",
+        m3Text: "Так как main является static, все наши базовые методы внутри Main тоже должны начинаться с public static.",
+        m4Title: "Ошибка 4: Код после return и деление на 0",
+        m4Text: "Оператор return сразу завершает метод — строки ниже него не выполнятся. А в методе divide(a, b) всегда проверяй if (b == 0)!",
+        stepperTitle: "Интерактивный степпер: как вызывается метод и работает return",
+        stepperDesc: "Нажимай «Шаг вперёд», чтобы увидеть, как управление прыгает из main() в метод add(a, b) и возвращается обратно с готовым результатом.",
+        stWhereLbl: "Текущий метод",
+        stepPrev: "← Назад",
+        stepNext: "Шаг вперёд →",
+        stepReset: "Сброс",
+        sim1Title: "Тренажёр Пары 11: «Конструктор боевого робота» (4 void-метода)",
+        sim1Desc: "Настрой параметры робота и вызывай 4 отдельных метода кнопками ниже. Смотри в консоли, какая именно команда Java срабатывает при каждом клике.",
+        rbNameLbl: "Имя робота (String name):",
+        rbPowerLbl: "Сила атаки (int power):",
+        rbHealLbl: "Лечение (int heal):",
+        rbEnemyLbl: "👾 Враг HP",
+        rbResetBtn: "Сбросить бой",
+        consoleLogTitle: "Лог вызовов методов (как в консоли IntelliJ IDEA):",
+        task1Title: "Практическое задание (Пара 11 — индивидуально)",
+        task1Intro: "Создай в IntelliJ IDEA (public class Main) программу «Конструктор боевого робота» с 4 методами и выполни СРС:",
+        srs1Title: "СРС (Пара 11): 3 метода для геометрии",
+        srs1Text: "Напиши 3 метода public static void: printSquare(int a) (площадь и периметр квадрата), printRectangle(int a, int b) (прямоугольник) и printTriangle(int h) (треугольник из звёздочек * высотой h).",
+        sim2Title: "Тренажёр Пары 12: «Модульный калькулятор» и конвертер тенге (return)",
+        sim2Desc: "Введи числа a и b, нажми любую операцию и посмотри, какое значение возвращает метод через return. Обязательно проверь деление на 0!",
+        calcALbl: "Число a (double a):",
+        calcBLbl: "Число b (double b):",
+        divZeroBtn: "Тест: b = 0",
+        convTitle: "💱 Бонус СРС: конвертер тенге (KZT) через return",
+        kztLbl: "Сумма в тенге (double kzt):",
+        calcLogTitle: "Лог возвращаемых значений (return):",
+        task2Title: "Практическое задание (Пара 12 — индивидуально)",
+        task2Intro: "Собери в IntelliJ IDEA (public class Main) модульный калькулятор на методах с return и выполни СРС:",
+        srs2Title: "СРС (Пара 12): Конвертер тенге (USD, EUR, RUB)",
+        srs2Text: "Добавь в Main.java метод public static double convertKzt(double kzt, double rate) { return kzt / rate; } (или 3 отдельных метода toUSD, toEUR, toRUB) и выведи результат в main.",
+        quizTitle: "Итоговый тест (20 вопросов)",
+        quizDesc: "Выбери по одному верному ответу в каждом вопросе и нажми «Проверить тест». Балл автоматически подставится во вкладку «5. Отчет и Сдача».",
+        quizScoreLbl: "Результат теста:",
+        gradeQuizBtn: "Проверить тест",
+        resetQuizBtn: "Сбросить",
+        goReportBtn: "Перейти к отчёту →",
+        repTitle: "Отчёт по лабораторной работе (Пары 11–12)",
+        repDesc: "Заполни ФИО и группу. Балл за тест подставляется автоматически после прохождения вкладки 4.",
+        repFioLbl: "ФИО студента:",
+        repGroupLbl: "Группа:",
+        repScoreLbl: "Балл за итоговый тест:",
+        repCopyBtn: "📋 Скопировать текст (iOS / Android)",
+        repDlBtn: "⬇ Скачать отчёт (.html)",
+        repPrintBtn: "🖨 Печать / PDF",
+        iosTitle: "Памятка для iPhone Safari (сдача отчёта)",
+        iosText: "1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скопировать текст» и вставь в чат/портал преподавателю, либо нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».",
+        notTaken: "Не пройден (0 / 20)",
+        pageDownloaded: "Файл java_lab_11_12.html скачан!",
+        reportDownloaded: "Отчёт (.html) скачан!",
+        reportCopied: "Текст отчёта скопирован!",
+        quizDoneToast: "Тест проверен! Результат перенесён в отчёт.",
+        fillFioWarn: "Введите ФИО и группу перед скачиванием или копированием."
+      },
+      kz: {
+        backMenu: "← Барлық лабтар",
+        badgePair: "11–12 жұптар • Java",
+        badgeLevel: "Базалық деңгей",
+        downloadHtml: ".html жүктеу",
+        heroTitle: "11–12 жұптар: Java-дағы әдістер (void, параметрлер, DRY) және return",
+        heroDesc: "IntelliJ IDEA (public class Main) ортасындағы жеке зертханалық жұмыс. DRY («Қайталанба») қағидатын, параметрлі public static void әдістерін, void пен return айырмашылығын меңгеріп, жауынгер робот пен модульдік калькулятор құрастырамыз.",
+        tab1: "1. Толық дәріс",
+        tab2: "2. 11-жұп",
+        tab3: "3. 12-жұп",
+        tab4: "4. Қорытынды тест",
+        tab5: "5. Есеп және тапсыру",
+        lecTitle: "Әдістер не үшін керек және DRY («Қайталанба») қағидаты",
+        lecIntro: "Әдіс (функция) — public class Main класының ішіндегі қалағаныңша шақыруға болатын жеке атаулы код блогы. DRY (Don't Repeat Yourself) қағидаты бірдей жолдарды көшірмей, оларды әдіске шығаруға үйретеді.",
+        an1Title: "1-аналогия (11-жұп): Кофемашина және рецепт",
+        an1Text: "Әр жолы дәнді қолмен ұнтақтап, су жылытып, сүт құйғанша (10 жол кодты көшіргенше), біз бір рет makeCoffee(String type) батырмасын бағдарламалап, қажетті параметрмен шақырамыз: makeCoffee(\"Латте\").",
+        an2Title: "2-аналогия (12-жұп): void және return айырмашылығы (чек қайтару)",
+        an2Text: "void әдісі — «жұмысын істеп, үндемей қалатын» көмекші сияқты (тек экранға шығарады). return бар әдіс — «есептеп, чекті қолыңа ұстататын» кассир сияқты: нәтижені айнымалыға сақтап, әрі қарай қолдануға болады.",
+        p1Title: "Параметрлі void-әдіс синтаксисі",
+        p1Text: "public static void makeCoffee(String type) — ештеңе қайтармайды, тек { ... } жақшаларының ішіндегі әрекетті орындайды.",
+        p2Title: "return қайтаратын әдіс синтаксисі",
+        p2Text: "public static double add(double a, double b) { return a + b; } — void орнына жауап типін (int, double, String) жазып, ішінде return арқылы мәнді қайтарамыз.",
+        lecCodeTitle: "Базалық код үлгісі (IntelliJ IDEA, public class Main)",
+        lecCodeDesc: "Екі әдісті қатар салыстыр: makeCoffee (void) және add (return арқылы қайтару).",
+        copyBtn: "Көшіру",
+        copiedToast: "Алмасу буферіне көшірілді!",
+        mistakesTitle: "Жаңадан бастаушылардың жиі қателері",
+        m1Title: "1-қате: Әдісті құрдық, бірақ main ішінде шақыруды ұмыттық",
+        m1Text: "Әдіс өздігінен іске қосылмайды. Ол жұмыс істеуі үшін main ішінде шақыру керек: makeCoffee(\"Эспрессо\");.",
+        m2Title: "2-қате: void нәтижесін айнымалыға сақтауға тырысу",
+        m2Text: "Әдіс void болса, int x = greetRobot(); деп жазуға болмайды. void ешқандай мән қайтармайды.",
+        m3Title: "3-қате: static сөзін ұмытып кету",
+        m3Text: "main әдісі static болғандықтан, Main ішіндегі барлық базалық әдістер де public static деп басталуы тиіс.",
+        m4Title: "4-қате: return-нен кейін код жазу және 0-ге бөлу",
+        m4Text: "return операторы әдісті бірден аяқтайды — одан төменгі жолдар орындалмайды. Ал divide(a, b) ішінде әрқашан if (b == 0) тексер!",
+        stepperTitle: "Интерактивті степпер: әдісті шақыру және return жұмысы",
+        stepperDesc: "Басқарудың main()-нен add(a, b) әдісіне қалай өтіп, дайын нәтижемен кері қайтатынын көру үшін «Алға қадам» бас.",
+        stWhereLbl: "Ағымдағы әдіс",
+        stepPrev: "← Артқа",
+        stepNext: "Алға қадам →",
+        stepReset: "Қалпына келтіру",
+        sim1Title: "11-жұп тренажёрі: «Жауынгер робот конструкторы» (4 void-әдіс)",
+        sim1Desc: "Робот параметрлерін баптап, төмендегі батырмалармен 4 бөлек әдісті шақыр. Әр басқанда консольде қай Java командасы орындалатынын көр.",
+        rbNameLbl: "Робот аты (String name):",
+        rbPowerLbl: "Шабуыл күші (int power):",
+        rbHealLbl: "Емдеу (int heal):",
+        rbEnemyLbl: "👾 Қарсылас HP",
+        rbResetBtn: "Шайқасты бастау",
+        consoleLogTitle: "Әдістерді шақыру логы (IntelliJ IDEA консоліндегідей):",
+        task1Title: "Практикалық тапсырма (11-жұп — жеке)",
+        task1Intro: "IntelliJ IDEA-да (public class Main) 4 әдістен тұратын «Жауынгер робот конструкторы» бағдарламасын жаз және СӨЖ орында:",
+        srs1Title: "СӨЖ (11-жұп): Геометрияға арналған 3 әдіс",
+        srs1Text: "3 public static void әдіс жаз: printSquare(int a) (шаршының ауданы мен периметрі), printRectangle(int a, int b) (тіктөртбұрыш) және printTriangle(int h) (биіктігі h болатын * жұлдызшалы үшбұрыш).",
+        sim2Title: "12-жұп тренажёрі: «Модульдік калькулятор» және теңге конвертері (return)",
+        sim2Desc: "a және b сандарын енгізіп, кез келген амалды бас та, әдіс return арқылы қандай мән қайтаратынын көр. 0-ге бөлуді міндетті түрде тексер!",
+        calcALbl: "a саны (double a):",
+        calcBLbl: "b саны (double b):",
+        divZeroBtn: "Тест: b = 0",
+        convTitle: "💱 СӨЖ бонусы: return арқылы теңге (KZT) конвертері",
+        kztLbl: "Теңге сомасы (double kzt):",
+        calcLogTitle: "Қайтарылған мәндер логы (return):",
+        task2Title: "Практикалық тапсырма (12-жұп — жеке)",
+        task2Intro: "IntelliJ IDEA-да (public class Main) return әдістерімен модульдік калькулятор құрастыр және СӨЖ орында:",
+        srs2Title: "СӨЖ (12-жұп): Теңге конвертері (USD, EUR, RUB)",
+        srs2Text: "Main.java файлына public static double convertKzt(double kzt, double rate) { return kzt / rate; } (немесе 3 бөлек toUSD, toEUR, toRUB әдісін) қосып, нәтижені main-де шығар.",
+        quizTitle: "Қорытынды тест (20 сұрақ)",
+        quizDesc: "Әр сұрақтан бір дұрыс жауапты таңдап, «Тестті тексеру» батырмасын бас. Ұпай «5. Есеп және тапсыру» қойындысына автоматты түрде түседі.",
+        quizScoreLbl: "Тест нәтижесі:",
+        gradeQuizBtn: "Тестті тексеру",
+        resetQuizBtn: "Тазалау",
+        goReportBtn: "Есепке өту →",
+        repTitle: "Зертханалық жұмыс бойынша есеп (11–12 жұптар)",
+        repDesc: "Аты-жөнің мен тобыңды толтыр. Тест ұпайы 4-қойындыны өткен соң автоматты түрде қойылады.",
+        repFioLbl: "Студенттің Аты-жөні:",
+        repGroupLbl: "Топ:",
+        repScoreLbl: "Қорытынды тест ұпайы:",
+        repCopyBtn: "📋 Мәтінді көшіру (iOS / Android)",
+        repDlBtn: "⬇ Есепті жүктеу (.html)",
+        repPrintBtn: "🖨 Басып шығару / PDF",
+        iosTitle: "iPhone Safari нұсқаулығы (есепті тапсыру)",
+        iosText: "1) 4-қойындыда тестті өт. 2) Аты-жөнің мен тобыңды жаз. 3) «Мәтінді көшіру» басып оқытушыға жібер, немесе «Басып шығару / PDF» → алдын ала қарауды екі саусақпен үлкейт → «Бөлісу» → «Файлдарға сақтау».",
+        notTaken: "Өтілмеген (0 / 20)",
+        pageDownloaded: "java_lab_11_12.html файлы жүктелді!",
+        reportDownloaded: "Есеп (.html) жүктелді!",
+        reportCopied: "Есеп мәтіні көшірілді!",
+        quizDoneToast: "Тест тексерілді! Нәтиже есепке түсті.",
+        fillFioWarn: "Жүктеу немесе көшіру алдында Аты-жөніңіз бен тобыңызды жазыңыз."
+      }
+    };
+
+    /* ===================== CODE SAMPLES ===================== */
+    var CODES = {
+      ru: {
+        lec1:
+`public class Main {
+    public static void main(String[] args) {
+        // Вызов void-метода (принцип DRY — не копируем код!)
+        makeCoffee("Капучино");
+        makeCoffee("Латте");
+
+        // Вызов метода с return — сохраняем «чек» в переменную
+        double total = add(150.5, 49.5);
+        System.out.println("Итого к оплате: " + total);
+    }
+
+    // Метод void: просто выполнил действие и напечатал
+    public static void makeCoffee(String type) {
+        System.out.println("☕ Готовим: " + type + " (зёрна + вода + подача)");
+    }
+
+    // Метод с return: посчитал и вернул double в main
+    public static double add(double a, double b) {
+        return a + b;
+    }
+}`,
+        task1:
+`public class Main {
+    public static void main(String[] args) {
+        greetRobot("Titan-X");
+        showArmor(80);
+        attackEnemy("Titan-X", 25);
+        healRobot(80, 20);
+    }
+
+    public static void greetRobot(String name) {
+        System.out.println("🤖 Система активирована! Боевой робот: " + name);
+    }
+
+    public static void showArmor(int hp) {
+        System.out.println("🛡️ Уровень брони: [" + hp + " / 100 HP]");
+    }
+
+    public static void attackEnemy(String name, int power) {
+        System.out.println("⚔️ " + name + " наносит удар силой " + power + " урона!");
+    }
+
+    public static void healRobot(int hp, int heal) {
+        int newHp = hp + heal;
+        if (newHp > 100) newHp = 100;
+        System.out.println("💚 Ремонт выполнен! Новое HP: " + newHp);
+    }
+}`,
+        task2:
+`public class Main {
+    public static void main(String[] args) {
+        double a = 120;
+        double b = 15;
+
+        System.out.println("Сложение: " + add(a, b));
+        System.out.println("Вычитание: " + subtract(a, b));
+        System.out.println("Умножение: " + multiply(a, b));
+        System.out.println("Деление: " + divide(a, b));
+        System.out.println("Деление на 0: " + divide(a, 0));
+        System.out.println(b + "% от " + a + " = " + calcPercent(a, b));
+    }
+
+    public static double add(double a, double b) {
+        return a + b;
+    }
+
+    public static double subtract(double a, double b) {
+        return a - b;
+    }
+
+    public static double multiply(double a, double b) {
+        return a * b;
+    }
+
+    public static double divide(double a, double b) {
+        if (b == 0) {
+            System.out.println("Ошибка: на ноль делить нельзя!");
+            return 0;
+        }
+        return a / b;
+    }
+
+    public static double calcPercent(double number, double percent) {
+        return (number * percent) / 100.0;
+    }
+}`
+      },
+      kz: {
+        lec1:
+`public class Main {
+    public static void main(String[] args) {
+        // void-әдісті шақыру (DRY қағидаты — кодты қайталамаймыз!)
+        makeCoffee("Капучино");
+        makeCoffee("Латте");
+
+        // return әдісін шақыру — «чекті» айнымалыға сақтаймыз
+        double total = add(150.5, 49.5);
+        System.out.println("Төлем сомасы: " + total);
+    }
+
+    // void әдісі: әрекетті орындап, экранға шығарады
+    public static void makeCoffee(String type) {
+        System.out.println("☕ Дайындалуда: " + type + " (дән + су + ұсыну)");
+    }
+
+    // return әдісі: есептеп, double мәнін main-ге қайтарады
+    public static double add(double a, double b) {
+        return a + b;
+    }
+}`,
+        task1:
+`public class Main {
+    public static void main(String[] args) {
+        greetRobot("Titan-X");
+        showArmor(80);
+        attackEnemy("Titan-X", 25);
+        healRobot(80, 20);
+    }
+
+    public static void greetRobot(String name) {
+        System.out.println("🤖 Жүйе іске қосылды! Жауынгер робот: " + name);
+    }
+
+    public static void showArmor(int hp) {
+        System.out.println("🛡️ Сауыт деңгейі: [" + hp + " / 100 HP]");
+    }
+
+    public static void attackEnemy(String name, int power) {
+        System.out.println("⚔️ " + name + " қарсыласқа " + power + " соққы жасады!");
+    }
+
+    public static void healRobot(int hp, int heal) {
+        int newHp = hp + heal;
+        if (newHp > 100) newHp = 100;
+        System.out.println("💚 Жөндеу аяқталды! Жаңа HP: " + newHp);
+    }
+}`,
+        task2:
+`public class Main {
+    public static void main(String[] args) {
+        double a = 120;
+        double b = 15;
+
+        System.out.println("Қосу: " + add(a, b));
+        System.out.println("Азайту: " + subtract(a, b));
+        System.out.println("Көбейту: " + multiply(a, b));
+        System.out.println("Бөлу: " + divide(a, b));
+        System.out.println("0-ге бөлу: " + divide(a, 0));
+        System.out.println(a + " санының " + b + "% = " + calcPercent(a, b));
+    }
+
+    public static double add(double a, double b) {
+        return a + b;
+    }
+
+    public static double subtract(double a, double b) {
+        return a - b;
+    }
+
+    public static double multiply(double a, double b) {
+        return a * b;
+    }
+
+    public static double divide(double a, double b) {
+        if (b == 0) {
+            System.out.println("Қате: нөлге бөлуге болмайды!");
+            return 0;
+        }
+        return a / b;
+    }
+
+    public static double calcPercent(double number, double percent) {
+        return (number * percent) / 100.0;
+    }
+}`
+      }
+    };
+
+    var TASK_LISTS = {
+      ru: {
+        t1: [
+          "Создай в public class Main 4 отдельных метода public static void: greetRobot, showArmor, attackEnemy и healRobot.",
+          "Передай в методы параметры (имя робота, текущее HP, силу атаки и величину лечения).",
+          "Вызови все 4 метода по очереди из main() — убедись, что код стал коротким и читаемым (принцип DRY).",
+          "Выполни СРС: добавь 3 геометрических метода printSquare(int a), printRectangle(int a, int b) и printTriangle(int h)."
+        ],
+        t2: [
+          "Создай в public class Main 5 модульных методов с типом double: add, subtract, multiply, divide и calcPercent.",
+          "Внутри divide(double a, double b) добавь проверку if (b == 0), чтобы программа не падала и выводила предупреждение.",
+          "Вызови все методы из main(), сохрани возвращённые значения и проверь точность дробных ответов (например, 7 / 2 = 3.5).",
+          "Выполни СРС: добавь конвертацию тенге (KZT) в доллары, евро и рубли с возвратом результата через return."
+        ]
+      },
+      kz: {
+        t1: [
+          "public class Main ішінде 4 бөлек public static void әдісін құр: greetRobot, showArmor, attackEnemy және healRobot.",
+          "Әдістерге параметрлер бер (робот аты, HP деңгейі, шабуыл күші және емдеу шамасы).",
+          "Барлық 4 әдісті main() ішінен ретімен шақыр — кодтың қысқа әрі түсінікті болғанына көз жеткіз (DRY қағидаты).",
+          "СӨЖ орында: 3 геометриялық әдіс қос — printSquare(int a), printRectangle(int a, int b) және printTriangle(int h)."
+        ],
+        t2: [
+          "public class Main ішінде double қайтаратын 5 модульдік әдіс құр: add, subtract, multiply, divide және calcPercent.",
+          "divide(double a, double b) ішіне if (b == 0) тексерісін қос, бағдарлама құламай ескерту шығаруы тиіс.",
+          "Барлық әдістерді main()-нен шақырып, return қайтарған мәндерді және бөлшек дәлдігін (мысалы, 7 / 2 = 3.5) тексер.",
+          "СӨЖ орында: теңгені (KZT) долларға, еуроға және рубльге return арқылы айырбастайтын әдіс қос."
+        ]
+      }
+    };
+
+    /* ===================== STEPPER ===================== */
+    var TRACE_LINES = [
+      "1  public static void main(String[] args) {",
+      "2      double total = add(15, 25);",
+      "3      System.out.println(\"Сумма: \" + total);",
+      "4  }",
+      "5  public static double add(double a, double b) {",
+      "6      double res = a + b;",
+      "7      return res;",
+      "8  }"
+    ];
+
+    var TRACE_STEPS = [
+      { line: 0, where: "main()", args: "—", ret: "—", total: "—", console: "> Старт main()...",
+        ru: "Программа всегда начинает работу с метода main().",
+        kz: "Бағдарлама әрқашан main() әдісінен басталады." },
+      { line: 1, where: "main() → add()", args: "15, 25", ret: "—", total: "ожидание...", console: "> Вызываем add(15, 25)...",
+        ru: "Строка 2 вызывает метод add и передаёт ему два аргумента: 15 и 25.",
+        kz: "2-жол add әдісін шақырып, оған 15 және 25 аргументтерін береді." },
+      { line: 4, where: "add(a, b)", args: "a=15, b=25", ret: "—", total: "ожидание...", console: "> Внутри add(a=15, b=25)",
+        ru: "Управление прыгнуло в метод add(). Параметры получили значения a = 15, b = 25.",
+        kz: "Басқару add() әдісіне өтті. Параметрлер a = 15, b = 25 мәндерін алды." },
+      { line: 5, where: "add(a, b)", args: "a=15, b=25", ret: "res=40.0", total: "ожидание...", console: "> res = 15 + 25 = 40.0",
+        ru: "Внутри метода посчитали сумму: res = 40.0.",
+        kz: "Әдіс ішінде қосынды есептелді: res = 40.0." },
+      { line: 6, where: "add() → main()", args: "—", ret: "40.0", total: "40.0", console: "> return 40.0 (вернули в main!)",
+        ru: "Команда return 40.0 завершает add() и отдаёт число 40.0 обратно в переменную total.",
+        kz: "return 40.0 командасы add() әдісін аяқтап, 40.0 санын main-дегі total айнымалысына қайтарады." },
+      { line: 2, where: "main()", args: "—", ret: "40.0", total: "40.0", console: "> Сумма: 40.0",
+        ru: "main() печатает полученный результат: «Сумма: 40.0». Готово!",
+        kz: "main() алынған нәтижені экранға шығарады: «Қосынды: 40.0». Дайын!" }
+    ];
+    var stepIdx = 0;
+
+    function renderStepper() {
+      var st = TRACE_STEPS[stepIdx];
+      var codeEl = document.getElementById("trace-code");
+      codeEl.innerHTML = "";
+      for (var i = 0; i < TRACE_LINES.length; i++) {
+        var d = document.createElement("div");
+        d.className = "trace-line" + (i === st.line ? " active" : "");
+        d.textContent = TRACE_LINES[i];
+        codeEl.appendChild(d);
+      }
+      document.getElementById("st-where").textContent = st.where;
+      document.getElementById("st-args").textContent = st.args;
+      document.getElementById("st-ret").textContent = st.ret;
+      document.getElementById("st-total").textContent = st.total;
+      document.getElementById("st-explain").textContent = currentLang === "kz" ? st.kz : st.ru;
+      document.getElementById("st-console").textContent = st.console;
+      document.getElementById("st-prev").disabled = stepIdx === 0;
+      document.getElementById("st-next").disabled = stepIdx === TRACE_STEPS.length - 1;
+    }
+
+    /* ===================== SIMULATOR 1: BATTLE ROBOT (PAIR 11) ===================== */
+    var rb = { hp: 80, enemyHp: 100, log: [] };
+
+    function updateRobotUI() {
+      var name = document.getElementById("rb-name").value.trim() || "Titan-X";
+      document.getElementById("rb-hero-lbl").textContent = "🤖 " + name + " HP";
+      document.getElementById("rb-hp-txt").textContent = rb.hp + " / 100";
+      document.getElementById("rb-hp-bar").style.width = Math.max(0, Math.min(100, rb.hp)) + "%";
+      document.getElementById("rb-enemy-txt").textContent = rb.enemyHp + " / 100";
+      document.getElementById("rb-enemy-bar").style.width = Math.max(0, Math.min(100, rb.enemyHp)) + "%";
+      document.getElementById("rb-console").textContent = rb.log.join("\n");
+    }
+
+    function resetRobot() {
+      rb.hp = 80;
+      rb.enemyHp = 100;
+      rb.log = [
+        currentLang === "kz"
+          ? "// Робот дайын! Жоғарыдағы 4 әдістің бірін бас:"
+          : "// Робот готов! Вызови любой из 4 методов выше:"
+      ];
+      updateRobotUI();
+    }
+
+    /* ===================== SIMULATOR 2: MODULAR CALCULATOR (PAIR 12) ===================== */
+    var calcLog = [];
+
+    function runCalc(op) {
+      var a = parseFloat(document.getElementById("calc-a").value);
+      var b = parseFloat(document.getElementById("calc-b").value);
+      if (isNaN(a) || isNaN(b)) {
+        setCalcBox(currentLang === "kz" ? "a және b сандарын дұрыс енгізіңіз!" : "Введите корректные числа a и b!", "amber");
+        return;
+      }
+      var res = 0;
+      var callStr = "";
+      var tone = "emerald";
+
+      if (op === "add") {
+        res = +(a + b).toFixed(4);
+        callStr = "add(" + a + ", " + b + ") -> return " + res;
+      } else if (op === "sub") {
+        res = +(a - b).toFixed(4);
+        callStr = "subtract(" + a + ", " + b + ") -> return " + res;
+      } else if (op === "mul") {
+        res = +(a * b).toFixed(4);
+        callStr = "multiply(" + a + ", " + b + ") -> return " + res;
+      } else if (op === "div") {
+        if (b === 0) {
+          tone = "rose";
+          callStr = "divide(" + a + ", 0) -> if (b == 0) { " + (currentLang === "kz" ? "Қате: 0-ге бөлуге болмайды!" : "Ошибка: деление на 0!") + " return 0; }";
+          calcLog.push(callStr);
+          setCalcBox(
+            currentLang === "kz"
+              ? "⚠️ Нөлге бөлуге болмайды! divide(" + a + ", 0) қорғанысы іске қосылып, 0 қайтарды."
+              : "⚠️ На ноль делить нельзя! Сработала проверка if (b == 0) в divide(" + a + ", 0), возвращён 0.",
+            "rose"
+          );
+          document.getElementById("calc-console").textContent = calcLog.slice(-8).join("\n");
+          return;
+        }
+        res = +(a / b).toFixed(4);
+        callStr = "divide(" + a + ", " + b + ") -> return " + res;
+      } else if (op === "pct") {
+        res = +((a * b) / 100).toFixed(4);
+        callStr = "calcPercent(" + a + ", " + b + ") -> return " + res;
+      }
+
+      calcLog.push(callStr);
+      setCalcBox(
+        (currentLang === "kz" ? "✅ Әдіс return арқылы қайтарды: " : "✅ Метод вернул через return: ") + res + " (" + callStr + ")",
+        tone
+      );
+      document.getElementById("calc-console").textContent = calcLog.slice(-8).join("\n");
+    }
+
+    function runConvert(cur, rate, fnName) {
+      var kzt = parseFloat(document.getElementById("kzt-input").value);
+      if (isNaN(kzt) || kzt < 0) {
+        setCalcBox(currentLang === "kz" ? "Оң теңге сомасын енгізіңіз!" : "Введите положительную сумму в тенге!", "amber");
+        return;
+      }
+      var res = (kzt / rate).toFixed(2);
+      var line = fnName + "(" + kzt + ") -> return " + res + " " + cur + " (курс: " + rate + ")";
+      calcLog.push(line);
+      setCalcBox(
+        (currentLang === "kz" ? "💱 Нәтиже: " : "💱 Результат: ") + kzt + " KZT = " + res + " " + cur,
+        "emerald"
+      );
+      document.getElementById("calc-console").textContent = calcLog.slice(-8).join("\n");
+    }
+
+    function setCalcBox(text, tone) {
+      var box = document.getElementById("calc-result-box");
+      box.className = "info-box" + (tone ? " " + tone : "");
+      box.textContent = text;
+    }
+
+    /* ===================== QUIZ (20 QUESTIONS, BALANCED 5/5/5/5) ===================== */
+    var QUIZ = [
+      {
+        ans: 0,
+        ru: { q: "1. Что означает принцип DRY в программировании?", opts: ["Don't Repeat Yourself — не повторяй одинаковый код", "Do Run Yearly — запускать раз в год", "Delete Random Yield — удалять переменные", "Double Return Yes — дважды писать return"] },
+        kz: { q: "1. Бағдарламалаудағы DRY қағидаты нені білдіреді?", opts: ["Don't Repeat Yourself — бірдей кодты қайталама", "Do Run Yearly — жылына бір рет қосу", "Delete Random Yield — айнымалыларды өшіру", "Double Return Yes — return-ді екі рет жазу"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "2. Что означает ключевое слово void в заголовке public static void greet()?", opts: ["Метод возвращает целое число", "Метод ничего не возвращает (просто выполняет действие)", "Метод принимает только строки", "Метод запрещено вызывать из main"] },
+        kz: { q: "2. public static void greet() тақырыбындағы void сөзі нені білдіреді?", opts: ["Әдіс бүтін сан қайтарады", "Әдіс ештеңе қайтармайды (тек әрекет орындайды)", "Әдіс тек жол қабылдайды", "Әдісті main-нен шақыруға болмайды"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "3. Как правильно объявить void-метод makeCoffee, принимающий строку type?", opts: ["void makeCoffee = String type;", "public void makeCoffee(type)", "public static void makeCoffee(String type)", "static String makeCoffee(void)"] },
+        kz: { q: "3. String type жолын қабылдайтын makeCoffee void-әдісін қалай дұрыс жариялайды?", opts: ["void makeCoffee = String type;", "public void makeCoffee(type)", "public static void makeCoffee(String type)", "static String makeCoffee(void)"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "4. Как правильно вызвать метод makeCoffee(String type) внутри main()?", opts: ["call makeCoffee(\"Латте\");", "void makeCoffee(\"Латте\");", "return makeCoffee(\"Латте\");", "makeCoffee(\"Латте\");"] },
+        kz: { q: "4. makeCoffee(String type) әдісін main() ішінде қалай дұрыс шақырады?", opts: ["call makeCoffee(\"Латте\");", "void makeCoffee(\"Латте\");", "return makeCoffee(\"Латте\");", "makeCoffee(\"Латте\");"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "5. Зачем нужны параметры метода (например, int a, int b)?", opts: ["Чтобы передавать в метод разные входные данные при каждом вызове", "Чтобы ускорить компиляцию", "Чтобы заменить цикл for", "Чтобы отключить Scanner"] },
+        kz: { q: "5. Әдістің параметрлері (мысалы, int a, int b) не үшін керек?", opts: ["Әр шақырған сайын әдіске әртүрлі бастапқы деректер беру үшін", "Компиляцияны жылдамдату үшін", "for циклін ауыстыру үшін", "Scanner-ді өшіру үшін"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "6. Почему в базовых программах внутри public class Main методы пишут со словом static?", opts: ["Потому что без static нельзя печатать в консоль", "Чтобы их можно было вызывать напрямую из static-метода main", "Потому что static делает числа дробными", "Это нужно только для массивов"] },
+        kz: { q: "6. public class Main ішіндегі базалық әдістер неге static сөзімен жазылады?", opts: ["static болмаса консольге шығаруға болмайды", "Оларды static main әдісінен тікелей шақыру үшін", "static сандарды бөлшек етеді", "Ол тек массивтерге керек"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "7. Что делает оператор return внутри метода?", opts: ["Повторяет метод заново", "Очищает экран консоли", "Возвращает результат вызывающему коду и завершает работу метода", "Создаёт новый класс"] },
+        kz: { q: "7. Әдіс ішіндегі return операторы не істейді?", opts: ["Әдісті қайта бастайды", "Консоль экранын тазалайды", "Нәтижені шақырған кодқа қайтарып, әдіс жұмысын аяқтайды", "Жаңа класс құрады"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "8. Какой заголовок метода правильно возвращает дробную сумму двух чисел?", opts: ["public static void add(double a, double b)", "public static int add(double a, double b)", "public static String add(double a, double b)", "public static double add(double a, double b)"] },
+        kz: { q: "8. Екі санның бөлшек қосындысын дұрыс қайтаратын әдіс тақырыбы қайсы?", opts: ["public static void add(double a, double b)", "public static int add(double a, double b)", "public static String add(double a, double b)", "public static double add(double a, double b)"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "9. Можно ли сохранить результат void-метода в переменную (int x = showArmor(80);)?", opts: ["Нет, компилятор выдаст ошибку, потому что void ничего не возвращает", "Да, в x запишется 0", "Да, в x запишется 80", "Только в IntelliJ IDEA"] },
+        kz: { q: "9. void-әдістің нәтижесін айнымалыға сақтауға бола ма (int x = showArmor(80);)?", opts: ["Жоқ, компилятор қате береді, өйткені void ештеңе қайтармайды", "Иә, x-ке 0 жазылады", "Иә, x-ке 80 жазылады", "Тек IntelliJ IDEA-да болады"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "10. Сколько значений одновременно может вернуть один оператор return в базовом методе?", opts: ["Сразу три разных числа", "Ровно одно значение указанного типа", "Ноль значений", "Бесконечно много"] },
+        kz: { q: "10. Базалық әдісте бір return операторы бір мезетте неше мән қайтара алады?", opts: ["Бірден үш түрлі сан", "Көрсетілген типтегі дәл бір мән", "Нөл мән", "Шексіз көп"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "11. Что нужно обязательно проверить в методе divide(double a, double b) перед делением?", opts: ["if (a == 0)", "if (a < b)", "if (b == 0)", "if (b > 100)"] },
+        kz: { q: "11. divide(double a, double b) әдісінде бөлу алдында нені міндетті түрде тексеру керек?", opts: ["if (a == 0)", "if (a < b)", "if (b == 0)", "if (b > 100)"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "12. Какая формула правильно вычисляет percent процентов от числа number в calcPercent?", opts: ["return number + percent;", "return number / percent;", "return (number * 100) / percent;", "return (number * percent) / 100.0;"] },
+        kz: { q: "12. calcPercent әдісінде number санының percent пайызын қай формула дұрыс есептейді?", opts: ["return number + percent;", "return number / percent;", "return (number * 100) / percent;", "return (number * percent) / 100.0;"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "13. Что произойдёт, если написать код сразу после return a + b; в том же блоке?", opts: ["Ошибка компиляции (unreachable statement — недостижимый код)", "Этот код выполнится первым", "Метод запустится дважды", "Ничего не произойдёт"] },
+        kz: { q: "13. Сол блокта return a + b; жолынан кейін бірден код жазса не болады?", opts: ["Компиляция қатесі (unreachable statement — қолжетімсіз код)", "Ол код бірінші орындалады", "Әдіс екі рет іске қосылады", "Ештеңе болмайды"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "14. Сколько параметров принимает метод printRectangle(int a, int b) из СРС Пары 11?", opts: ["Один параметр", "Два параметра типа int", "Три параметра", "Ни одного параметра"] },
+        kz: { q: "14. 11-жұп СӨЖ-дегі printRectangle(int a, int b) әдісі неше параметр қабылдайды?", opts: ["Бір параметр", "int типті екі параметр", "Үш параметр", "Бірде-бір параметр емес"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "15. Как в модульном калькуляторе перевести тенге kzt в доллары при курсе rate через return?", opts: ["return kzt * rate;", "return kzt + rate;", "return kzt / rate;", "return rate - kzt;"] },
+        kz: { q: "15. Модульдік калькуляторда kzt теңгені rate бағамымен долларға return арқылы қалай аударады?", opts: ["return kzt * rate;", "return kzt + rate;", "return kzt / rate;", "return rate - kzt;"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "16. Где правильно располагать свои новые методы в файле Main.java?", opts: ["Внутри метода main()", "За пределами класса Main", "Внутри комментария //", "Внутри класса Main, рядом с методом main() (но не внутри него)"] },
+        kz: { q: "16. Main.java файлында жаңа әдістерді қай жерге орналастырған дұрыс?", opts: ["main() әдісінің ішіне", "Main класының сыртына", "// түсініктеме ішіне", "Main класының ішіне, main() әдісімен қатар (бірақ оның ішіне емес)"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "17. В чём главное преимущество разбивки длинной программы на 4–5 методов?", opts: ["Код легче читать, проверять, исправлять и переиспользовать", "Файл становится в 10 раз тяжелее", "Не нужно объявлять переменные", "Программа работает без Java"] },
+        kz: { q: "17. Ұзын бағдарламаны 4–5 әдіске бөлудің басты артықшылығы неде?", opts: ["Кодты оқу, тексеру, түзету және қайта қолдану әлдеқайда оңай", "Файл 10 есе ауырлайды", "Айнымалы жариялаудың қажеті жоқ", "Бағдарлама Java-сыз жұмыс істейді"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "18. Что выведет System.out.println(multiply(4, 2.5));?", opts: ["6.5", "10.0", "1.5", "Ошибку"] },
+        kz: { q: "18. System.out.println(multiply(4, 2.5)); не шығарады?", opts: ["6.5", "10.0", "1.5", "Қате"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "19. Если метод объявлен как public static int getScore(), какого типа значение обязан вернуть return?", opts: ["String", "boolean", "int", "void"] },
+        kz: { q: "19. Егер әдіс public static int getScore() деп жарияланса, return қандай типтегі мән қайтаруға міндетті?", opts: ["String", "boolean", "int", "void"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "20. Можно ли вызывать один и тот же метод makeCoffee() 3 раза с разными аргументами?", opts: ["Нет, метод можно вызвать только 1 раз", "Только если скопировать метод 3 раза", "Только внутри цикла while", "Да, в этом и есть главная сила методов и принципа DRY"] },
+        kz: { q: "20. Бір makeCoffee() әдісін әртүрлі аргументтермен 3 рет шақыруға бола ма?", opts: ["Жоқ, әдісті тек 1 рет шақыруға болады", "Тек әдісті 3 рет көшірсе ғана", "Тек while циклі ішінде", "Иә, әдістер мен DRY қағидатының басты күші осында"] }
+      }
+    ];
+
+    /* ===================== TOAST & COPY ===================== */
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.classList.remove("show"); }, 2600);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast(successMsg);
+        }).catch(function() {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(successMsg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* ===================== THEME & LANGUAGE ===================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      document.getElementById("btn-theme").textContent = currentTheme === "dark" ? "🌙" : "☀️";
+      safeSet("java_lab_theme", currentTheme);
+    }
+
+    function renderList(id, items) {
+      var ul = document.getElementById(id);
+      ul.innerHTML = "";
+      for (var i = 0; i < items.length; i++) {
+        var li = document.createElement("li");
+        li.textContent = items[i];
+        ul.appendChild(li);
+      }
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang === "kz" ? "kk" : "ru";
+      document.getElementById("btn-ru").classList.toggle("active", currentLang === "ru");
+      document.getElementById("btn-kz").classList.toggle("active", currentLang === "kz");
+      safeSet("java_lab_lang", currentLang);
+
+      var dict = I18N[currentLang];
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++) {
+        var key = nodes[i].getAttribute("data-i18n");
+        if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+      }
+
+      document.getElementById("code-lecture-1").textContent = CODES[currentLang].lec1;
+      document.getElementById("code-task-1").textContent = CODES[currentLang].task1;
+      document.getElementById("code-task-2").textContent = CODES[currentLang].task2;
+
+      renderList("task1-list", TASK_LISTS[currentLang].t1);
+      renderList("task2-list", TASK_LISTS[currentLang].t2);
+
+      renderStepper();
+      updateRobotUI();
+      renderQuiz();
+      updateReportScoreUI();
+    }
+
+    function switchTab(tabId) {
+      var btns = document.querySelectorAll(".tab-btn");
+      var panels = document.querySelectorAll(".tab-panel");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabId);
+      }
+      for (var j = 0; j < panels.length; j++) {
+        panels[j].classList.toggle("active", panels[j].id === tabId);
+      }
+    }
+
+    /* ===================== QUIZ ===================== */
+    function renderQuiz() {
+      var box = document.getElementById("quiz-container");
+      box.innerHTML = "";
+      for (var i = 0; i < QUIZ.length; i++) {
+        var item = QUIZ[i];
+        var t = item[currentLang];
+        var card = document.createElement("div");
+        card.className = "q-card";
+        if (quizGraded) {
+          card.classList.add(quizAnswers[i] === item.ans ? "correct" : "wrong");
+        }
+
+        var title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = t.q;
+        card.appendChild(title);
+
+        for (var j = 0; j < t.opts.length; j++) {
+          var lbl = document.createElement("label");
+          lbl.className = "q-opt";
+          var rad = document.createElement("input");
+          rad.type = "radio";
+          rad.name = "q_" + i;
+          rad.value = String(j);
+          rad.checked = quizAnswers[i] === j;
+          rad.disabled = quizGraded;
+          (function(qIndex, optIndex) {
+            rad.addEventListener("change", function() {
+              quizAnswers[qIndex] = optIndex;
+            });
+          })(i, j);
+
+          var span = document.createElement("span");
+          span.textContent = t.opts[j];
+          lbl.appendChild(rad);
+          lbl.appendChild(span);
+          card.appendChild(lbl);
+        }
+        box.appendChild(card);
+      }
+
+      var scoreEl = document.getElementById("quiz-score-display");
+      if (quizScore === null) {
+        scoreEl.textContent = "— / 20";
+      } else {
+        var pct = Math.round((quizScore / QUIZ.length) * 100);
+        scoreEl.textContent = quizScore + " / 20 (" + pct + "%)";
+      }
+    }
+
+    function gradeQuiz() {
+      var score = 0;
+      for (var i = 0; i < QUIZ.length; i++) {
+        if (quizAnswers[i] === QUIZ[i].ans) score++;
+      }
+      quizScore = score;
+      quizGraded = true;
+      renderQuiz();
+      updateReportScoreUI();
+      showToast(I18N[currentLang].quizDoneToast);
+    }
+
+    function resetQuiz() {
+      quizAnswers = {};
+      quizGraded = false;
+      quizScore = null;
+      renderQuiz();
+      updateReportScoreUI();
+    }
+
+    /* ===================== REPORT (ONLY FIO, GROUP, TEST SCORE) ===================== */
+    function updateReportScoreUI() {
+      var valEl = document.getElementById("rep-score-val");
+      var badgeEl = document.getElementById("rep-percent-badge");
+      if (quizScore === null) {
+        valEl.textContent = I18N[currentLang].notTaken;
+        badgeEl.textContent = "0%";
+      } else {
+        var pct = Math.round((quizScore / QUIZ.length) * 100);
+        valEl.textContent = quizScore + " / 20";
+        badgeEl.textContent = pct + "%";
+      }
+    }
+
+    function getReportData() {
+      var fio = document.getElementById("rep-fio").value.trim();
+      var group = document.getElementById("rep-group").value.trim();
+      var scoreStr = quizScore === null ? "0 / 20 (0%)" : quizScore + " / 20 (" + Math.round((quizScore / QUIZ.length) * 100) + "%)";
+      var dateStr = new Date().toLocaleDateString(currentLang === "kz" ? "kk-KZ" : "ru-RU");
+      return { fio: fio, group: group, scoreStr: scoreStr, dateStr: dateStr };
+    }
+
+    function buildReportPlainText() {
+      var d = getReportData();
+      if (currentLang === "kz") {
+        return [
+          "ЗЕРТХАНАЛЫҚ ЖҰМЫС ЕСЕБІ — JAVA (11–12 ЖҰПТАР)",
+          "Тақырып: Әдістер (void, параметрлер, DRY) және return",
+          "Аты-жөні: " + (d.fio || "—"),
+          "Топ: " + (d.group || "—"),
+          "Қорытынды тест ұпайы: " + d.scoreStr,
+          "Күні: " + d.dateStr
+        ].join("\n");
+      }
+      return [
+        "ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ — JAVA (ПАРЫ 11–12)",
+        "Тема: Методы в Java (void, параметры, DRY) и return",
+        "ФИО: " + (d.fio || "—"),
+        "Группа: " + (d.group || "—"),
+        "Балл за итоговый тест: " + d.scoreStr,
+        "Дата: " + d.dateStr
+      ].join("\n");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function downloadReportHtml() {
+      var d = getReportData();
+      if (!d.fio || !d.group) showToast(I18N[currentLang].fillFioWarn);
+      var isKz = currentLang === "kz";
+      var html = "<!DOCTYPE html><html lang=\"" + (isKz ? "kk" : "ru") + "\"><head><meta charset=\"UTF-8\">"
+        + "<title>" + (isKz ? "Java есебі (11–12)" : "Отчёт Java (11–12)") + "</title>"
+        + "<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:680px;margin:32px auto;padding:24px;color:#111827;background:#f8fafc;}"
+        + ".box{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:24px;}"
+        + "h1{margin-top:0;color:#4f46e5;font-size:22px;} .row{padding:10px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;gap:12px;}"
+        + ".lbl{font-weight:700;color:#475569;} .val{font-weight:600;}</style></head><body><div class=\"box\">"
+        + "<h1>" + (isKz ? "Зертханалық жұмыс есебі (Java • 11–12 жұптар)" : "Отчёт по лабораторной работе (Java • Пары 11–12)") + "</h1>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Тақырып:" : "Тема:") + "</span><span class=\"val\">" + (isKz ? "Әдістер (void, DRY) және return" : "Методы (void, DRY) и return") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Студент:" : "ФИО:") + "</span><span class=\"val\">" + escapeHtml(d.fio || "—") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Топ:" : "Группа:") + "</span><span class=\"val\">" + escapeHtml(d.group || "—") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Тест ұпайы:" : "Балл за тест:") + "</span><span class=\"val\">" + escapeHtml(d.scoreStr) + "</span></div>"
+        + "<div class=\"row\" style=\"border:none;\"><span class=\"lbl\">" + (isKz ? "Күні:" : "Дата:") + "</span><span class=\"val\">" + escapeHtml(d.dateStr) + "</span></div>"
+        + "</div></body></html>";
+
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_11_12_report.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(I18N[currentLang].reportDownloaded);
+    }
+
+    /* ===================== DOWNLOAD CLEAN STANDALONE PAGE ===================== */
+    function downloadCleanPage() {
+      var clone = document.documentElement.cloneNode(true);
+      var unwanted = clone.querySelectorAll("base, [data-bard-client-injected]");
+      for (var u = 0; u < unwanted.length; u++) {
+        unwanted[u].parentNode.removeChild(unwanted[u]);
+      }
+      var scripts = clone.querySelectorAll("script");
+      for (var i = 0; i < scripts.length; i++) {
+        if (scripts[i].id !== "portal-script") {
+          scripts[i].parentNode.removeChild(scripts[i]);
+        }
+      }
+      var links = clone.querySelectorAll("a");
+      for (var l = 0; l < links.length; l++) {
+        links[l].removeAttribute("target");
+        links[l].removeAttribute("rel");
+      }
+      var cleanHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      var blob = new Blob([cleanHtml], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_11_12.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(I18N[currentLang].pageDownloaded);
+    }
+
+    /* ===================== EVENT WIRING ===================== */
+    document.getElementById("back-link").addEventListener("click", function(e) {
+      e.preventDefault();
+      window.location.href = "index.html";
+    });
+    document.getElementById("btn-ru").addEventListener("click", function() { currentLang = "ru"; applyLanguage(); });
+    document.getElementById("btn-kz").addEventListener("click", function() { currentLang = "kz"; applyLanguage(); });
+    document.getElementById("btn-theme").addEventListener("click", function() {
+      currentTheme = currentTheme === "light" ? "dark" : "light"; applyTheme();
+    });
+    document.getElementById("btn-download-page").addEventListener("click", downloadCleanPage);
+
+    var tabButtons = document.querySelectorAll(".tab-btn");
+    for (var t = 0; t < tabButtons.length; t++) {
+      tabButtons[t].addEventListener("click", function() { switchTab(this.getAttribute("data-tab")); });
+    }
+
+    var copyButtons = document.querySelectorAll(".copy-btn");
+    for (var c = 0; c < copyButtons.length; c++) {
+      copyButtons[c].addEventListener("click", function() {
+        var codeEl = document.getElementById(this.getAttribute("data-copy"));
+        if (codeEl) copyText(codeEl.textContent, I18N[currentLang].copiedToast);
+      });
+    }
+
+    // Stepper
+    document.getElementById("st-prev").addEventListener("click", function() { if (stepIdx > 0) { stepIdx--; renderStepper(); } });
+    document.getElementById("st-next").addEventListener("click", function() { if (stepIdx < TRACE_STEPS.length - 1) { stepIdx++; renderStepper(); } });
+    document.getElementById("st-reset").addEventListener("click", function() { stepIdx = 0; renderStepper(); });
+
+    // Robot Simulator (Pair 11)
+    document.getElementById("rb-name").addEventListener("input", updateRobotUI);
+    document.getElementById("btn-rb-greet").addEventListener("click", function() {
+      var name = document.getElementById("rb-name").value.trim() || "Titan-X";
+      rb.log.push("greetRobot(\"" + name + "\"); -> 🤖 " + (currentLang === "kz" ? "Жүйе іске қосылды! Робот: " : "Система активирована! Робот: ") + name);
+      updateRobotUI();
+    });
+    document.getElementById("btn-rb-armor").addEventListener("click", function() {
+      rb.log.push("showArmor(" + rb.hp + "); -> 🛡️ [" + rb.hp + " / 100 HP]");
+      updateRobotUI();
+    });
+    document.getElementById("btn-rb-attack").addEventListener("click", function() {
+      var name = document.getElementById("rb-name").value.trim() || "Titan-X";
+      var pwr = Math.max(1, parseInt(document.getElementById("rb-power").value, 10) || 25);
+      rb.enemyHp = Math.max(0, rb.enemyHp - pwr);
+      rb.hp = Math.max(10, rb.hp - 10);
+      rb.log.push("attackEnemy(\"" + name + "\", " + pwr + "); -> ⚔️ -" + pwr + " HP (" + (currentLang === "kz" ? "Қарсылас HP: " : "Враг HP: ") + rb.enemyHp + ")");
+      updateRobotUI();
+    });
+    document.getElementById("btn-rb-heal").addEventListener("click", function() {
+      var heal = Math.max(1, parseInt(document.getElementById("rb-heal").value, 10) || 20);
+      rb.hp = Math.min(100, rb.hp + heal);
+      rb.log.push("healRobot(hp, " + heal + "); -> 💚 +" + heal + " HP (" + (currentLang === "kz" ? "Жаңа HP: " : "Новое HP: ") + rb.hp + ")");
+      updateRobotUI();
+    });
+    document.getElementById("btn-rb-reset").addEventListener("click", resetRobot);
+
+    // Calculator Simulator (Pair 12)
+    var opBtns = document.querySelectorAll("[data-op]");
+    for (var o = 0; o < opBtns.length; o++) {
+      opBtns[o].addEventListener("click", function() { runCalc(this.getAttribute("data-op")); });
+    }
+    document.getElementById("btn-div-zero").addEventListener("click", function() {
+      document.getElementById("calc-b").value = "0";
+      runCalc("div");
+    });
+    document.getElementById("btn-kzt-usd").addEventListener("click", function() { runConvert("USD", 500, "toUSD"); });
+    document.getElementById("btn-kzt-eur").addEventListener("click", function() { runConvert("EUR", 540, "toEUR"); });
+    document.getElementById("btn-kzt-rub").addEventListener("click", function() { runConvert("RUB", 5.2, "toRUB"); });
+
+    // Quiz
+    document.getElementById("btn-grade-quiz").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-grade-quiz-bottom").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-reset-quiz").addEventListener("click", resetQuiz);
+    document.getElementById("btn-go-report").addEventListener("click", function() { switchTab("tab-5"); });
+
+    // Report
+    document.getElementById("btn-copy-report").addEventListener("click", function() {
+      var d = getReportData();
+      if (!d.fio || !d.group) showToast(I18N[currentLang].fillFioWarn);
+      copyText(buildReportPlainText(), I18N[currentLang].reportCopied);
+    });
+    document.getElementById("btn-dl-report").addEventListener("click", downloadReportHtml);
+    document.getElementById("btn-print-report").addEventListener("click", function() { window.print(); });
+
+    /* ===================== INIT ===================== */
+    applyTheme();
+    resetRobot();
+    applyLanguage();
+    runCalc("add");
+  })();
+  </script>
+</body>
+</html>
