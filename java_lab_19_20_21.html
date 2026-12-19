@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Java Lab 19–20–21 — Исключения (try-catch), ArrayList и Файлы (FileWriter)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --border: #dbe2f0;
+      --text: #161b2e;
+      --text-muted: #52607a;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --code-border: #1f2937;
+      --shadow: 0 8px 24px rgba(22, 27, 46, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1b2440;
+      --border: #273356;
+      --text: #eef2ff;
+      --text-muted: #9aa7c7;
+      --indigo: #6366f1;
+      --indigo-hover: #818cf8;
+      --violet: #a78bfa;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+      --code-bg: #070b14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-link, .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .badge-link:hover, .hdr-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+    .badge-link:active, .hdr-btn:active { transform: scale(0.98); }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+    }
+
+    .badge-pill.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .lang-btn {
+      min-height: 42px;
+      min-width: 44px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--indigo); color: #ffffff; }
+
+    .hdr-btn.download-btn {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .hdr-btn.download-btn:hover { opacity: 0.93; color: #ffffff; }
+
+    /* Hero */
+    .hero-wrap { max-width: 1140px; margin: 18px auto 0; padding: 0 18px; }
+
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 { margin: 0 0 8px; font-size: clamp(21px, 3vw, 29px); line-height: 1.25; }
+    .hero p { margin: 0 0 14px; color: rgba(255, 255, 255, 0.92); max-width: 880px; font-size: 15.5px; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Gamification Bar */
+    .xp-wrap { max-width: 1140px; margin: 14px auto 0; padding: 0 18px; }
+
+    .xp-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .xp-left { flex: 1 1 260px; min-width: 220px; }
+
+    .xp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .xp-rank { color: var(--indigo); }
+    .xp-pts { color: var(--emerald); font-family: monospace; font-size: 14.5px; }
+
+    .xp-bar-bg {
+      height: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), var(--violet), var(--emerald));
+      transition: width 0.35s ease;
+    }
+
+    .badges-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .ach-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px dashed var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      opacity: 0.65;
+      transition: all 0.25s ease;
+    }
+
+    .ach-badge.unlocked {
+      border-style: solid;
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      opacity: 1;
+    }
+
+    /* Tabs */
+    .tabs-wrap { max-width: 1140px; margin: 14px auto 0; padding: 0 18px; }
+
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .tabs-nav::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+    .tab-btn.active {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Main Content */
+    .main-wrap { max-width: 1140px; margin: 14px auto 44px; padding: 0 18px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 { margin: 0 0 10px; font-size: 20px; color: var(--text); }
+    .card h3 { margin: 16px 0 8px; font-size: 16.5px; color: var(--text); }
+    .muted { color: var(--text-muted); font-size: 14.5px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    .info-box {
+      padding: 15px 16px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--indigo);
+      background: var(--surface-2);
+      margin: 12px 0;
+    }
+    .info-box.emerald { border-left-color: var(--emerald); background: var(--emerald-bg); }
+    .info-box.amber { border-left-color: var(--amber); background: var(--amber-bg); }
+    .info-box.rose { border-left-color: var(--rose); background: var(--rose-bg); }
+    .info-box strong { display: block; margin-bottom: 4px; }
+
+    /* Interactive Fact Cards */
+    .fact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+
+    .fact-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      cursor: pointer;
+      transition: transform 0.16s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fact-card:hover { transform: translateY(-2px); border-color: var(--indigo); }
+    .fact-card.opened { border-color: var(--emerald); background: var(--emerald-bg); }
+
+    .fact-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fact-icon { font-size: 22px; }
+    .fact-xp {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--indigo);
+      color: #ffffff;
+    }
+    .fact-card.opened .fact-xp { background: var(--emerald); }
+    .fact-title { font-weight: 700; font-size: 14.5px; color: var(--text); }
+    .fact-hint { font-size: 13px; color: var(--text-muted); }
+    .fact-body { display: none; font-size: 13.5px; color: var(--text); line-height: 1.5; border-top: 1px dashed var(--border); padding-top: 8px; }
+    .fact-card.opened .fact-body { display: block; }
+    .fact-card.opened .fact-hint { display: none; }
+
+    /* Code Block */
+    .code-wrap {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+      margin: 12px 0;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1f2937;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      gap: 8px;
+    }
+
+    .copy-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #374151;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--indigo); border-color: var(--indigo); }
+
+    .code-body {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--code-text);
+      white-space: pre;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(79, 70, 229, 0.11);
+      color: var(--indigo);
+    }
+
+    /* Buttons & Inputs */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--indigo); color: #ffffff; }
+    .btn-primary:hover { background: var(--indigo-hover); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { opacity: 0.92; }
+    .btn-violet { background: var(--violet); color: #ffffff; }
+    .btn-violet:hover { opacity: 0.92; }
+    .btn-rose { background: var(--rose); color: #ffffff; }
+    .btn-rose:hover { opacity: 0.92; }
+    .btn-outline { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-row label { font-size: 14px; font-weight: 700; color: var(--text); }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+    }
+
+    /* Stepper */
+    .stepper-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+
+    .trace-code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+    .trace-line { padding: 3px 8px; border-radius: 6px; white-space: pre; }
+    .trace-line.active { background: rgba(99, 102, 241, 0.35); color: #ffffff; font-weight: 700; }
+
+    .var-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .var-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .var-name { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .var-val { font-size: 15.5px; font-weight: 800; color: var(--indigo); font-family: monospace; margin-top: 2px; word-break: break-word; }
+
+    /* ArrayList & FileWriter Visuals */
+    .todo-list { display: grid; gap: 8px; margin: 12px 0; }
+    .todo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .todo-idx {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--indigo);
+      color: #ffffff;
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .todo-text { flex: 1; font-weight: 600; font-size: 14.5px; }
+
+    .notepad-box {
+      background: #fffdf5;
+      color: #1f2937;
+      border: 1px solid #d6cbb5;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      min-height: 130px;
+    }
+    [data-theme="dark"] .notepad-box {
+      background: #1a1f2e;
+      color: #f3f4f6;
+      border-color: #334155;
+    }
+
+    .console-box {
+      background: var(--code-bg);
+      color: #a7f3d0;
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      min-height: 88px;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .checklist { list-style: none; padding: 0; margin: 10px 0; }
+    .checklist li {
+      position: relative;
+      padding: 7px 0 7px 26px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 14.5px;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      color: var(--emerald);
+      font-weight: 900;
+    }
+
+    /* Quiz */
+    .quiz-item {
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 12px;
+    }
+    .quiz-q { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+    .quiz-opts { display: grid; gap: 8px; }
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 14.5px;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt input { width: 18px; height: 18px; accent-color: var(--indigo); flex: 0 0 auto; }
+    .quiz-opt.is-correct { border-color: var(--emerald); background: var(--emerald-bg); font-weight: 700; }
+    .quiz-opt.is-wrong { border-color: var(--rose); background: var(--rose-bg); }
+    .quiz-fb { margin-top: 8px; font-size: 13.5px; font-weight: 700; }
+
+    .score-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .score-big { font-size: 24px; font-weight: 900; color: var(--indigo); }
+
+    /* Report quiz review */
+    .rep-quiz-list { display: grid; gap: 10px; margin-top: 12px; }
+    .rep-q-row {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 14px;
+    }
+    .rep-q-row.ok { border-left: 4px solid var(--emerald); background: var(--emerald-bg); }
+    .rep-q-row.bad { border-left: 4px solid var(--rose); background: var(--rose-bg); }
+    .rep-q-row.empty { border-left: 4px solid var(--amber); background: var(--amber-bg); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.22s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile <= 768px */
+    @media (max-width: 768px) {
+      .site-header { position: static; }
+      .header-inner { flex-direction: column; align-items: stretch; padding: 10px 12px; gap: 8px; }
+      .header-left, .header-right { width: 100%; justify-content: space-between; }
+      .badge-link, .hdr-btn, .lang-btn { min-height: 44px; }
+      .hero-wrap, .xp-wrap, .tabs-wrap, .main-wrap { padding: 0 12px; }
+      .hero { padding: 18px 16px; }
+      .card { padding: 16px; }
+      .grid-2, .grid-3, .fact-grid, .stepper-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .site-header, .tabs-wrap, .no-print, .toast { display: none !important; }
+      .tab-panel { display: none !important; }
+      #tab-6 { display: block !important; }
+      body { background: #ffffff; color: #000000; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" id="back-link" class="badge-link" data-i18n="backLabs">← Все лабы</a>
+        <span class="badge-pill" data-i18n="labBadge">Пары 19–20–21 • Раздел 5</span>
+        <span class="badge-pill emerald" data-i18n="levelBadge">Базовый уровень</span>
+      </div>
+      <div class="header-right">
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="btn-lang-ru">RU</button>
+          <button type="button" class="lang-btn" id="btn-lang-kz">KZ</button>
+        </div>
+        <button type="button" class="hdr-btn" id="btn-theme" title="Тема">☀️</button>
+        <button type="button" class="hdr-btn download-btn" id="btn-download-html" data-i18n="downloadHtml">⬇ Скачать .html</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero-wrap">
+    <section class="hero">
+      <h1 data-i18n="heroTitle">Пары 19–20–21: Исключения (try-catch), ArrayList и Сохранение в файл (FileWriter)</h1>
+      <p data-i18n="heroDesc">Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main) — весь Раздел 5 в одном портале. Защитим калькулятор через try-catch, соберём To-Do List на ArrayList, сохраним чек в receipt.txt, откроем 6 карточек фактов за XP и пройдём тест из 10 вопросов.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">🛡️ try-catch</span>
+        <span class="hero-tag">📋 ArrayList&lt;String&gt;</span>
+        <span class="hero-tag">💾 FileWriter &amp; Scanner</span>
+        <span class="hero-tag" data-i18n="heroTagXp">🎮 Геймификация XP</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="xp-wrap">
+    <div class="xp-panel">
+      <div class="xp-left">
+        <div class="xp-top">
+          <span class="xp-rank" id="xp-rank-txt">Уровень 1 • Новичок Раздела 5</span>
+          <span class="xp-pts" id="xp-pts-txt">20 / 250 XP</span>
+        </div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar-fill" style="width: 8%;"></div></div>
+      </div>
+      <div class="badges-row">
+        <span class="ach-badge" id="ach-facts" data-i18n="achFacts">💡 Знаток фактов</span>
+        <span class="ach-badge" id="ach-try" data-i18n="achTry">🛡️ Защита try-catch</span>
+        <span class="ach-badge" id="ach-list" data-i18n="achList">📋 Мастер ArrayList</span>
+        <span class="ach-badge" id="ach-file" data-i18n="achFile">💾 Запись в файл</span>
+        <span class="ach-badge" id="ach-quiz" data-i18n="achQuiz">🏆 Тест пройден</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <nav class="tabs-nav" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab-1" data-i18n="tab1">1. Полная лекция</button>
+      <button type="button" class="tab-btn" data-tab="tab-2" data-i18n="tab2">2. Пара 19 (try-catch)</button>
+      <button type="button" class="tab-btn" data-tab="tab-3" data-i18n="tab3">3. Пара 20 (ArrayList)</button>
+      <button type="button" class="tab-btn" data-tab="tab-4" data-i18n="tab4">4. Пара 21 (Файлы)</button>
+      <button type="button" class="tab-btn" data-tab="tab-5" data-i18n="tab5">5. Итоговый тест (10)</button>
+      <button type="button" class="tab-btn" data-tab="tab-6" data-i18n="tab6">6. Отчет и Сдача</button>
+    </nav>
+  </div>
+
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: FULL LECTURE + 6 FACTS + STEPPER ==================== -->
+    <section id="tab-1" class="tab-panel active">
+      <div class="card">
+        <h2 data-i18n="lecTitle">Три суперсилы реальных Java-программ (Пары 19, 20 и 21)</h2>
+        <p data-i18n="lecIntro">Чтобы программа не падала от случайных букв, умела хранить любое число задач и не забывала данные после закрытия консоли, в Java используют три простых инструмента: <code>try-catch</code>, <code>ArrayList</code> и <code>FileWriter</code>.</p>
+
+        <div class="grid-3">
+          <div class="info-box rose">
+            <strong data-i18n="an1Title">Аналогия 1 (Пара 19): Страховочная сетка акробата</strong>
+            <span data-i18n="an1Text">Блок <code>try</code> — это опасный трюк (ввод числа или деление). Блок <code>catch</code> — мягкая страховочная сетка: если пользователь ввёл буквы <code>"абв"</code> или <code>0</code>, программа не падает с красной ошибкой, а вежливо просит повторить ввод.</span>
+          </div>
+          <div class="info-box emerald">
+            <strong data-i18n="an2Title">Аналогия 2 (Пара 20): Резиновый рюкзак / плейлист</strong>
+            <span data-i18n="an2Text">Обычный массив — это жёсткая коробка на 5 ячеек. А <code>ArrayList&lt;String&gt;</code> — резиновый плейлист в телефоне: в него можно добавлять (<code>.add()</code>) и удалять (<code>.remove()</code>) задачи на лету!</span>
+          </div>
+          <div class="info-box">
+            <strong data-i18n="an3Title">Аналогия 3 (Пара 21): Записная книжка вместо памяти</strong>
+            <span data-i18n="an3Text">Всё в оперативной памяти исчезает при закрытии IntelliJ IDEA. Класс <code>FileWriter</code> записывает список задач или чек в файл <code>tasks.txt</code> / <code>receipt.txt</code> на диск — как запись в блокнот!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="factsTitle">Интересные факты о try-catch, ArrayList и файлах (нажми на карточки — по +10 XP)</h2>
+        <p class="muted" data-i18n="factsSub">Открой все 6 карточек, чтобы получить +60 XP и разблокировать достижение «Знаток фактов».</p>
+        <div class="fact-grid" id="fact-grid"><div class="fact-card"><div class="fact-head"><span class="fact-icon">🛡️</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Почему экран краснеет без try-catch</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Красный текст в консоли IntelliJ IDEA — это не поломка компьютера, а «Исключение» (Exception). Java просто кричит: «Я не знаю, как поделить на 0 или превратить буквы в число!» Блок catch успокаивает её.</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">🔢</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Два самых частых исключения</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">InputMismatchException возникает, когда Scanner ждёт int, а человек вводит буквы «абв». ArithmeticException — когда программа пытается поделить целое число на 0.</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">🎒</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">ArrayList сам растёт в 1.5 раза</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Под капотом ArrayList хранит обычный массив на 10 элементов. Как только ты добавляешь 11-ю задачу, Java сама незаметно создаёт новый массив побольше и перекладывает всё туда!</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">📏</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">.length против .size()</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">У обычного массива размер узнают через arr.length (без скобок), а у ArrayList — через метод tasks.size() (со скобками). Это частый вопрос на зачётах!</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">💾</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Обязательный try-catch для файлов</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Java заставляет оборачивать FileWriter в try-catch (IOException), потому что диск может быть переполнен или файл закрыт для записи — так язык заранее защищает твою программу.</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">📝</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Режим дозаписи new FileWriter("log.txt", true)</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">По умолчанию FileWriter перезаписывает файл заново. Если добавить второй параметр true, новые строки будут аккуратно дописываться в конец файла, не стирая старые!</div></div></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="codeLecTitle">Мини-шпаргалка для IntelliJ IDEA (Main.java: всё вместе)</h2>
+        <p class="muted" data-i18n="codeLecDesc">Посмотри, как коротко и чисто пишутся <code>try-catch</code>, <code>ArrayList</code> и запись в файл <code>FileWriter</code>.</p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Обзор Раздела 5</span>
+            <button type="button" class="copy-btn" data-copy="code-lec" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-lec">import java.util.*;
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) {
+        // 1. ArrayList (Пара 20)
+        ArrayList&lt;String&gt; tasks = new ArrayList&lt;&gt;();
+        tasks.add("Выучить try-catch");
+        tasks.add("Сохранить файл tasks.txt");
+
+        // 2. try-catch + FileWriter (Пары 19 и 21)
+        try {
+            FileWriter writer = new FileWriter("tasks.txt");
+            for (String t : tasks) {
+                writer.write("- " + t + "\n");
+            }
+            writer.close();
+            System.out.println("Сохранено задач: " + tasks.size());
+        } catch (IOException e) {
+            System.out.println("Ошибка записи файла!");
+        }
+    }
+}</pre>
+        </div>
+
+        <h3 data-i18n="mistakesTitle">Частые ошибки новичков</h3>
+        <div class="grid-2">
+          <div class="info-box rose">
+            <strong data-i18n="m1Title">Ошибка 1: Забыть writer.close()</strong>
+            <span data-i18n="m1Text">Если записать текст через <code>FileWriter</code>, но не вызвать <code>writer.close()</code>, файл <code>tasks.txt</code> может остаться пустым!</span>
+          </div>
+          <div class="info-box rose">
+            <strong data-i18n="m2Title">Ошибка 2: ArrayList&lt;int&gt; вместо Integer</strong>
+            <span data-i18n="m2Text">Внутри угловых скобок <code>ArrayList&lt;...&gt;</code> нельзя писать примитив <code>int</code> — нужно писать <code>ArrayList&lt;Integer&gt;</code> или <code>ArrayList&lt;String&gt;</code>.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m3Title">Ошибка 3: Забыть импорт классов</strong>
+            <span data-i18n="m3Text">Для работы нужны строки в самом верху файла: <code>import java.util.*;</code> и <code>import java.io.*;</code>.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m4Title">Ошибка 4: Пустой блок catch {}</strong>
+            <span data-i18n="m4Text">Никогда не оставляй <code>catch</code> пустым — всегда выводи понятное сообщение пользователю, чтобы он знал, что пошло не так.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="stepperTitle">Интерактивный степпер: как try-catch ловит деление на 0</h2>
+        <p class="muted" data-i18n="stepperDesc">Нажимай «Шаг вперёд», чтобы увидеть, как Java перепрыгивает из <code>try</code> в <code>catch</code> и спасает программу от падения (+20 XP в конце).</p>
+        <div class="stepper-grid">
+          <div class="trace-code" id="trace-code"><div class="trace-line active">1. int a = 10, b = 0;</div><div class="trace-line">2. try {</div><div class="trace-line">3.     int res = a / b; // Опасный трюк!</div><div class="trace-line">4.     System.out.println(res);</div><div class="trace-line">5. } catch (ArithmeticException e) {</div><div class="trace-line">6.     System.out.println("На 0 делить нельзя!");</div><div class="trace-line">7. }</div><div class="trace-line">8. System.out.println("Программа работает дальше!");</div></div>
+          <div>
+            <div class="var-grid">
+              <div class="var-box"><div class="var-name">a / b</div><div class="var-val" id="st-ab">10 / 0</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stZoneLbl">Текущий блок</div><div class="var-val" id="st-zone">main()</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stErrLbl">Исключение</div><div class="var-val" id="st-err">Нет</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stStateLbl">Программа</div><div class="var-val" id="st-state">Работает</div></div>
+            </div>
+            <div class="info-box" id="st-explain" style="margin-top:0;">Задаём a = 10 и опасный делитель b = 0. Сейчас мы войдём в защищённый блок try.</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline" id="st-prev" data-i18n="stepPrev" disabled="">← Назад</button>
+              <button type="button" class="btn btn-primary" id="st-next" data-i18n="stepNext">Шаг вперёд →</button>
+              <button type="button" class="btn btn-outline" id="st-reset" data-i18n="stepReset">Сброс</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PAIR 19 (TRY-CATCH CALCULATOR) ==================== -->
+    <section id="tab-2" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim1Title">Тренажёр Пары 19: «Неубиваемый калькулятор» (try-catch)</h2>
+        <p class="muted" data-i18n="sim1Desc">Попробуй «сломать» калькулятор: введи буквы <code>абв</code>, спецсимволы или <code>0</code> во второе поле. Блок <code>catch</code> поймает ошибку и спасёт программу! (+20 XP за тест ошибки)</p>
+
+        <div class="grid-2">
+          <div class="form-row">
+            <label for="calc-a" data-i18n="calcALbl">Первое число (a):</label>
+            <input type="text" id="calc-a" value="100">
+          </div>
+          <div class="form-row">
+            <label for="calc-b" data-i18n="calcBLbl">Второе число (b — делитель):</label>
+            <input type="text" id="calc-b" value="5">
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button type="button" class="btn btn-primary" id="btn-calc-div" data-i18n="calcDivBtn">➗ Выполнить a / b в try-catch</button>
+          <button type="button" class="btn btn-rose" id="btn-crash-abc" data-i18n="crashAbcBtn">💥 Тест: ввести "абв"</button>
+          <button type="button" class="btn btn-rose" id="btn-crash-zero" data-i18n="crashZeroBtn">💥 Тест: делить на 0</button>
+        </div>
+
+        <div class="info-box" id="calc-status">Введи числа или нажми красные кнопки теста ошибок.</div>
+        <h3 data-i18n="calcLogTitle">Лог работы try-catch в консоли IntelliJ IDEA:</h3>
+        <div class="console-box" id="calc-console">// Здесь появится лог try-catch...</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task1Title">Практическое задание (Пара 19 — индивидуально)</h2>
+        <p data-i18n="task1Intro">Создай в IntelliJ IDEA (<code>Main.java</code>) «Неубиваемый калькулятор» и выполни СРС:</p>
+        <ul class="checklist" id="task1-list"><li>Оберни чтение чисел (sc.nextInt()) и деление a / b в блок try { ... }.</li><li>Добавь catch (InputMismatchException e) на случай ввода букв «абв» или спецсимволов.</li><li>Добавь catch (ArithmeticException e) на случай деления на 0.</li><li>Проверь в консоли, что программа НЕ падает с красной ошибкой, а выводит вежливое сообщение.</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 19 (Неубиваемый калькулятор)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-1">import java.util.InputMismatchException;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        try {
+            System.out.print("Введите первое число: ");
+            int a = sc.nextInt();
+            System.out.print("Введите делитель: ");
+            int b = sc.nextInt();
+            int result = a / b;
+            System.out.println("Результат: " + result);
+        } catch (InputMismatchException e) {
+            System.out.println("❌ Ошибка: нужно вводить только целые числа!");
+        } catch (ArithmeticException e) {
+            System.out.println("❌ Ошибка: на ноль делить нельзя!");
+        }
+        System.out.println("✅ Программа продолжила работу без падения!");
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs1Title">СРС (Пара 19): Защита возраста и индекса массива</strong>
+          <span data-i18n="srs1Text">Защити конструкцией <code>try-catch</code> ввод возраста и обращение к индексу массива в своей программе, чтобы при любой ошибке (<code>InputMismatchException</code> или <code>ArrayIndexOutOfBoundsException</code>) выводилось понятное сообщение.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PAIR 20 (ARRAYLIST TO-DO LIST) ==================== -->
+    <section id="tab-3" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim2Title">Тренажёр Пары 20: «Менеджер задач студента» (ArrayList&lt;String&gt;)</h2>
+        <p class="muted" data-i18n="sim2Desc">Добавляй задачи через <code>.add()</code>, удаляй через <code>.remove(i)</code>, ищи по слову и следи за <code>.size()</code>! (+25 XP за работу со списком)</p>
+
+        <div class="grid-2" style="align-items:end;">
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="todo-input" data-i18n="todoInputLbl">Новая задача (tasks.add(...)):</label>
+            <input type="text" id="todo-input" placeholder="Сделать лабу по Java">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-todo-add" data-i18n="todoAddBtn">➕ .add()</button>
+            <button type="button" class="btn btn-rose" id="btn-todo-clear" data-i18n="todoClearBtn">🗑️ .clear()</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px; align-items:end;">
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="todo-search" data-i18n="todoSearchLbl">Поиск по ключевому слову (СРС):</label>
+            <input type="text" id="todo-search" placeholder="Java...">
+          </div>
+          <div style="padding:10px 14px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border);font-weight:800;">
+            <span>tasks.size() = </span><span id="todo-size" style="color:var(--indigo);font-family:monospace;">3</span>
+          </div>
+        </div>
+
+        <div class="todo-list" id="todo-list"><div class="todo-row"><span class="todo-idx">[0]</span><span class="todo-text">Повторить try-catch (Пара 19)</span><button type="button" class="btn btn-outline" style="min-height:36px;padding:0 12px;font-size:13px;">.remove(0)</button></div><div class="todo-row"><span class="todo-idx">[1]</span><span class="todo-text">Сделать To-Do List на ArrayList</span><button type="button" class="btn btn-outline" style="min-height:36px;padding:0 12px;font-size:13px;">.remove(1)</button></div><div class="todo-row"><span class="todo-idx">[2]</span><span class="todo-text">Сохранить receipt.txt в Блокноте</span><button type="button" class="btn btn-outline" style="min-height:36px;padding:0 12px;font-size:13px;">.remove(2)</button></div></div>
+
+        <h3 data-i18n="todoLogTitle">Лог методов ArrayList в консоли IntelliJ IDEA:</h3>
+        <div class="console-box" id="todo-console">ArrayList&lt;String&gt; tasks = new ArrayList&lt;&gt;(); // size = 3</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task2Title">Практическое задание (Пара 20 — индивидуально)</h2>
+        <p data-i18n="task2Intro">Создай в IntelliJ IDEA (<code>Main.java</code>) консольный «Менеджер задач студента (To-Do List)» и выполни СРС:</p>
+        <ul class="checklist" id="task2-list"><li>Создай ArrayList<string> tasks = new ArrayList&lt;&gt;(); для хранения списка дел.</string></li><li>Реализуй меню в цикле while: 1 — Показать, 2 — Добавить (.add), 3 — Удалить (.remove), 0 — Выход.</li><li>Выведи количество задач через tasks.size().</li><li>Для СРС добавь очистку списка (.clear()) и поиск задачи по слову.</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 20 (To-Do List на ArrayList)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-2" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-2">import java.util.ArrayList;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        ArrayList&lt;String&gt; tasks = new ArrayList&lt;&gt;();
+
+        while (true) {
+            System.out.println("\n1-Показать | 2-Добавить | 3-Удалить | 0-Выход");
+            int cmd = sc.nextInt();
+            sc.nextLine(); // очистка переноса строки
+
+            if (cmd == 1) {
+                for (int i = 0; i &lt; tasks.size(); i++) {
+                    System.out.println((i + 1) + ". " + tasks.get(i));
+                }
+            } else if (cmd == 2) {
+                System.out.print("Введите задачу: ");
+                tasks.add(sc.nextLine());
+            } else if (cmd == 3) {
+                System.out.print("Номер для удаления: ");
+                int num = sc.nextInt() - 1;
+                if (num &gt;= 0 &amp;&amp; num &lt; tasks.size()) tasks.remove(num);
+            } else if (cmd == 0) {
+                break;
+            }
+        }
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs2Title">СРС (Пара 20): Очистка и поиск в To-Do List</strong>
+          <span data-i18n="srs2Text">Добавь в консольное меню пункт «Очистить весь список» (метод <code>tasks.clear()</code>) и поиск задачи по ключевому слову (<code>task.contains(word)</code>).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PAIR 21 (FILEWRITER & RECEIPT/TASKS.TXT) ==================== -->
+    <section id="tab-4" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim3Title">Тренажёр Пары 21: «Генератор чеков и сохранение в .txt» (FileWriter)</h2>
+        <p class="muted" data-i18n="sim3Desc">Выбери, что записать в текстовый файл: кассовый чек <code>receipt.txt</code> или твой список задач <code>tasks.txt</code> из Пары 20. Нажми «Записать через FileWriter», а потом можешь скачать реальный <code>.txt</code> файл и открыть в Блокноте! (+25 XP)</p>
+
+        <div class="grid-2" style="align-items:end; margin-bottom:12px;">
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="file-mode" data-i18n="fileModeLbl">Файл для записи:</label>
+            <select id="file-mode">
+              <option value="receipt">receipt.txt (Кассовый чек)</option>
+              <option value="tasks">tasks.txt (Мой To-Do List из Пары 20)</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-file-write" data-i18n="fileWriteBtn">💾 Записать (FileWriter + close())</button>
+            <button type="button" class="btn btn-emerald" id="btn-file-dl" data-i18n="fileDlBtn">⬇ Скачать .txt (для Блокнота)</button>
+          </div>
+        </div>
+
+        <h3 id="notepad-title">📄 Предпросмотр файла в Блокноте (receipt.txt):</h3>
+        <div class="notepad-box" id="notepad-preview">=== КАССОВЫЙ ЧЕК (receipt.txt) ===
+1. Кофе Латте      — 950 ₸
+2. Сэндвич         — 1200 ₸
+3. Тетрадь Java    — 600 ₸
+----------------------------------
+ИТОГО: 2750 ₸
+Спасибо за покупку!
+</div>
+
+        <h3 data-i18n="fileLogTitle">Лог записи FileWriter в консоли IntelliJ IDEA:</h3>
+        <div class="console-box" id="file-console">// Нажми «Записать (FileWriter + close())»...</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task3Title">Практическое задание (Пара 21 — индивидуально)</h2>
+        <p data-i18n="task3Intro">Напиши в IntelliJ IDEA (<code>Main.java</code>) сохранение чека / списка задач в текстовый файл и выполни СРС:</p>
+        <ul class="checklist" id="task3-list"><li>Создай FileWriter writer = new FileWriter("receipt.txt"); внутри блока try-catch (IOException).</li><li>Запиши строки чека или списка задач через writer.write(...) и обязательно закрой файл writer.close().</li><li>Открой появившийся файл receipt.txt в папке проекта IntelliJ IDEA или в Блокноте.</li><li>Прочитай сохранённый файл обратно в консоль через Scanner(new File("receipt.txt")).</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 21 (FileWriter + Scanner)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-3" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-3">import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        // 1. Запись чека в receipt.txt
+        try {
+            FileWriter writer = new FileWriter("receipt.txt");
+            writer.write("=== КАССОВЫЙ ЧЕК ===\n");
+            writer.write("1. Кофе Латте — 950 ₸\n");
+            writer.write("2. Сэндвич    — 1200 ₸\n");
+            writer.write("ИТОГО: 2150 ₸\n");
+            writer.close();
+            System.out.println("✅ Чек сохранён в receipt.txt");
+        } catch (IOException e) {
+            System.out.println("❌ Ошибка сохранения файла!");
+        }
+
+        // 2. Чтение файла обратно через Scanner
+        try {
+            Scanner reader = new Scanner(new File("receipt.txt"));
+            while (reader.hasNextLine()) {
+                System.out.println(reader.nextLine());
+            }
+            reader.close();
+        } catch (IOException e) {
+            System.out.println("❌ Файл не найден!");
+        }
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs3Title">СРС (Пара 21): Таблица рекордов scores.txt</strong>
+          <span data-i18n="srs3Text">Напиши программу, которая сохраняет в файл <code>scores.txt</code> таблицу рекордов игроков (имя и набранные очки), а затем читает этот файл обратно через <code>Scanner(new File("scores.txt"))</code>.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 10-QUESTION QUIZ ==================== -->
+    <section id="tab-5" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="quizTitle">Итоговый тест по Разделу 5 (10 вопросов • +10 XP за верный ответ)</h2>
+        <p class="muted" data-i18n="quizDesc">Выбери по одному верному ответу в каждом из 10 вопросов (по темам пар 19, 20 и 21) и нажми «Проверить тест». Балл и полный разбор твоих ответов автоматически попадут во вкладку «6. Отчет и Сдача» и в скачиваемый файл отчёта!</p>
+
+        <div class="score-banner">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="quizScoreLbl">Результат теста:</div>
+            <div class="score-big" id="quiz-score-display">— / 10</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-grade-quiz" data-i18n="gradeQuizBtn">Проверить тест</button>
+            <button type="button" class="btn btn-outline" id="btn-reset-quiz" data-i18n="resetQuizBtn">Сбросить</button>
+          </div>
+        </div>
+
+        <div id="quiz-container"><div class="quiz-item"><div class="quiz-q">1. Для чего в Java нужна конструкция try-catch?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_0" value="0"><span>Чтобы перехватить ошибку во время работы и не дать программе аварийно упасть</span></label><label class="quiz-opt"><input type="radio" name="q_0" value="1"><span>Чтобы ускорить загрузку картинок</span></label><label class="quiz-opt"><input type="radio" name="q_0" value="2"><span>Чтобы объявить новый класс-наследник</span></label><label class="quiz-opt"><input type="radio" name="q_0" value="3"><span>Чтобы удалить файл с диска</span></label></div></div><div class="quiz-item"><div class="quiz-q">2. Какое исключение возникает, если пользователь вводит буквы «абв» вместо целого числа в sc.nextInt()?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_1" value="0"><span>ArithmeticException</span></label><label class="quiz-opt"><input type="radio" name="q_1" value="1"><span>InputMismatchException</span></label><label class="quiz-opt"><input type="radio" name="q_1" value="2"><span>FileNotFoundException</span></label><label class="quiz-opt"><input type="radio" name="q_1" value="3"><span>OutOfMemoryError</span></label></div></div><div class="quiz-item"><div class="quiz-q">3. Какое исключение возникает при делении целого числа на 0 (например, 10 / 0)?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_2" value="0"><span>IOException</span></label><label class="quiz-opt"><input type="radio" name="q_2" value="1"><span>NullPointerException</span></label><label class="quiz-opt"><input type="radio" name="q_2" value="2"><span>ArithmeticException</span></label><label class="quiz-opt"><input type="radio" name="q_2" value="3"><span>InputMismatchException</span></label></div></div><div class="quiz-item"><div class="quiz-q">4. Чем ArrayList<string> отличается от обычного массива String[]?</string></div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_3" value="0"><span>В ArrayList нельзя хранить строки</span></label><label class="quiz-opt"><input type="radio" name="q_3" value="1"><span>ArrayList всегда имеет размер ровно 5</span></label><label class="quiz-opt"><input type="radio" name="q_3" value="2"><span>У ArrayList нет индексов</span></label><label class="quiz-opt"><input type="radio" name="q_3" value="3"><span>ArrayList умеет автоматически менять размер при добавлении и удалении элементов</span></label></div></div><div class="quiz-item"><div class="quiz-q">5. Какой метод добавляет новую задачу в конец ArrayList?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_4" value="0"><span>tasks.add(...)</span></label><label class="quiz-opt"><input type="radio" name="q_4" value="1"><span>tasks.pushBack(...)</span></label><label class="quiz-opt"><input type="radio" name="q_4" value="2"><span>tasks.insertEnd(...)</span></label><label class="quiz-opt"><input type="radio" name="q_4" value="3"><span>tasks.write(...)</span></label></div></div><div class="quiz-item"><div class="quiz-q">6. Как узнать текущее количество элементов в ArrayList tasks?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_5" value="0"><span>tasks.length</span></label><label class="quiz-opt"><input type="radio" name="q_5" value="1"><span>tasks.size()</span></label><label class="quiz-opt"><input type="radio" name="q_5" value="2"><span>tasks.count</span></label><label class="quiz-opt"><input type="radio" name="q_5" value="3"><span>tasks.capacity()</span></label></div></div><div class="quiz-item"><div class="quiz-q">7. Какой метод полностью очищает весь список задач в ArrayList (СРС Пары 20)?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_6" value="0"><span>tasks.deleteAll()</span></label><label class="quiz-opt"><input type="radio" name="q_6" value="1"><span>tasks.empty()</span></label><label class="quiz-opt"><input type="radio" name="q_6" value="2"><span>tasks.clear()</span></label><label class="quiz-opt"><input type="radio" name="q_6" value="3"><span>tasks.close()</span></label></div></div><div class="quiz-item"><div class="quiz-q">8. Зачем сохранять список задач или чек в текстовый файл tasks.txt / receipt.txt?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_7" value="0"><span>Чтобы программа работала без монитора</span></label><label class="quiz-opt"><input type="radio" name="q_7" value="1"><span>Чтобы удалить Java с компьютера</span></label><label class="quiz-opt"><input type="radio" name="q_7" value="2"><span>Чтобы перевести код на английский</span></label><label class="quiz-opt"><input type="radio" name="q_7" value="3"><span>Чтобы данные не пропали после закрытия консоли и сохранились на диске</span></label></div></div><div class="quiz-item"><div class="quiz-q">9. Что может случиться, если после writer.write(...) забыть вызвать writer.close()?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_8" value="0"><span>Данные не сбросятся из буфера, и файл может остаться пустым</span></label><label class="quiz-opt"><input type="radio" name="q_8" value="1"><span>Файл автоматически отправится по почте</span></label><label class="quiz-opt"><input type="radio" name="q_8" value="2"><span>Размер файла увеличится в 10 раз</span></label><label class="quiz-opt"><input type="radio" name="q_8" value="3"><span>Ничего страшного, Java сама печатает файл на принтере</span></label></div></div><div class="quiz-item"><div class="quiz-q">10. Какой класс из стандартной библиотеки мы используем, чтобы построчно прочитать сохранённый файл scores.txt?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_9" value="0"><span>Math</span></label><label class="quiz-opt"><input type="radio" name="q_9" value="1"><span>Scanner (вместе с new File("scores.txt"))</span></label><label class="quiz-opt"><input type="radio" name="q_9" value="2"><span>ArrayList</span></label><label class="quiz-opt"><input type="radio" name="q_9" value="3"><span>Integer</span></label></div></div></div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button type="button" class="btn btn-emerald" id="btn-grade-quiz-bottom" data-i18n="gradeQuizBtn">Проверить тест</button>
+          <button type="button" class="btn btn-outline" id="btn-go-report" data-i18n="goReportBtn">Перейти к отчёту →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: REPORT WITH FULL QUIZ RESULTS ==================== -->
+    <section id="tab-6" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="repTitle">Отчёт по лабораторной работе (Пары 19–20–21)</h2>
+        <p class="muted" data-i18n="repDesc">Введи ФИО и группу. Балл, уровень XP и полный список твоих ответов на тест из 10 вопросов автоматически включаются в скачиваемый отчёт и печать.</p>
+
+        <div class="grid-2">
+          <div class="form-row">
+            <label for="rep-fio" data-i18n="repFioLbl">ФИО студента:</label>
+            <input type="text" id="rep-fio" placeholder="Иванов Иван Иванович">
+          </div>
+          <div class="form-row">
+            <label for="rep-group" data-i18n="repGroupLbl">Группа:</label>
+            <input type="text" id="rep-group" placeholder="ИС-21">
+          </div>
+        </div>
+
+        <div class="score-banner" style="margin-top:6px;">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="repScoreLbl">Балл за итоговый тест и ранг:</div>
+            <div class="score-big" id="rep-score-val">Не пройден (0 / 10)</div>
+            <div class="muted" style="font-size:13.5px;font-weight:600;margin-top:2px;" id="rep-xp-summary">20 / 250 XP • Уровень 1 • Новичок Раздела 5</div>
+          </div>
+          <span class="badge-pill emerald" id="rep-percent-badge">0%</span>
+        </div>
+
+        <div class="btn-row no-print" style="margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="btn-copy-report" data-i18n="repCopyBtn">📋 Скопировать текст (iOS / Android)</button>
+          <button type="button" class="btn btn-emerald" id="btn-dl-report" data-i18n="repDlBtn">⬇ Скачать отчёт с тестом (.html)</button>
+          <button type="button" class="btn btn-violet" id="btn-print-report" data-i18n="repPrintBtn">🖨 Печать / PDF</button>
+        </div>
+
+        <h3 style="margin-top:20px;" data-i18n="repQuizPreviewTitle">📋 Пройденный тест в отчёте (10 вопросов):</h3>
+        <div id="rep-quiz-preview" class="rep-quiz-list"><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">1. Для чего в Java нужна конструкция try-catch?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Чтобы перехватить ошибку во время работы и не дать программе аварийно упасть</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">2. Какое исключение возникает, если пользователь вводит буквы «абв» вместо целого числа в sc.nextInt()?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>InputMismatchException</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">3. Какое исключение возникает при делении целого числа на 0 (например, 10 / 0)?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>ArithmeticException</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">4. Чем ArrayList&lt;String&gt; отличается от обычного массива String[]?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>ArrayList умеет автоматически менять размер при добавлении и удалении элементов</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">5. Какой метод добавляет новую задачу в конец ArrayList?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>tasks.add(...)</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">6. Как узнать текущее количество элементов в ArrayList tasks?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>tasks.size()</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">7. Какой метод полностью очищает весь список задач в ArrayList (СРС Пары 20)?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>tasks.clear()</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">8. Зачем сохранять список задач или чек в текстовый файл tasks.txt / receipt.txt?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Чтобы данные не пропали после закрытия консоли и сохранились на диске</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">9. Что может случиться, если после writer.write(...) забыть вызвать writer.close()?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Данные не сбросятся из буфера, и файл может остаться пустым</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">10. Какой класс из стандартной библиотеки мы используем, чтобы построчно прочитать сохранённый файл scores.txt?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Scanner (вместе с new File("scores.txt"))</div></div></div>
+
+        <div class="info-box amber no-print" style="margin-top:18px;">
+          <strong data-i18n="iosTitle">Памятка для iPhone Safari (сдача отчёта)</strong>
+          <span data-i18n="iosText">1) Пройди тест во вкладке 5. 2) Введи ФИО и группу. 3) Нажми «Скачать отчёт с тестом (.html)» или «Скопировать текст» и отправь преподавателю; для PDF нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="portal-script">
+  (function() {
+    "use strict";
+
+    function safeGet(key, fallback) {
+      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    var currentLang = safeGet("java_lab_lang", "ru");
+    if (currentLang !== "ru" && currentLang !== "kz") currentLang = "ru";
+    var currentTheme = safeGet("java_lab_theme", "light");
+    if (currentTheme !== "light" && currentTheme !== "dark") currentTheme = "light";
+
+    /* ===================== GAMIFICATION STATE (250 XP) ===================== */
+    var game = {
+      factsClaimed: {},
+      stepperDone: false,
+      tryDone: false,
+      listDone: false,
+      fileDone: false,
+      quizXp: 0
+    };
+
+    try {
+      var savedGame = JSON.parse(safeGet("java_lab_19_20_21_xp", "null"));
+      if (savedGame && typeof savedGame === "object") {
+        game.factsClaimed = savedGame.factsClaimed || {};
+        game.stepperDone = !!savedGame.stepperDone;
+        game.tryDone = !!savedGame.tryDone;
+        game.listDone = !!savedGame.listDone;
+        game.fileDone = !!savedGame.fileDone;
+        game.quizXp = Number(savedGame.quizXp) || 0;
+      }
+    } catch (e) {}
+
+    function saveGame() {
+      safeSet("java_lab_19_20_21_xp", JSON.stringify(game));
+    }
+
+    function calcXp() {
+      var factCount = Object.keys(game.factsClaimed).length;
+      var xp = factCount * 10
+        + (game.stepperDone ? 20 : 0)
+        + (game.tryDone ? 20 : 0)
+        + (game.listDone ? 25 : 0)
+        + (game.fileDone ? 25 : 0)
+        + game.quizXp;
+      return Math.min(250, xp);
+    }
+
+    function getRankName(xp, lang) {
+      if (lang === "kz") {
+        if (xp >= 210) return "4-деңгей • Java про-шебері";
+        if (xp >= 140) return "3-деңгей • Файлдар мен тізімдер сарапшысы";
+        if (xp >= 70) return "2-деңгей • try-catch қорғаушысы";
+        return "1-деңгей • 5-бөлім жаңадан бастаушысы";
+      }
+      if (xp >= 210) return "Уровень 4 • Профи Java";
+      if (xp >= 140) return "Уровень 3 • Мастер файлов и списков";
+      if (xp >= 70) return "Уровень 2 • Защитник try-catch";
+      return "Уровень 1 • Новичок Раздела 5";
+    }
+
+    function updateGamificationUI() {
+      var xp = calcXp();
+      var rank = getRankName(xp, currentLang);
+      document.getElementById("xp-rank-txt").textContent = rank;
+      document.getElementById("xp-pts-txt").textContent = xp + " / 250 XP";
+      document.getElementById("xp-bar-fill").style.width = Math.round((xp / 250) * 100) + "%";
+
+      document.getElementById("ach-facts").classList.toggle("unlocked", Object.keys(game.factsClaimed).length >= 6);
+      document.getElementById("ach-try").classList.toggle("unlocked", game.tryDone);
+      document.getElementById("ach-list").classList.toggle("unlocked", game.listDone);
+      document.getElementById("ach-file").classList.toggle("unlocked", game.fileDone);
+      document.getElementById("ach-quiz").classList.toggle("unlocked", game.quizXp >= 60);
+
+      var repXp = document.getElementById("rep-xp-summary");
+      if (repXp) repXp.textContent = xp + " / 250 XP • " + rank;
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, 2500);
+    }
+
+    /* ===================== TRANSLATIONS ===================== */
+    var I18N = {
+      ru: {
+        backLabs: "← Все лабы",
+        labBadge: "Пары 19–20–21 • Раздел 5",
+        levelBadge: "Базовый уровень",
+        downloadHtml: "⬇ Скачать .html",
+        heroTitle: "Пары 19–20–21: Исключения (try-catch), ArrayList и Сохранение в файл (FileWriter)",
+        heroDesc: "Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main) — весь Раздел 5 в одном портале. Защитим калькулятор через try-catch, соберём To-Do List на ArrayList, сохраним чек в receipt.txt, откроем 6 карточек фактов за XP и пройдём тест из 10 вопросов.",
+        heroTagXp: "🎮 Геймификация XP",
+        achFacts: "💡 Знаток фактов",
+        achTry: "🛡️ Защита try-catch",
+        achList: "📋 Мастер ArrayList",
+        achFile: "💾 Запись в файл",
+        achQuiz: "🏆 Тест пройден",
+        tab1: "1. Полная лекция",
+        tab2: "2. Пара 19 (try-catch)",
+        tab3: "3. Пара 20 (ArrayList)",
+        tab4: "4. Пара 21 (Файлы)",
+        tab5: "5. Итоговый тест (10)",
+        tab6: "6. Отчет и Сдача",
+        lecTitle: "Три суперсилы реальных Java-программ (Пары 19, 20 и 21)",
+        lecIntro: "Чтобы программа не падала от случайных букв, умела хранить любое число задач и не забывала данные после закрытия консоли, в Java используют три простых инструмента: <code>try-catch</code>, <code>ArrayList</code> и <code>FileWriter</code>.",
+        an1Title: "Аналогия 1 (Пара 19): Страховочная сетка акробата",
+        an1Text: "Блок <code>try</code> — это опасный трюк (ввод числа или деление). Блок <code>catch</code> — мягкая страховочная сетка: если пользователь ввёл буквы <code>\"абв\"</code> или <code>0</code>, программа не падает с красной ошибкой, а вежливо просит повторить ввод.",
+        an2Title: "Аналогия 2 (Пара 20): Резиновый рюкзак / плейлист",
+        an2Text: "Обычный массив — это жёсткая коробка на 5 ячеек. А <code>ArrayList&lt;String&gt;</code> — резиновый плейлист в телефоне: в него можно добавлять (<code>.add()</code>) и удалять (<code>.remove()</code>) задачи на лету!",
+        an3Title: "Аналогия 3 (Пара 21): Записная книжка вместо памяти",
+        an3Text: "Всё в оперативной памяти исчезает при закрытии IntelliJ IDEA. Класс <code>FileWriter</code> записывает список задач или чек в файл <code>tasks.txt</code> / <code>receipt.txt</code> на диск — как запись в блокнот!",
+        factsTitle: "Интересные факты о try-catch, ArrayList и файлах (нажми на карточки — по +10 XP)",
+        factsSub: "Открой все 6 карточек, чтобы получить +60 XP и разблокировать достижение «Знаток фактов».",
+        codeLecTitle: "Мини-шпаргалка для IntelliJ IDEA (Main.java: всё вместе)",
+        codeLecDesc: "Посмотри, как коротко и чисто пишутся <code>try-catch</code>, <code>ArrayList</code> и запись в файл <code>FileWriter</code>.",
+        copyBtn: "Копировать",
+        copiedToast: "Код скопирован!",
+        mistakesTitle: "Частые ошибки новичков",
+        m1Title: "Ошибка 1: Забыть writer.close()",
+        m1Text: "Если записать текст через <code>FileWriter</code>, но не вызвать <code>writer.close()</code>, файл <code>tasks.txt</code> может остаться пустым!",
+        m2Title: "Ошибка 2: ArrayList&lt;int&gt; вместо Integer",
+        m2Text: "Внутри угловых скобок <code>ArrayList&lt;...&gt;</code> нельзя писать примитив <code>int</code> — нужно писать <code>ArrayList&lt;Integer&gt;</code> или <code>ArrayList&lt;String&gt;</code>.",
+        m3Title: "Ошибка 3: Забыть импорт классов",
+        m3Text: "Для работы нужны строки в самом верху файла: <code>import java.util.*;</code> и <code>import java.io.*;</code>.",
+        m4Title: "Ошибка 4: Пустой блок catch {}",
+        m4Text: "Никогда не оставляй <code>catch</code> пустым — всегда выводи понятное сообщение пользователю, чтобы он знал, что пошло не так.",
+        stepperTitle: "Интерактивный степпер: как try-catch ловит деление на 0",
+        stepperDesc: "Нажимай «Шаг вперёд», чтобы увидеть, как Java перепрыгивает из <code>try</code> в <code>catch</code> и спасает программу от падения (+20 XP в конце).",
+        stZoneLbl: "Текущий блок",
+        stErrLbl: "Исключение",
+        stStateLbl: "Программа",
+        stepPrev: "← Назад",
+        stepNext: "Шаг вперёд →",
+        stepReset: "Сброс",
+        sim1Title: "Тренажёр Пары 19: «Неубиваемый калькулятор» (try-catch)",
+        sim1Desc: "Попробуй «сломать» калькулятор: введи буквы <code>абв</code>, спецсимволы или <code>0</code> во второе поле. Блок <code>catch</code> поймает ошибку и спасёт программу! (+20 XP за тест ошибки)",
+        calcALbl: "Первое число (a):",
+        calcBLbl: "Второе число (b — делитель):",
+        calcDivBtn: "➗ Выполнить a / b в try-catch",
+        crashAbcBtn: "💥 Тест: ввести \"абв\"",
+        crashZeroBtn: "💥 Тест: делить на 0",
+        calcLogTitle: "Лог работы try-catch в консоли IntelliJ IDEA:",
+        task1Title: "Практическое задание (Пара 19 — индивидуально)",
+        task1Intro: "Создай в IntelliJ IDEA (<code>Main.java</code>) «Неубиваемый калькулятор» и выполни СРС:",
+        srs1Title: "СРС (Пара 19): Защита возраста и индекса массива",
+        srs1Text: "Защити конструкцией <code>try-catch</code> ввод возраста и обращение к индексу массива в своей программе, чтобы при любой ошибке (<code>InputMismatchException</code> или <code>ArrayIndexOutOfBoundsException</code>) выводилось понятное сообщение.",
+        sim2Title: "Тренажёр Пары 20: «Менеджер задач студента» (ArrayList&lt;String&gt;)",
+        sim2Desc: "Добавляй задачи через <code>.add()</code>, удаляй через <code>.remove(i)</code>, ищи по слову и следи за <code>.size()</code>! (+25 XP за работу со списком)",
+        todoInputLbl: "Новая задача (tasks.add(...)):",
+        todoAddBtn: "➕ .add()",
+        todoClearBtn: "🗑️ .clear()",
+        todoSearchLbl: "Поиск по ключевому слову (СРС):",
+        todoLogTitle: "Лог методов ArrayList в консоли IntelliJ IDEA:",
+        task2Title: "Практическое задание (Пара 20 — индивидуально)",
+        task2Intro: "Создай в IntelliJ IDEA (<code>Main.java</code>) консольный «Менеджер задач студента (To-Do List)» и выполни СРС:",
+        srs2Title: "СРС (Пара 20): Очистка и поиск в To-Do List",
+        srs2Text: "Добавь в консольное меню пункт «Очистить весь список» (метод <code>tasks.clear()</code>) и поиск задачи по ключевому слову (<code>task.contains(word)</code>).",
+        sim3Title: "Тренажёр Пары 21: «Генератор чеков и сохранение в .txt» (FileWriter)",
+        sim3Desc: "Выбери, что записать в текстовый файл: кассовый чек <code>receipt.txt</code> или твой список задач <code>tasks.txt</code> из Пары 20. Нажми «Записать через FileWriter», а потом можешь скачать реальный <code>.txt</code> файл и открыть в Блокноте! (+25 XP)",
+        fileModeLbl: "Файл для записи:",
+        fileWriteBtn: "💾 Записать (FileWriter + close())",
+        fileDlBtn: "⬇ Скачать .txt (для Блокнота)",
+        fileLogTitle: "Лог записи FileWriter в консоли IntelliJ IDEA:",
+        task3Title: "Практическое задание (Пара 21 — индивидуально)",
+        task3Intro: "Напиши в IntelliJ IDEA (<code>Main.java</code>) сохранение чека / списка задач в текстовый файл и выполни СРС:",
+        srs3Title: "СРС (Пара 21): Таблица рекордов scores.txt",
+        srs3Text: "Напиши программу, которая сохраняет в файл <code>scores.txt</code> таблицу рекордов игроков (имя и набранные очки), а затем читает этот файл обратно через <code>Scanner(new File(\"scores.txt\"))</code>.",
+        quizTitle: "Итоговый тест по Разделу 5 (10 вопросов • +10 XP за верный ответ)",
+        quizDesc: "Выбери по одному верному ответу в каждом из 10 вопросов (по темам пар 19, 20 и 21) и нажми «Проверить тест». Балл и полный разбор твоих ответов автоматически попадут во вкладку «6. Отчет и Сдача» и в скачиваемый файл отчёта!",
+        quizScoreLbl: "Результат теста:",
+        gradeQuizBtn: "Проверить тест",
+        resetQuizBtn: "Сбросить",
+        goReportBtn: "Перейти к отчёту →",
+        repTitle: "Отчёт по лабораторной работе (Пары 19–20–21)",
+        repDesc: "Введи ФИО и группу. Балл, уровень XP и полный список твоих ответов на тест из 10 вопросов автоматически включаются в скачиваемый отчёт и печать.",
+        repFioLbl: "ФИО студента:",
+        repGroupLbl: "Группа:",
+        repScoreLbl: "Балл за итоговый тест и ранг:",
+        repCopyBtn: "📋 Скопировать текст (iOS / Android)",
+        repDlBtn: "⬇ Скачать отчёт с тестом (.html)",
+        repPrintBtn: "🖨 Печать / PDF",
+        repQuizPreviewTitle: "📋 Пройденный тест в отчёте (10 вопросов):",
+        iosTitle: "Памятка для iPhone Safari (сдача отчёта)",
+        iosText: "1) Пройди тест во вкладке 5. 2) Введи ФИО и группу. 3) Нажми «Скачать отчёт с тестом (.html)» или «Скопировать текст» и отправь преподавателю; для PDF нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».",
+        factHint: "Нажми, чтобы открыть факт (+10 XP)",
+        factDone: "Открыто ✓"
+      },
+      kz: {
+        backLabs: "← Барлық лабтар",
+        labBadge: "19–20–21 жұп • 5-бөлім",
+        levelBadge: "Базалық деңгей",
+        downloadHtml: "⬇ .html жүктеу",
+        heroTitle: "19–20–21 жұптар: Ерекшеліктер (try-catch), ArrayList және Файлға сақтау (FileWriter)",
+        heroDesc: "IntelliJ IDEA-дағы жеке зертханалық жұмыс (public class Main) — бүкіл 5-бөлім бір порталда. Калькуляторды try-catch арқылы қорғаймыз, ArrayList-те To-Do List жасаймыз, чекті receipt.txt файлына сақтаймыз, 6 факт картасын ашамыз және 10 сұрақтық тест тапсырамыз.",
+        heroTagXp: "🎮 XP геймификациясы",
+        achFacts: "💡 Факт білгірі",
+        achTry: "🛡️ try-catch қорғанысы",
+        achList: "📋 ArrayList шебері",
+        achFile: "💾 Файлға сақтау",
+        achQuiz: "🏆 Тест тапсырылды",
+        tab1: "1. Толық дәріс",
+        tab2: "2. 19-жұп (try-catch)",
+        tab3: "3. 20-жұп (ArrayList)",
+        tab4: "4. 21-жұп (Файлдар)",
+        tab5: "5. Қорытынды тест (10)",
+        tab6: "6. Есеп және Тапсыру",
+        lecTitle: "Нақты Java бағдарламаларының үш суперкүші (19, 20 және 21 жұптар)",
+        lecIntro: "Бағдарлама кездейсоқ әріптерден құламауы, шексіз тапсырмаларды сақтауы және консоль жабылғанда деректерді жоғалтпауы үшін Java-да үш құрал қолданылады: <code>try-catch</code>, <code>ArrayList</code> және <code>FileWriter</code>.",
+        an1Title: "1-аналогия (19-жұп): Акробаттың сақтандыру торы",
+        an1Text: "<code>try</code> блогы — қауіпті әрекет (сан енгізу немесе бөлу). <code>catch</code> блогы — жұмсақ тор: пайдаланушы <code>\"абв\"</code> немесе <code>0</code> жазса, бағдарлама құламайды, сыпайы түрде қайта енгізуді сұрайды.",
+        an2Title: "2-аналогия (20-жұп): Созылмалы сөмке / плейлист",
+        an2Text: "Қарапайым массив — 5 ұяшықты қатты қорап. Ал <code>ArrayList&lt;String&gt;</code> — телефондағы плейлист сияқты: тапсырмаларды кез келген сәтте қосып (<code>.add()</code>) және өшіруге (<code>.remove()</code>) болады!",
+        an3Title: "3-аналогия (21-жұп): Жедел жад орнына қойын дәптер",
+        an3Text: "IntelliJ IDEA жабылғанда жедел жадтағы бәрі өшеді. <code>FileWriter</code> класы тізімді немесе чекті <code>tasks.txt</code> / <code>receipt.txt</code> файлына сақтайды — дәптерге жазып қойғандай!",
+        factsTitle: "try-catch, ArrayList және файлдар туралы қызықты фактілер (картаны бас — +10 XP)",
+        factsSub: "+60 XP алу және «Факт білгірі» белгісін ашу үшін барлық 6 картаны аш.",
+        codeLecTitle: "IntelliJ IDEA үшін шағын шпаргалка (Main.java: бәрі бірге)",
+        codeLecDesc: "<code>try-catch</code>, <code>ArrayList</code> және <code>FileWriter</code> қалай қысқа әрі түсінікті жазылатынын көр.",
+        copyBtn: "Көшіру",
+        copiedToast: "Код көшірілді!",
+        mistakesTitle: "Жаңадан бастаушылардың жиі қателері",
+        m1Title: "1-қате: writer.close() жазуды ұмыту",
+        m1Text: "<code>FileWriter</code> арқылы жазып, <code>writer.close()</code> шақырмасаң, <code>tasks.txt</code> файлы бос қалуы мүмкін!",
+        m2Title: "2-қате: Integer орнына ArrayList&lt;int&gt; жазу",
+        m2Text: "<code>ArrayList&lt;...&gt;</code> ішінде <code>int</code> жазуға болмайды — <code>ArrayList&lt;Integer&gt;</code> немесе <code>ArrayList&lt;String&gt;</code> жазу керек.",
+        m3Title: "3-қате: Кластарды импорттауды ұмыту",
+        m3Text: "Файлдың ең басында <code>import java.util.*;</code> және <code>import java.io.*;</code> жолдары болуы шарт.",
+        m4Title: "4-қате: Бос catch {} блогы",
+        m4Text: "<code>catch</code> блогын ешқашан бос қалдырма — пайдаланушыға түсінікті хабарлама шығар.",
+        stepperTitle: "Интерактивті степпер: try-catch 0-ге бөлуді қалай ұстайды",
+        stepperDesc: "«Алға қадам» батырмасын басып, Java-ның <code>try</code> блогынан <code>catch</code>-қа қалай секіретінін көр (+20 XP соңында).",
+        stZoneLbl: "Ағымдағы блок",
+        stErrLbl: "Ерекшелік",
+        stStateLbl: "Бағдарлама",
+        stepPrev: "← Артқа",
+        stepNext: "Алға қадам →",
+        stepReset: "Қалпына келтіру",
+        sim1Title: "19-жұп тренажёры: «Сынбайтын калькулятор» (try-catch)",
+        sim1Desc: "Калькуляторды «бұзып» көр: <code>абв</code> әріптерін, белгілерді немесе <code>0</code> енгіз. <code>catch</code> блогы қатені ұстап, бағдарламаны құтқарады! (+20 XP)",
+        calcALbl: "Бірінші сан (a):",
+        calcBLbl: "Екінші сан (b — бөлгіш):",
+        calcDivBtn: "➗ try-catch ішінде a / b орындау",
+        crashAbcBtn: "💥 Тест: \"абв\" енгізу",
+        crashZeroBtn: "💥 Тест: 0-ге бөлу",
+        calcLogTitle: "IntelliJ IDEA консоліндегі try-catch логы:",
+        task1Title: "Практикалық тапсырма (19-жұп — жеке орындау)",
+        task1Intro: "IntelliJ IDEA-да (<code>Main.java</code>) «Сынбайтын калькулятор» жаз және БӨЖ орында:",
+        srs1Title: "БӨЖ (19-жұп): Жасты және массив индексін қорғау",
+        srs1Text: "Өз бағдарламаңда жас енгізу мен массив индексіне жүгінуді <code>try-catch</code> арқылы қорғап, кез келген қатеде түсінікті хабарлама шығар.",
+        sim2Title: "20-жұп тренажёры: «Студенттің тапсырма менеджері» (ArrayList&lt;String&gt;)",
+        sim2Desc: "<code>.add()</code> арқылы тапсырма қос, <code>.remove(i)</code> арқылы өшір, сөз бойынша ізде және <code>.size()</code> мәнін бақыла! (+25 XP)",
+        todoInputLbl: "Жаңа тапсырма (tasks.add(...)):",
+        todoAddBtn: "➕ .add()",
+        todoClearBtn: "🗑️ .clear()",
+        todoSearchLbl: "Кілт сөз бойынша іздеу (БӨЖ):",
+        todoLogTitle: "IntelliJ IDEA консоліндегі ArrayList логы:",
+        task2Title: "Практикалық тапсырма (20-жұп — жеке орындау)",
+        task2Intro: "IntelliJ IDEA-да (<code>Main.java</code>) «Студенттің тапсырма менеджерін (To-Do List)» жаз және БӨЖ орында:",
+        srs2Title: "БӨЖ (20-жұп): Тазалау және іздеу қосу",
+        srs2Text: "Мәзірге «Барлық тізімді тазалау» (<code>tasks.clear()</code>) және кілт сөз бойынша іздеу (<code>task.contains(word)</code>) тармақтарын қос.",
+        sim3Title: "21-жұп тренажёры: «Чек генераторы және .txt сақтау» (FileWriter)",
+        sim3Desc: "Мәтіндік файлға не сақтайтыныңды таңда: кассалық чек <code>receipt.txt</code> немесе 20-жұптағы <code>tasks.txt</code> тізімі. «FileWriter арқылы жазу» батырмасын бас және нақты <code>.txt</code> файлды жүктеп Блокнотта аш! (+25 XP)",
+        fileModeLbl: "Жазылатын файл:",
+        fileWriteBtn: "💾 Жазу (FileWriter + close())",
+        fileDlBtn: "⬇ .txt жүктеу (Блокнот үшін)",
+        fileLogTitle: "IntelliJ IDEA консоліндегі FileWriter логы:",
+        task3Title: "Практикалық тапсырма (21-жұп — жеке орындау)",
+        task3Intro: "IntelliJ IDEA-да (<code>Main.java</code>) чек / тапсырмалар тізімін файлға сақтауды жаз және БӨЖ орында:",
+        srs3Title: "БӨЖ (21-жұп): scores.txt рекордтар кестесі",
+        srs3Text: "Ойыншылардың рекордтар кестесін (аты мен ұпайы) <code>scores.txt</code> файлына сақтап, <code>Scanner(new File(\"scores.txt\"))</code> арқылы қайта оқитын бағдарлама жаз.",
+        quizTitle: "5-бөлім бойынша қорытынды тест (10 сұрақ • әр дұрыс жауапқа +10 XP)",
+        quizDesc: "19, 20 және 21 жұптар бойынша 10 сұрақтың әрқайсысынан бір дұрыс жауап таңдап, «Тестті тексеру» батырмасын бас. Ұпай мен жауаптардың толық талдауы «6. Есеп және Тапсыру» бөліміне автоматты түрде түседі!",
+        quizScoreLbl: "Тест нәтижесі:",
+        gradeQuizBtn: "Тестті тексеру",
+        resetQuizBtn: "Тазалау",
+        goReportBtn: "Есепке өту →",
+        repTitle: "Зертханалық жұмыс есебі (19–20–21 жұптар)",
+        repDesc: "Аты-жөніңді және тобыңды енгіз. Ұпай, XP деңгейі және 10 сұрақтық тесттің толық жауаптары жүктелетін есепке автоматты түрде қосылады.",
+        repFioLbl: "Студенттің аты-жөні:",
+        repGroupLbl: "Тобы:",
+        repScoreLbl: "Қорытынды тест ұпайы және дәреже:",
+        repCopyBtn: "📋 Мәтінді көшіру (iOS / Android)",
+        repDlBtn: "⬇ Тестпен бірге есепті жүктеу (.html)",
+        repPrintBtn: "🖨 Басып шығару / PDF",
+        repQuizPreviewTitle: "📋 Есептегі тапсырылған тест (10 сұрақ):",
+        iosTitle: "iPhone Safari жаднамасы (есепті тапсыру)",
+        iosText: "1) 5-бөлімде тестті тапсыр. 2) Аты-жөнің мен тобыңды жаз. 3) «Тестпен бірге есепті жүктеу (.html)» немесе «Мәтінді көшіру» батырмасын басып оқытушыға жібер; PDF үшін «Басып шығару / PDF» → алдын ала қарауды екі саусақпен үлкейт → «Бөлісу» → «Файлдарға сақтау».",
+        factHint: "Фактіні ашу үшін бас (+10 XP)",
+        factDone: "Ашылды ✓"
+      }
+    };
+
+    /* ===================== 6 FACT CARDS ===================== */
+    var FACTS = [
+      {
+        id: "f1", icon: "🛡️",
+        title: { ru: "Почему экран краснеет без try-catch", kz: "try-catch-сіз экран неге қызарады" },
+        body: {
+          ru: "Красный текст в консоли IntelliJ IDEA — это не поломка компьютера, а «Исключение» (Exception). Java просто кричит: «Я не знаю, как поделить на 0 или превратить буквы в число!» Блок catch успокаивает её.",
+          kz: "IntelliJ IDEA консоліндегі қызыл мәтін — компьютердің бұзылуы емес, «Ерекшелік» (Exception). Java 0-ге бөле алмайтынын айтады, ал catch блогы оны тыныштандырады."
+        }
+      },
+      {
+        id: "f2", icon: "🔢",
+        title: { ru: "Два самых частых исключения", kz: "Ең жиі кездесетін екі ерекшелік" },
+        body: {
+          ru: "InputMismatchException возникает, когда Scanner ждёт int, а человек вводит буквы «абв». ArithmeticException — когда программа пытается поделить целое число на 0.",
+          kz: "InputMismatchException — Scanner int күткенде адам «абв» әріптерін жазса шығады. ArithmeticException — бүтін санды 0-ге бөлгенде шығады."
+        }
+      },
+      {
+        id: "f3", icon: "🎒",
+        title: { ru: "ArrayList сам растёт в 1.5 раза", kz: "ArrayList өзі 1.5 есе өседі" },
+        body: {
+          ru: "Под капотом ArrayList хранит обычный массив на 10 элементов. Как только ты добавляешь 11-ю задачу, Java сама незаметно создаёт новый массив побольше и перекладывает всё туда!",
+          kz: "Ішкі жағында ArrayList 10 элементтік қарапайым массивті ұстайды. 11-тапсырманы қосқанда Java өзі үлкенірек массив құрып, бәрін сонда көшіреді!"
+        }
+      },
+      {
+        id: "f4", icon: "📏",
+        title: { ru: ".length против .size()", kz: ".length және .size() айырмашылығы" },
+        body: {
+          ru: "У обычного массива размер узнают через arr.length (без скобок), а у ArrayList — через метод tasks.size() (со скобками). Это частый вопрос на зачётах!",
+          kz: "Қарапайым массив өлшемі arr.length (жақшасыз), ал ArrayList өлшемі tasks.size() әдісімен (жақшамен) алынады."
+        }
+      },
+      {
+        id: "f5", icon: "💾",
+        title: { ru: "Обязательный try-catch для файлов", kz: "Файлдар үшін міндетті try-catch" },
+        body: {
+          ru: "Java заставляет оборачивать FileWriter в try-catch (IOException), потому что диск может быть переполнен или файл закрыт для записи — так язык заранее защищает твою программу.",
+          kz: "Java FileWriter-ді try-catch (IOException) ішіне алуды талап етеді, өйткені диск толып қалуы немесе файл қолжетімсіз болуы мүмкін."
+        }
+      },
+      {
+        id: "f6", icon: "📝",
+        title: { ru: "Режим дозаписи new FileWriter(\"log.txt\", true)", kz: "Толықтырып жазу: new FileWriter(\"log.txt\", true)" },
+        body: {
+          ru: "По умолчанию FileWriter перезаписывает файл заново. Если добавить второй параметр true, новые строки будут аккуратно дописываться в конец файла, не стирая старые!",
+          kz: "Әдепкіде FileWriter файлды басынан қайта жазады. Екінші параметр ретінде true қоссаң, жаңа жолдар ескіні өшірмей соңына жазылады!"
+        }
+      }
+    ];
+
+    function renderFacts() {
+      var grid = document.getElementById("fact-grid");
+      grid.innerHTML = "";
+      FACTS.forEach(function(f) {
+        var opened = !!game.factsClaimed[f.id];
+        var card = document.createElement("div");
+        card.className = "fact-card" + (opened ? " opened" : "");
+        card.innerHTML =
+          '<div class="fact-head">' +
+            '<span class="fact-icon">' + f.icon + '</span>' +
+            '<span class="fact-xp">' + (opened ? I18N[currentLang].factDone : "+10 XP") + '</span>' +
+          '</div>' +
+          '<div class="fact-title">' + f.title[currentLang] + '</div>' +
+          '<div class="fact-hint">' + I18N[currentLang].factHint + '</div>' +
+          '<div class="fact-body">' + f.body[currentLang] + '</div>';
+        card.addEventListener("click", function() {
+          if (!game.factsClaimed[f.id]) {
+            game.factsClaimed[f.id] = true;
+            saveGame();
+            updateGamificationUI();
+            showToast("+10 XP! " + f.title[currentLang]);
+          }
+          renderFacts();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    /* ===================== CODE SNIPPETS ===================== */
+    var CODE_LEC =
+      'import java.util.*;\n' +
+      'import java.io.*;\n\n' +
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        // 1. ArrayList (Пара 20)\n' +
+      '        ArrayList<String> tasks = new ArrayList<>();\n' +
+      '        tasks.add("Выучить try-catch");\n' +
+      '        tasks.add("Сохранить файл tasks.txt");\n\n' +
+      '        // 2. try-catch + FileWriter (Пары 19 и 21)\n' +
+      '        try {\n' +
+      '            FileWriter writer = new FileWriter("tasks.txt");\n' +
+      '            for (String t : tasks) {\n' +
+      '                writer.write("- " + t + "\\n");\n' +
+      '            }\n' +
+      '            writer.close();\n' +
+      '            System.out.println("Сохранено задач: " + tasks.size());\n' +
+      '        } catch (IOException e) {\n' +
+      '            System.out.println("Ошибка записи файла!");\n' +
+      '        }\n' +
+      '    }\n' +
+      '}';
+
+    var CODE_TASK_1 =
+      'import java.util.InputMismatchException;\n' +
+      'import java.util.Scanner;\n\n' +
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        Scanner sc = new Scanner(System.in);\n' +
+      '        try {\n' +
+      '            System.out.print("Введите первое число: ");\n' +
+      '            int a = sc.nextInt();\n' +
+      '            System.out.print("Введите делитель: ");\n' +
+      '            int b = sc.nextInt();\n' +
+      '            int result = a / b;\n' +
+      '            System.out.println("Результат: " + result);\n' +
+      '        } catch (InputMismatchException e) {\n' +
+      '            System.out.println("❌ Ошибка: нужно вводить только целые числа!");\n' +
+      '        } catch (ArithmeticException e) {\n' +
+      '            System.out.println("❌ Ошибка: на ноль делить нельзя!");\n' +
+      '        }\n' +
+      '        System.out.println("✅ Программа продолжила работу без падения!");\n' +
+      '    }\n' +
+      '}';
+
+    var CODE_TASK_2 =
+      'import java.util.ArrayList;\n' +
+      'import java.util.Scanner;\n\n' +
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        Scanner sc = new Scanner(System.in);\n' +
+      '        ArrayList<String> tasks = new ArrayList<>();\n\n' +
+      '        while (true) {\n' +
+      '            System.out.println("\\n1-Показать | 2-Добавить | 3-Удалить | 0-Выход");\n' +
+      '            int cmd = sc.nextInt();\n' +
+      '            sc.nextLine(); // очистка переноса строки\n\n' +
+      '            if (cmd == 1) {\n' +
+      '                for (int i = 0; i < tasks.size(); i++) {\n' +
+      '                    System.out.println((i + 1) + ". " + tasks.get(i));\n' +
+      '                }\n' +
+      '            } else if (cmd == 2) {\n' +
+      '                System.out.print("Введите задачу: ");\n' +
+      '                tasks.add(sc.nextLine());\n' +
+      '            } else if (cmd == 3) {\n' +
+      '                System.out.print("Номер для удаления: ");\n' +
+      '                int num = sc.nextInt() - 1;\n' +
+      '                if (num >= 0 && num < tasks.size()) tasks.remove(num);\n' +
+      '            } else if (cmd == 0) {\n' +
+      '                break;\n' +
+      '            }\n' +
+      '        }\n' +
+      '    }\n' +
+      '}';
+
+    var CODE_TASK_3 =
+      'import java.io.File;\n' +
+      'import java.io.FileWriter;\n' +
+      'import java.io.IOException;\n' +
+      'import java.util.Scanner;\n\n' +
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        // 1. Запись чека в receipt.txt\n' +
+      '        try {\n' +
+      '            FileWriter writer = new FileWriter("receipt.txt");\n' +
+      '            writer.write("=== КАССОВЫЙ ЧЕК ===\\n");\n' +
+      '            writer.write("1. Кофе Латте — 950 ₸\\n");\n' +
+      '            writer.write("2. Сэндвич    — 1200 ₸\\n");\n' +
+      '            writer.write("ИТОГО: 2150 ₸\\n");\n' +
+      '            writer.close();\n' +
+      '            System.out.println("✅ Чек сохранён в receipt.txt");\n' +
+      '        } catch (IOException e) {\n' +
+      '            System.out.println("❌ Ошибка сохранения файла!");\n' +
+      '        }\n\n' +
+      '        // 2. Чтение файла обратно через Scanner\n' +
+      '        try {\n' +
+      '            Scanner reader = new Scanner(new File("receipt.txt"));\n' +
+      '            while (reader.hasNextLine()) {\n' +
+      '                System.out.println(reader.nextLine());\n' +
+      '            }\n' +
+      '            reader.close();\n' +
+      '        } catch (IOException e) {\n' +
+      '            System.out.println("❌ Файл не найден!");\n' +
+      '        }\n' +
+      '    }\n' +
+      '}';
+
+    document.getElementById("code-lec").textContent = CODE_LEC;
+    document.getElementById("code-task-1").textContent = CODE_TASK_1;
+    document.getElementById("code-task-2").textContent = CODE_TASK_2;
+    document.getElementById("code-task-3").textContent = CODE_TASK_3;
+
+    /* ===================== TASK CHECKLISTS ===================== */
+    var TASKS = {
+      ru: {
+        t1: [
+          "Оберни чтение чисел (sc.nextInt()) и деление a / b в блок try { ... }.",
+          "Добавь catch (InputMismatchException e) на случай ввода букв «абв» или спецсимволов.",
+          "Добавь catch (ArithmeticException e) на случай деления на 0.",
+          "Проверь в консоли, что программа НЕ падает с красной ошибкой, а выводит вежливое сообщение."
+        ],
+        t2: [
+          "Создай ArrayList<String> tasks = new ArrayList<>(); для хранения списка дел.",
+          "Реализуй меню в цикле while: 1 — Показать, 2 — Добавить (.add), 3 — Удалить (.remove), 0 — Выход.",
+          "Выведи количество задач через tasks.size().",
+          "Для СРС добавь очистку списка (.clear()) и поиск задачи по слову."
+        ],
+        t3: [
+          "Создай FileWriter writer = new FileWriter(\"receipt.txt\"); внутри блока try-catch (IOException).",
+          "Запиши строки чека или списка задач через writer.write(...) и обязательно закрой файл writer.close().",
+          "Открой появившийся файл receipt.txt в папке проекта IntelliJ IDEA или в Блокноте.",
+          "Прочитай сохранённый файл обратно в консоль через Scanner(new File(\"receipt.txt\"))."
+        ]
+      },
+      kz: {
+        t1: [
+          "Сан оқуды (sc.nextInt()) және a / b бөлуді try { ... } блогына ал.",
+          "«абв» әріптері енгізілген жағдайға catch (InputMismatchException e) қос.",
+          "0-ге бөлу жағдайына catch (ArithmeticException e) қос.",
+          "Консольде бағдарлама қызыл қатесіз жұмыс істейтінін тексер."
+        ],
+        t2: [
+          "Істер тізімін сақтау үшін ArrayList<String> tasks = new ArrayList<>(); құр.",
+          "while циклінде мәзір жаса: 1 — Көрсету, 2 — Қосу (.add), 3 — Өшіру (.remove), 0 — Шығу.",
+          "Тапсырмалар санын tasks.size() арқылы шығар.",
+          "БӨЖ үшін тізімді тазалау (.clear()) және сөз бойынша іздеу қос."
+        ],
+        t3: [
+          "try-catch (IOException) ішінде FileWriter writer = new FileWriter(\"receipt.txt\"); құр.",
+          "writer.write(...) арқылы чек немесе тапсырмаларды жазып, міндетті түрде writer.close() шақыр.",
+          "Жоба папкасында пайда болған receipt.txt файлын Блокнотта ашып көр.",
+          "Сақталған файлды Scanner(new File(\"receipt.txt\")) арқылы консольге қайта оқып шығар."
+        ]
+      }
+    };
+
+    function renderTasks() {
+      document.getElementById("task1-list").innerHTML = TASKS[currentLang].t1.map(function(s) { return "<li>" + s + "</li>"; }).join("");
+      document.getElementById("task2-list").innerHTML = TASKS[currentLang].t2.map(function(s) { return "<li>" + s + "</li>"; }).join("");
+      document.getElementById("task3-list").innerHTML = TASKS[currentLang].t3.map(function(s) { return "<li>" + s + "</li>"; }).join("");
+    }
+
+    /* ===================== INTERACTIVE STEPPER ===================== */
+    var TRACE_LINES = [
+      'int a = 10, b = 0;',
+      'try {',
+      '    int res = a / b; // Опасный трюк!',
+      '    System.out.println(res);',
+      '} catch (ArithmeticException e) {',
+      '    System.out.println("На 0 делить нельзя!");',
+      '}',
+      'System.out.println("Программа работает дальше!");'
+    ];
+
+    var STEPS = [
+      {
+        line: 0, zone: "main()", err: "Нет", state: "Работает",
+        explain: {
+          ru: "Задаём a = 10 и опасный делитель b = 0. Сейчас мы войдём в защищённый блок try.",
+          kz: "a = 10 және қауіпті бөлгіш b = 0 береміз. Қазір қорғалған try блогына кіреміз."
+        }
+      },
+      {
+        line: 2, zone: "try { ... }", err: "ArithmeticException!", state: "Прыжок в catch",
+        explain: {
+          ru: "Внутри try происходит деление 10 / 0! Java мгновенно создаёт исключение ArithmeticException и НЕ выполняет строку 4.",
+          kz: "try ішінде 10 / 0 бөлуі орындалады! Java бірден ArithmeticException тудырады да, 4-жолды өткізіп жібереді."
+        }
+      },
+      {
+        line: 5, zone: "catch { ... }", err: "Поймано!", state: "Спасено",
+        explain: {
+          ru: "Страховочная сетка catch поймала ошибку! Вместо красного падения выводится вежливое сообщение: «На 0 делить нельзя!»",
+          kz: "catch сақтандыру торы қатені ұстап қалды! Қызыл қате орнына «0-ге бөлуге болмайды!» хабарламасы шығады."
+        }
+      },
+      {
+        line: 7, zone: "После try-catch", err: "Нет", state: "Успех (+20 XP)",
+        explain: {
+          ru: "Программа не закрылась аварийно и спокойно продолжает работу после блока catch!",
+          kz: "Бағдарлама апатты түрде жабылмай, catch блогынан кейін жұмысын жалғастырады!"
+        }
+      }
+    ];
+
+    var stepIdx = 0;
+
+    function renderStepper() {
+      var st = STEPS[stepIdx];
+      document.getElementById("trace-code").innerHTML = TRACE_LINES.map(function(line, i) {
+        return '<div class="trace-line' + (i === st.line ? ' active' : '') + '">' + (i + 1) + ". " + line + '</div>';
+      }).join("");
+      document.getElementById("st-zone").textContent = st.zone;
+      document.getElementById("st-err").textContent = st.err;
+      document.getElementById("st-state").textContent = st.state;
+      document.getElementById("st-explain").textContent = st.explain[currentLang];
+      document.getElementById("st-prev").disabled = (stepIdx === 0);
+      document.getElementById("st-next").disabled = (stepIdx === STEPS.length - 1);
+    }
+
+    document.getElementById("st-next").addEventListener("click", function() {
+      if (stepIdx < STEPS.length - 1) {
+        stepIdx++;
+        renderStepper();
+        if (stepIdx === STEPS.length - 1 && !game.stepperDone) {
+          game.stepperDone = true;
+          saveGame();
+          updateGamificationUI();
+          showToast("+20 XP!");
+        }
+      }
+    });
+    document.getElementById("st-prev").addEventListener("click", function() {
+      if (stepIdx > 0) { stepIdx--; renderStepper(); }
+    });
+    document.getElementById("st-reset").addEventListener("click", function() {
+      stepIdx = 0; renderStepper();
+    });
+
+    /* ===================== SIMULATOR 1: UNBREAKABLE CALCULATOR (PAIR 19) ===================== */
+    var calcLogs = [];
+
+    function runCalc(aRaw, bRaw) {
+      var st = document.getElementById("calc-status");
+      var isIntA = /^-?\d+$/.test(aRaw.trim());
+      var isIntB = /^-?\d+$/.test(bRaw.trim());
+
+      if (!isIntA || !isIntB) {
+        st.className = "info-box rose";
+        st.textContent = currentLang === "kz"
+          ? "🛡️ catch (InputMismatchException) қатені ұстады! Әріптер емес, тек бүтін сан енгіз. Бағдарлама құламады!"
+          : "🛡️ catch (InputMismatchException) поймал ошибку! Вместо букв/символов нужно целое число. Программа НЕ упала!";
+        calcLogs.push('try { a="' + aRaw + '", b="' + bRaw + '" } -> CATCH InputMismatchException! (Спасено)');
+        if (!game.tryDone) {
+          game.tryDone = true;
+          saveGame();
+          updateGamificationUI();
+          showToast("+20 XP! " + I18N[currentLang].achTry);
+        }
+      } else {
+        var a = parseInt(aRaw.trim(), 10);
+        var b = parseInt(bRaw.trim(), 10);
+        if (b === 0) {
+          st.className = "info-box rose";
+          st.textContent = currentLang === "kz"
+            ? "🛡️ catch (ArithmeticException) қатені ұстады! 0-ге бөлуге болмайды. Бағдарлама аман қалды!"
+            : "🛡️ catch (ArithmeticException) поймал ошибку! Делить на 0 нельзя. Программа продолжила работу!";
+          calcLogs.push("try { " + a + " / 0 } -> CATCH ArithmeticException! (Спасено)");
+          if (!game.tryDone) {
+            game.tryDone = true;
+            saveGame();
+            updateGamificationUI();
+            showToast("+20 XP! " + I18N[currentLang].achTry);
+          }
+        } else {
+          var res = Math.trunc(a / b);
+          st.className = "info-box emerald";
+          st.textContent = (currentLang === "kz" ? "✅ Қатесіз орындалды: " : "✅ Успешно выполнено в try: ") + a + " / " + b + " = " + res;
+          calcLogs.push("try { " + a + " / " + b + " } -> Result: " + res);
+        }
+      }
+      document.getElementById("calc-console").textContent = calcLogs.join("\n");
+    }
+
+    document.getElementById("btn-calc-div").addEventListener("click", function() {
+      runCalc(document.getElementById("calc-a").value, document.getElementById("calc-b").value);
+    });
+    document.getElementById("btn-crash-abc").addEventListener("click", function() {
+      document.getElementById("calc-b").value = "абв";
+      runCalc(document.getElementById("calc-a").value, "абв");
+    });
+    document.getElementById("btn-crash-zero").addEventListener("click", function() {
+      document.getElementById("calc-b").value = "0";
+      runCalc(document.getElementById("calc-a").value, "0");
+    });
+
+    /* ===================== SIMULATOR 2: ARRAYLIST TO-DO LIST (PAIR 20) ===================== */
+    var todoTasks = [
+      "Повторить try-catch (Пара 19)",
+      "Сделать To-Do List на ArrayList",
+      "Сохранить receipt.txt в Блокноте"
+    ];
+    var todoLogs = ["ArrayList<String> tasks = new ArrayList<>(); // size = 3"];
+
+    function renderTodo() {
+      var q = (document.getElementById("todo-search").value || "").trim().toLowerCase();
+      document.getElementById("todo-size").textContent = String(todoTasks.length);
+      var list = document.getElementById("todo-list");
+      list.innerHTML = "";
+
+      var shown = 0;
+      todoTasks.forEach(function(txt, idx) {
+        if (q && txt.toLowerCase().indexOf(q) === -1) return;
+        shown++;
+        var row = document.createElement("div");
+        row.className = "todo-row";
+        row.innerHTML =
+          '<span class="todo-idx">[' + idx + ']</span>' +
+          '<span class="todo-text">' + escapeHtml(txt) + '</span>' +
+          '<button type="button" class="btn btn-outline" style="min-height:36px;padding:0 12px;font-size:13px;">.remove(' + idx + ')</button>';
+        row.querySelector("button").addEventListener("click", function() {
+          var removed = todoTasks.splice(idx, 1)[0];
+          todoLogs.push('tasks.remove(' + idx + '); // удалено: "' + removed + '" | size=' + todoTasks.length);
+          if (!game.listDone) {
+            game.listDone = true;
+            saveGame();
+            updateGamificationUI();
+            showToast("+25 XP! " + I18N[currentLang].achList);
+          }
+          renderTodo();
+          renderNotepadPreview();
+        });
+        list.appendChild(row);
+      });
+
+      if (!shown) {
+        list.innerHTML = '<div class="muted" style="padding:10px 0;">' +
+          (currentLang === "kz" ? "Тізім бос немесе ештеңе табылмады." : "Список пуст или ничего не найдено.") + '</div>';
+      }
+      document.getElementById("todo-console").textContent = todoLogs.join("\n");
+    }
+
+    document.getElementById("btn-todo-add").addEventListener("click", function() {
+      var inp = document.getElementById("todo-input");
+      var val = inp.value.trim();
+      if (!val) {
+        showToast(currentLang === "kz" ? "Тапсырма мәтінін жаз!" : "Введи текст задачи!");
+        return;
+      }
+      todoTasks.push(val);
+      inp.value = "";
+      todoLogs.push('tasks.add("' + val + '"); // size=' + todoTasks.length);
+      if (!game.listDone) {
+        game.listDone = true;
+        saveGame();
+        updateGamificationUI();
+        showToast("+25 XP! " + I18N[currentLang].achList);
+      }
+      renderTodo();
+      renderNotepadPreview();
+    });
+
+    document.getElementById("btn-todo-clear").addEventListener("click", function() {
+      todoTasks = [];
+      todoLogs.push("tasks.clear(); // size=0");
+      renderTodo();
+      renderNotepadPreview();
+    });
+
+    document.getElementById("todo-search").addEventListener("input", renderTodo);
+
+    /* ===================== SIMULATOR 3: FILEWRITER & NOTEPAD (PAIR 21) ===================== */
+    var fileLogs = [];
+
+    function getFileContent() {
+      var mode = document.getElementById("file-mode").value;
+      if (mode === "tasks") {
+        var header = currentLang === "kz" ? "=== МЕНІҢ ТАПСЫРМАЛАРЫМ (tasks.txt) ===\n" : "=== МОЙ СПИСОК ЗАДАЧ (tasks.txt) ===\n";
+        if (!todoTasks.length) return header + (currentLang === "kz" ? "(Тізім бос)\n" : "(Список пуст)\n");
+        return header + todoTasks.map(function(t, i) { return (i + 1) + ". " + t; }).join("\n") + "\n";
+      }
+      return (currentLang === "kz"
+        ? "=== КАССАЛЫҚ ЧЕК (receipt.txt) ===\n1. Кофе Латте      — 950 ₸\n2. Сэндвич         — 1200 ₸\n3. Java дәптері    — 600 ₸\n----------------------------------\nБАРЛЫҒЫ: 2750 ₸\nСатып алғаныңызға рақмет!\n"
+        : "=== КАССОВЫЙ ЧЕК (receipt.txt) ===\n1. Кофе Латте      — 950 ₸\n2. Сэндвич         — 1200 ₸\n3. Тетрадь Java    — 600 ₸\n----------------------------------\nИТОГО: 2750 ₸\nСпасибо за покупку!\n");
+    }
+
+    function renderNotepadPreview() {
+      var mode = document.getElementById("file-mode").value;
+      var fname = mode === "tasks" ? "tasks.txt" : "receipt.txt";
+      document.getElementById("notepad-title").textContent = (currentLang === "kz" ? "📄 Блокнотта алдын ала қарау (" : "📄 Предпросмотр файла в Блокноте (") + fname + "):";
+      document.getElementById("notepad-preview").textContent = getFileContent();
+      document.getElementById("file-console").textContent = fileLogs.length
+        ? fileLogs.join("\n")
+        : (currentLang === "kz" ? "// «Жазу (FileWriter + close())» батырмасын бас..." : "// Нажми «Записать (FileWriter + close())»...");
+    }
+
+    document.getElementById("file-mode").addEventListener("change", renderNotepadPreview);
+
+    document.getElementById("btn-file-write").addEventListener("click", function() {
+      var mode = document.getElementById("file-mode").value;
+      var fname = mode === "tasks" ? "tasks.txt" : "receipt.txt";
+      fileLogs.push('FileWriter writer = new FileWriter("' + fname + '");');
+      fileLogs.push('writer.write(...);');
+      fileLogs.push('writer.close(); // ✅ Файл ' + fname + ' успешно записан на диск!');
+      if (!game.fileDone) {
+        game.fileDone = true;
+        saveGame();
+        updateGamificationUI();
+        showToast("+25 XP! " + I18N[currentLang].achFile);
+      }
+      renderNotepadPreview();
+    });
+
+    document.getElementById("btn-file-dl").addEventListener("click", function() {
+      var mode = document.getElementById("file-mode").value;
+      var fname = mode === "tasks" ? "tasks.txt" : "receipt.txt";
+      var blob = new Blob([getFileContent()], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast((currentLang === "kz" ? "Жүктелді: " : "Скачан файл: ") + fname);
+    });
+
+    /* ===================== 10-QUESTION QUIZ (BALANCED 0:3, 1:3, 2:2, 3:2) ===================== */
+    var QUIZ = [
+      {
+        q: { ru: "1. Для чего в Java нужна конструкция try-catch?", kz: "1. Java-да try-catch құрылымы не үшін керек?" },
+        opts: {
+          ru: [
+            "Чтобы перехватить ошибку во время работы и не дать программе аварийно упасть",
+            "Чтобы ускорить загрузку картинок",
+            "Чтобы объявить новый класс-наследник",
+            "Чтобы удалить файл с диска"
+          ],
+          kz: [
+            "Жұмыс кезіндегі қатені ұстап, бағдарламаның апатты құлауын болдырмау үшін",
+            "Суреттерді тез жүктеу үшін",
+            "Жаңа мұрагер класс жариялау үшін",
+            "Дискіден файл өшіру үшін"
+          ]
+        },
+        ans: 0
+      },
+      {
+        q: { ru: "2. Какое исключение возникает, если пользователь вводит буквы «абв» вместо целого числа в sc.nextInt()?", kz: "2. Пайдаланушы sc.nextInt() ішіне сан орнына «абв» әріптерін жазса қандай ерекшелік шығады?" },
+        opts: {
+          ru: ["ArithmeticException", "InputMismatchException", "FileNotFoundException", "OutOfMemoryError"],
+          kz: ["ArithmeticException", "InputMismatchException", "FileNotFoundException", "OutOfMemoryError"]
+        },
+        ans: 1
+      },
+      {
+        q: { ru: "3. Какое исключение возникает при делении целого числа на 0 (например, 10 / 0)?", kz: "3. Бүтін санды 0-ге бөлгенде (мысалы, 10 / 0) қандай ерекшелік шығады?" },
+        opts: {
+          ru: ["IOException", "NullPointerException", "ArithmeticException", "InputMismatchException"],
+          kz: ["IOException", "NullPointerException", "ArithmeticException", "InputMismatchException"]
+        },
+        ans: 2
+      },
+      {
+        q: { ru: "4. Чем ArrayList<String> отличается от обычного массива String[]?", kz: "4. ArrayList<String> қарапайым String[] массивінен несімен ерекшеленеді?" },
+        opts: {
+          ru: [
+            "В ArrayList нельзя хранить строки",
+            "ArrayList всегда имеет размер ровно 5",
+            "У ArrayList нет индексов",
+            "ArrayList умеет автоматически менять размер при добавлении и удалении элементов"
+          ],
+          kz: [
+            "ArrayList-те жолдарды сақтауға болмайды",
+            "ArrayList өлшемі әрдайым 5 болады",
+            "ArrayList-те индекстер жоқ",
+            "ArrayList элемент қосқанда және өшіргенде өлшемін автоматты түрде өзгерте алады"
+          ]
+        },
+        ans: 3
+      },
+      {
+        q: { ru: "5. Какой метод добавляет новую задачу в конец ArrayList?", kz: "5. ArrayList соңына жаңа тапсырманы қай әдіс қосады?" },
+        opts: {
+          ru: ["tasks.add(...)", "tasks.pushBack(...)", "tasks.insertEnd(...)", "tasks.write(...)"],
+          kz: ["tasks.add(...)", "tasks.pushBack(...)", "tasks.insertEnd(...)", "tasks.write(...)"]
+        },
+        ans: 0
+      },
+      {
+        q: { ru: "6. Как узнать текущее количество элементов в ArrayList tasks?", kz: "6. ArrayList tasks ішіндегі элементтер санын қалай білуге болады?" },
+        opts: {
+          ru: ["tasks.length", "tasks.size()", "tasks.count", "tasks.capacity()"],
+          kz: ["tasks.length", "tasks.size()", "tasks.count", "tasks.capacity()"]
+        },
+        ans: 1
+      },
+      {
+        q: { ru: "7. Какой метод полностью очищает весь список задач в ArrayList (СРС Пары 20)?", kz: "7. ArrayList ішіндегі барлық тапсырмаларды қай әдіс толық тазалайды (20-жұп БӨЖ)?" },
+        opts: {
+          ru: ["tasks.deleteAll()", "tasks.empty()", "tasks.clear()", "tasks.close()"],
+          kz: ["tasks.deleteAll()", "tasks.empty()", "tasks.clear()", "tasks.close()"]
+        },
+        ans: 2
+      },
+      {
+        q: { ru: "8. Зачем сохранять список задач или чек в текстовый файл tasks.txt / receipt.txt?", kz: "8. Тапсырмалар тізімін немесе чекті tasks.txt / receipt.txt файлына не үшін сақтайды?" },
+        opts: {
+          ru: [
+            "Чтобы программа работала без монитора",
+            "Чтобы удалить Java с компьютера",
+            "Чтобы перевести код на английский",
+            "Чтобы данные не пропали после закрытия консоли и сохранились на диске"
+          ],
+          kz: [
+            "Бағдарлама мониторсыз істеуі үшін",
+            "Компьютерден Java-ны өшіру үшін",
+            "Кодты ағылшыншаға аудару үшін",
+            "Консоль жабылғаннан кейін деректер жоғалмай, дискіде сақталуы үшін"
+          ]
+        },
+        ans: 3
+      },
+      {
+        q: { ru: "9. Что может случиться, если после writer.write(...) забыть вызвать writer.close()?", kz: "9. writer.write(...) шақырған соң writer.close() жазуды ұмытып кетсе не болуы мүмкін?" },
+        opts: {
+          ru: [
+            "Данные не сбросятся из буфера, и файл может остаться пустым",
+            "Файл автоматически отправится по почте",
+            "Размер файла увеличится в 10 раз",
+            "Ничего страшного, Java сама печатает файл на принтере"
+          ],
+          kz: [
+            "Деректер буферден жазылмай, файл бос қалуы мүмкін",
+            "Файл автоматты түрде поштамен жіберіледі",
+            "Файл өлшемі 10 есе өседі",
+            "Ештеңе болмайды, Java файлды принтерден шығарады"
+          ]
+        },
+        ans: 0
+      },
+      {
+        q: { ru: "10. Какой класс из стандартной библиотеки мы используем, чтобы построчно прочитать сохранённый файл scores.txt?", kz: "10. Сақталған scores.txt файлын жол бойынша оқу үшін қай класты қолданамыз?" },
+        opts: {
+          ru: ["Math", "Scanner (вместе с new File(\"scores.txt\"))", "ArrayList", "Integer"],
+          kz: ["Math", "Scanner (new File(\"scores.txt\")-пен бірге)", "ArrayList", "Integer"]
+        },
+        ans: 1
+      }
+    ];
+
+    var userAnswers = new Array(QUIZ.length).fill(-1);
+    var quizGraded = false;
+    var lastScore = 0;
+
+    function renderQuiz() {
+      var container = document.getElementById("quiz-container");
+      container.innerHTML = "";
+      QUIZ.forEach(function(item, qi) {
+        var card = document.createElement("div");
+        card.className = "quiz-item";
+        var html = '<div class="quiz-q">' + item.q[currentLang] + '</div><div class="quiz-opts">';
+        item.opts[currentLang].forEach(function(optText, oi) {
+          var cls = "quiz-opt";
+          if (quizGraded) {
+            if (oi === item.ans) cls += " is-correct";
+            else if (userAnswers[qi] === oi && oi !== item.ans) cls += " is-wrong";
+          }
+          var checked = userAnswers[qi] === oi ? " checked" : "";
+          html +=
+            '<label class="' + cls + '">' +
+              '<input type="radio" name="q_' + qi + '" value="' + oi + '"' + checked + '>' +
+              '<span>' + escapeHtml(optText) + '</span>' +
+            '</label>';
+        });
+        html += '</div>';
+        if (quizGraded) {
+          var ok = userAnswers[qi] === item.ans;
+          html += '<div class="quiz-fb" style="color:' + (ok ? 'var(--emerald)' : 'var(--rose)') + ';">' +
+            (ok
+              ? (currentLang === "kz" ? "✓ Дұрыс! (+10 XP)" : "✓ Верно! (+10 XP)")
+              : (currentLang === "kz" ? "✕ Қате. Дұрыс жауап: " : "✕ Неверно. Правильный ответ: ") + escapeHtml(item.opts[currentLang][item.ans])) +
+            '</div>';
+        }
+        card.innerHTML = html;
+        card.querySelectorAll('input[type="radio"]').forEach(function(inp) {
+          inp.addEventListener("change", function() {
+            userAnswers[qi] = parseInt(inp.value, 10);
+            if (quizGraded) {
+              quizGraded = false;
+              renderQuiz();
+              renderReportPreview();
+            }
+          });
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function gradeQuiz() {
+      var score = 0;
+      QUIZ.forEach(function(item, qi) {
+        if (userAnswers[qi] === item.ans) score++;
+      });
+      quizGraded = true;
+      lastScore = score;
+      game.quizXp = score * 10;
+      saveGame();
+      updateGamificationUI();
+
+      document.getElementById("quiz-score-display").textContent = score + " / " + QUIZ.length;
+      renderQuiz();
+      renderReportPreview();
+      showToast((currentLang === "kz" ? "Тест тексерілді: " : "Тест проверен: ") + score + " / " + QUIZ.length);
+    }
+
+    function resetQuiz() {
+      userAnswers = new Array(QUIZ.length).fill(-1);
+      quizGraded = false;
+      lastScore = 0;
+      game.quizXp = 0;
+      saveGame();
+      updateGamificationUI();
+      document.getElementById("quiz-score-display").textContent = "— / " + QUIZ.length;
+      renderQuiz();
+      renderReportPreview();
+    }
+
+    document.getElementById("btn-grade-quiz").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-grade-quiz-bottom").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-reset-quiz").addEventListener("click", resetQuiz);
+    document.getElementById("btn-go-report").addEventListener("click", function() { switchTab("tab-6"); });
+
+    /* ===================== REPORT WITH FULL QUIZ RESULTS ===================== */
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderReportPreview() {
+      var pct = quizGraded ? Math.round((lastScore / QUIZ.length) * 100) : 0;
+      var scoreTxt = quizGraded
+        ? (lastScore + " / " + QUIZ.length)
+        : (currentLang === "kz" ? "Тапсырылмаған (0 / 10)" : "Не пройден (0 / 10)");
+      document.getElementById("rep-score-val").textContent = scoreTxt;
+      document.getElementById("rep-percent-badge").textContent = pct + "%";
+      updateGamificationUI();
+
+      var list = document.getElementById("rep-quiz-preview");
+      list.innerHTML = "";
+      QUIZ.forEach(function(item, qi) {
+        var chosen = userAnswers[qi];
+        var chosenTxt = chosen >= 0
+          ? item.opts[currentLang][chosen]
+          : (currentLang === "kz" ? "Жауап таңдалмаған" : "Ответ не выбран");
+        var correctTxt = item.opts[currentLang][item.ans];
+        var isOk = chosen === item.ans;
+        var rowCls = chosen < 0 ? "empty" : (isOk ? "ok" : "bad");
+        var statusTxt = chosen < 0
+          ? (currentLang === "kz" ? "⚠ Жауап берілмеген" : "⚠ Нет ответа")
+          : (isOk ? (currentLang === "kz" ? "✅ Дұрыс" : "✅ Верно") : (currentLang === "kz" ? "❌ Қате" : "❌ Ошибка"));
+
+        var div = document.createElement("div");
+        div.className = "rep-q-row " + rowCls;
+        div.innerHTML =
+          '<div style="font-weight:700;margin-bottom:4px;">' + escapeHtml(item.q[currentLang]) + '</div>' +
+          '<div><strong>' + (currentLang === "kz" ? "Студенттің жауабы: " : "Ответ студента: ") + '</strong>' + escapeHtml(chosenTxt) + ' — <strong>' + statusTxt + '</strong></div>' +
+          (!isOk ? '<div style="margin-top:3px;color:var(--emerald);"><strong>' + (currentLang === "kz" ? "Дұрыс жауап: " : "Правильный ответ: ") + '</strong>' + escapeHtml(correctTxt) + '</div>' : '');
+        list.appendChild(div);
+      });
+    }
+
+    function buildPlainReport() {
+      var fio = (document.getElementById("rep-fio").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указано");
+      var grp = (document.getElementById("rep-group").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указана");
+      var xp = calcXp();
+      var rank = getRankName(xp, currentLang);
+      var pct = quizGraded ? Math.round((lastScore / QUIZ.length) * 100) : 0;
+
+      var lines = [];
+      lines.push(currentLang === "kz"
+        ? "ЗЕРТХАНАЛЫҚ ЖҰМЫС ЕСЕБІ — Java Lab 19–20–21 (try-catch, ArrayList, FileWriter)"
+        : "ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ — Java Lab 19–20–21 (try-catch, ArrayList, FileWriter)");
+      lines.push((currentLang === "kz" ? "Студент: " : "ФИО: ") + fio);
+      lines.push((currentLang === "kz" ? "Тобы: " : "Группа: ") + grp);
+      lines.push((currentLang === "kz" ? "Тест ұпайы: " : "Балл за тест: ") + lastScore + " / " + QUIZ.length + " (" + pct + "%)");
+      lines.push("XP: " + xp + " / 250 (" + rank + ")");
+      lines.push("");
+      lines.push(currentLang === "kz" ? "=== ТАПСЫРЫЛҒАН ТЕСТ (10 СҰРАҚ) ===" : "=== ПРОЙДЕННЫЙ ТЕСТ (10 ВОПРОСОВ) ===");
+
+      QUIZ.forEach(function(item, qi) {
+        var chosen = userAnswers[qi];
+        var chosenTxt = chosen >= 0 ? item.opts[currentLang][chosen] : (currentLang === "kz" ? "Жауап жоқ" : "Нет ответа");
+        var ok = chosen === item.ans;
+        lines.push(item.q[currentLang]);
+        lines.push("  -> " + (currentLang === "kz" ? "Жауап: " : "Ответ: ") + chosenTxt + " [" + (ok ? "OK" : "ERR") + "]");
+        if (!ok) {
+          lines.push("  -> " + (currentLang === "kz" ? "Дұрыс жауап: " : "Правильный ответ: ") + item.opts[currentLang][item.ans]);
+        }
+      });
+      return lines.join("\n");
+    }
+
+    function buildHtmlReport() {
+      var fio = (document.getElementById("rep-fio").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указано");
+      var grp = (document.getElementById("rep-group").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указана");
+      var xp = calcXp();
+      var rank = getRankName(xp, currentLang);
+      var pct = quizGraded ? Math.round((lastScore / QUIZ.length) * 100) : 0;
+      var dateStr = new Date().toLocaleString(currentLang === "kz" ? "kk-KZ" : "ru-RU");
+
+      var rowsHtml = QUIZ.map(function(item, qi) {
+        var chosen = userAnswers[qi];
+        var chosenTxt = chosen >= 0 ? item.opts[currentLang][chosen] : (currentLang === "kz" ? "Жауап таңдалмаған" : "Ответ не выбран");
+        var correctTxt = item.opts[currentLang][item.ans];
+        var ok = chosen === item.ans;
+        var bg = chosen < 0 ? "#fffbeb" : (ok ? "#ecfdf5" : "#fff1f2");
+        var bd = chosen < 0 ? "#d97706" : (ok ? "#059669" : "#e11d48");
+        var st = chosen < 0
+          ? (currentLang === "kz" ? "Жауап жоқ" : "Нет ответа")
+          : (ok ? (currentLang === "kz" ? "Дұрыс" : "Верно") : (currentLang === "kz" ? "Қате" : "Ошибка"));
+        return '<div style="padding:12px 14px;margin-bottom:10px;border-radius:10px;border:1px solid #dbe2f0;border-left:5px solid ' + bd + ';background:' + bg + ';">' +
+          '<div style="font-weight:700;margin-bottom:4px;">' + escapeHtml(item.q[currentLang]) + '</div>' +
+          '<div><b>' + (currentLang === "kz" ? "Студенттің жауабы: " : "Ответ студента: ") + '</b>' + escapeHtml(chosenTxt) + ' — <b>' + st + '</b></div>' +
+          (!ok ? '<div style="margin-top:3px;color:#059669;"><b>' + (currentLang === "kz" ? "Дұрыс жауап: " : "Правильный ответ: ") + '</b>' + escapeHtml(correctTxt) + '</div>' : '') +
+        '</div>';
+      }).join("");
+
+      return '<!DOCTYPE html><html lang="' + (currentLang === "kz" ? "kk" : "ru") + '"><head><meta charset="UTF-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+        '<title>Отчёт Java Lab 19–20–21 — ' + escapeHtml(fio) + '</title></head>' +
+        '<body style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#f4f6fb;color:#161b2e;margin:0;padding:24px;line-height:1.55;">' +
+        '<div style="max-width:860px;margin:0 auto;background:#ffffff;border:1px solid #dbe2f0;border-radius:14px;padding:26px;">' +
+          '<h1 style="margin:0 0 8px;color:#312e81;font-size:22px;">' +
+            (currentLang === "kz" ? "Зертханалық жұмыс есебі: Java Lab 19–20–21 (try-catch, ArrayList, FileWriter)" : "Отчёт по лабораторной работе: Java Lab 19–20–21 (try-catch, ArrayList, FileWriter)") +
+          '</h1>' +
+          '<p style="margin:0 0 16px;color:#52607a;font-size:14px;">' + escapeHtml(dateStr) + '</p>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:14px;border-radius:10px;background:#eef2ff;margin-bottom:18px;">' +
+            '<div><b>' + (currentLang === "kz" ? "Студент:" : "ФИО:") + '</b><br>' + escapeHtml(fio) + '</div>' +
+            '<div><b>' + (currentLang === "kz" ? "Тобы:" : "Группа:") + '</b><br>' + escapeHtml(grp) + '</div>' +
+            '<div><b>' + (currentLang === "kz" ? "Тест ұпайы:" : "Балл за тест:") + '</b><br>' + lastScore + ' / ' + QUIZ.length + ' (' + pct + '%)</div>' +
+            '<div><b>XP:</b><br>' + xp + ' / 250 (' + escapeHtml(rank) + ')</div>' +
+          '</div>' +
+          '<h2 style="font-size:18px;margin:0 0 12px;">' +
+            (currentLang === "kz" ? "Тапсырылған тест (10 сұрақ):" : "Пройденный тест (10 вопросов):") +
+          '</h2>' +
+          rowsHtml +
+        '</div></body></html>';
+    }
+
+    document.getElementById("btn-copy-report").addEventListener("click", function() {
+      var txt = buildPlainReport();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function() {
+          showToast(currentLang === "kz" ? "Есеп мәтіні көшірілді!" : "Текст отчёта скопирован!");
+        }).catch(function() { fallbackCopy(txt); });
+      } else {
+        fallbackCopy(txt);
+      }
+    });
+
+    function fallbackCopy(txt) {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(currentLang === "kz" ? "Көшірілді!" : "Скопировано!"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById("btn-dl-report").addEventListener("click", function() {
+      var html = buildHtmlReport();
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Otchet_Java_Lab_19_20_21.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast(currentLang === "kz" ? "Есеп жүктелді!" : "Отчёт скачан!");
+    });
+
+    document.getElementById("btn-print-report").addEventListener("click", function() {
+      window.print();
+    });
+
+    /* ===================== COPY CODE BUTTONS ===================== */
+    document.querySelectorAll(".copy-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var targetId = btn.getAttribute("data-copy");
+        var el = document.getElementById(targetId);
+        if (!el) return;
+        var txt = el.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function() {
+            showToast(I18N[currentLang].copiedToast);
+          }).catch(function() { fallbackCopy(txt); });
+        } else {
+          fallbackCopy(txt);
+        }
+      });
+    });
+
+    /* ===================== TABS, LANG, THEME, SAME-TAB BACK, CLEAN DOWNLOAD ===================== */
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+      });
+      document.querySelectorAll(".tab-panel").forEach(function(p) {
+        p.classList.toggle("active", p.id === tabId);
+      });
+      if (tabId === "tab-6") renderReportPreview();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        switchTab(btn.getAttribute("data-tab"));
+      });
+    });
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      safeSet("java_lab_lang", lang);
+      document.documentElement.lang = (lang === "kz" ? "kk" : "ru");
+      document.getElementById("btn-lang-ru").classList.toggle("active", lang === "ru");
+      document.getElementById("btn-lang-kz").classList.toggle("active", lang === "kz");
+
+      document.querySelectorAll("[data-i18n]").forEach(function(el) {
+        var key = el.getAttribute("data-i18n");
+        if (I18N[lang][key] !== undefined) {
+          el.innerHTML = I18N[lang][key];
+        }
+      });
+
+      var calcSt = document.getElementById("calc-status");
+      if (!calcLogs.length) {
+        calcSt.className = "info-box";
+        calcSt.textContent = lang === "kz"
+          ? "Сандарды енгіз немесе қызыл тест батырмаларын бас."
+          : "Введи числа или нажми красные кнопки теста ошибок.";
+        document.getElementById("calc-console").textContent = lang === "kz"
+          ? "// Мұнда try-catch логы шығады..."
+          : "// Здесь появится лог try-catch...";
+      }
+
+      renderFacts();
+      renderTasks();
+      renderStepper();
+      renderTodo();
+      renderNotepadPreview();
+      renderQuiz();
+      renderReportPreview();
+      updateGamificationUI();
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      safeSet("java_lab_theme", theme);
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("btn-theme").textContent = (theme === "dark" ? "🌙" : "☀️");
+    }
+
+    document.getElementById("btn-lang-ru").addEventListener("click", function() { applyLanguage("ru"); });
+    document.getElementById("btn-lang-kz").addEventListener("click", function() { applyLanguage("kz"); });
+    document.getElementById("btn-theme").addEventListener("click", function() {
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
+    });
+
+    /* Force same-tab navigation for Yandex / Opera / Safari */
+    var backLink = document.getElementById("back-link");
+    if (backLink) {
+      backLink.removeAttribute("target");
+      backLink.removeAttribute("rel");
+      backLink.addEventListener("click", function(e) {
+        e.preventDefault();
+        window.location.href = "index.html";
+      });
+    }
+
+    /* Clean self-download */
+    document.getElementById("btn-download-html").addEventListener("click", function() {
+      var clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll("base, [data-bard-client-injected]").forEach(function(n) { n.remove(); });
+      clone.querySelectorAll("script").forEach(function(s) {
+        if (s.id !== "portal-script") s.remove();
+      });
+      clone.querySelectorAll("a[target]").forEach(function(a) {
+        a.removeAttribute("target");
+        a.removeAttribute("rel");
+      });
+      var cleanHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      var blob = new Blob([cleanHtml], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_19_20_21.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast(currentLang === "kz" ? "java_lab_19_20_21.html жүктелді!" : "java_lab_19_20_21.html скачан!");
+    });
+
+    /* Init */
+    applyTheme(currentTheme);
+    applyLanguage(currentLang);
+  })();
+  </script>
+
+</body></html>

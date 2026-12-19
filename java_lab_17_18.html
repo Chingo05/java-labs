@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Java Lab 17–18 — Полиморфизм (@Override) и Практикум ООП (Магазин / RPG-Арена)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --border: #dbe2f0;
+      --text: #161b2e;
+      --text-muted: #52607a;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --code-border: #1f2937;
+      --shadow: 0 8px 24px rgba(22, 27, 46, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1b2440;
+      --border: #273356;
+      --text: #eef2ff;
+      --text-muted: #9aa7c7;
+      --indigo: #6366f1;
+      --indigo-hover: #818cf8;
+      --violet: #a78bfa;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+      --code-bg: #070b14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-link, .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .badge-link:hover, .hdr-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+    .badge-link:active, .hdr-btn:active { transform: scale(0.98); }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+    }
+
+    .badge-pill.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .lang-btn {
+      min-height: 42px;
+      min-width: 44px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active { background: var(--indigo); color: #ffffff; }
+
+    .hdr-btn.download-btn {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .hdr-btn.download-btn:hover { opacity: 0.93; color: #ffffff; }
+
+    /* Hero */
+    .hero-wrap { max-width: 1120px; margin: 18px auto 0; padding: 0 18px; }
+
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 { margin: 0 0 8px; font-size: clamp(21px, 3vw, 29px); line-height: 1.25; }
+    .hero p { margin: 0 0 14px; color: rgba(255, 255, 255, 0.92); max-width: 840px; font-size: 15.5px; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Gamification Bar */
+    .xp-wrap { max-width: 1120px; margin: 14px auto 0; padding: 0 18px; }
+
+    .xp-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .xp-left { flex: 1 1 280px; min-width: 240px; }
+
+    .xp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .xp-rank { color: var(--indigo); }
+    .xp-pts { color: var(--emerald); font-family: monospace; font-size: 14.5px; }
+
+    .xp-bar-bg {
+      height: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), var(--violet), var(--emerald));
+      transition: width 0.35s ease;
+    }
+
+    .badges-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .ach-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px dashed var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      opacity: 0.65;
+      transition: all 0.25s ease;
+    }
+
+    .ach-badge.unlocked {
+      border-style: solid;
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      opacity: 1;
+    }
+
+    /* Tabs */
+    .tabs-wrap { max-width: 1120px; margin: 14px auto 0; padding: 0 18px; }
+
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .tabs-nav::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-btn.active {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Main Content */
+    .main-wrap { max-width: 1120px; margin: 14px auto 44px; padding: 0 18px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 { margin: 0 0 10px; font-size: 20px; color: var(--text); }
+    .card h3 { margin: 16px 0 8px; font-size: 16.5px; color: var(--text); }
+    .muted { color: var(--text-muted); font-size: 14.5px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    .info-box {
+      padding: 15px 16px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--indigo);
+      background: var(--surface-2);
+      margin: 12px 0;
+    }
+    .info-box.emerald { border-left-color: var(--emerald); background: var(--emerald-bg); }
+    .info-box.amber { border-left-color: var(--amber); background: var(--amber-bg); }
+    .info-box.rose { border-left-color: var(--rose); background: var(--rose-bg); }
+    .info-box strong { display: block; margin-bottom: 4px; }
+
+    /* Interactive Fact Cards */
+    .fact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+
+    .fact-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      cursor: pointer;
+      transition: transform 0.16s, border-color 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fact-card:hover { transform: translateY(-2px); border-color: var(--indigo); }
+    .fact-card.opened { border-color: var(--emerald); background: var(--emerald-bg); }
+
+    .fact-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fact-icon { font-size: 22px; }
+
+    .fact-xp {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--indigo);
+      color: #ffffff;
+    }
+    .fact-card.opened .fact-xp { background: var(--emerald); }
+
+    .fact-title { font-weight: 700; font-size: 14.5px; color: var(--text); }
+    .fact-hint { font-size: 13px; color: var(--text-muted); }
+    .fact-body { display: none; font-size: 13.5px; color: var(--text); line-height: 1.5; border-top: 1px dashed var(--border); padding-top: 8px; }
+    .fact-card.opened .fact-body { display: block; }
+    .fact-card.opened .fact-hint { display: none; }
+
+    /* Code Block */
+    .code-wrap {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+      margin: 12px 0;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1f2937;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      gap: 8px;
+    }
+
+    .copy-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #374151;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--indigo); border-color: var(--indigo); }
+
+    .code-body {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--code-text);
+      white-space: pre;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(79, 70, 229, 0.11);
+      color: var(--indigo);
+    }
+
+    /* Buttons & Inputs */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--indigo); color: #ffffff; }
+    .btn-primary:hover { background: var(--indigo-hover); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { opacity: 0.92; }
+    .btn-violet { background: var(--violet); color: #ffffff; }
+    .btn-violet:hover { opacity: 0.92; }
+    .btn-rose { background: var(--rose); color: #ffffff; }
+    .btn-rose:hover { opacity: 0.92; }
+    .btn-outline { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-row label { font-size: 14px; font-weight: 700; color: var(--text); }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+    }
+
+    /* Stepper */
+    .stepper-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+
+    .trace-code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .trace-line { padding: 3px 8px; border-radius: 6px; white-space: pre; }
+    .trace-line.active { background: rgba(99, 102, 241, 0.35); color: #ffffff; font-weight: 700; }
+
+    .var-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .var-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .var-name { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .var-val { font-size: 16px; font-weight: 800; color: var(--indigo); font-family: monospace; margin-top: 2px; word-break: break-word; }
+
+    /* Boss & Shop Simulators */
+    .boss-card, .wallet-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(79,70,229,0.10), rgba(124,58,237,0.10));
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .hp-wrap { flex: 1 1 260px; }
+    .hp-bar-bg {
+      height: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--rose), #f97316);
+      transition: width 0.35s ease;
+    }
+
+    .hero-pick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+
+    .hero-toggle {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s;
+    }
+    .hero-toggle.selected {
+      border-color: var(--indigo);
+      background: rgba(79, 70, 229, 0.12);
+    }
+    .hero-toggle-name { font-weight: 800; font-size: 14px; color: var(--text); }
+    .hero-toggle-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+
+    .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+
+    .shop-item {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shop-price {
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--emerald);
+    }
+
+    .inv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .inv-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald);
+      color: var(--emerald);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .uml-card {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .uml-title {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--indigo);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      font-family: monospace;
+    }
+    .uml-sec { font-size: 13px; font-family: monospace; line-height: 1.55; color: var(--text); }
+
+    .console-box {
+      background: var(--code-bg);
+      color: #a7f3d0;
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      min-height: 92px;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .checklist { list-style: none; padding: 0; margin: 10px 0; }
+    .checklist li {
+      position: relative;
+      padding: 7px 0 7px 26px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 14.5px;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      color: var(--emerald);
+      font-weight: 900;
+    }
+
+    /* Quiz */
+    .quiz-item {
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 12px;
+    }
+    .quiz-q { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+    .quiz-opts { display: grid; gap: 8px; }
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 14.5px;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt input { width: 18px; height: 18px; accent-color: var(--indigo); flex: 0 0 auto; }
+    .quiz-opt.is-correct { border-color: var(--emerald); background: var(--emerald-bg); font-weight: 700; }
+    .quiz-opt.is-wrong { border-color: var(--rose); background: var(--rose-bg); }
+    .quiz-fb { margin-top: 8px; font-size: 13.5px; font-weight: 700; }
+
+    .score-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .score-big { font-size: 24px; font-weight: 900; color: var(--indigo); }
+
+    /* Report quiz review */
+    .rep-quiz-list { display: grid; gap: 10px; margin-top: 12px; }
+    .rep-q-row {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 14px;
+    }
+    .rep-q-row.ok { border-left: 4px solid var(--emerald); background: var(--emerald-bg); }
+    .rep-q-row.bad { border-left: 4px solid var(--rose); background: var(--rose-bg); }
+    .rep-q-row.empty { border-left: 4px solid var(--amber); background: var(--amber-bg); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.22s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile <= 768px */
+    @media (max-width: 768px) {
+      .site-header { position: static; }
+      .header-inner { flex-direction: column; align-items: stretch; padding: 10px 12px; gap: 8px; }
+      .header-left, .header-right { width: 100%; justify-content: space-between; }
+      .badge-link, .hdr-btn, .lang-btn { min-height: 44px; }
+      .hero-wrap, .xp-wrap, .tabs-wrap, .main-wrap { padding: 0 12px; }
+      .hero { padding: 18px 16px; }
+      .card { padding: 16px; }
+      .grid-2, .grid-3, .fact-grid, .stepper-grid, .shop-grid { grid-template-columns: 1fr; }
+      .hero-pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media print {
+      .site-header, .tabs-wrap, .no-print, .toast { display: none !important; }
+      .tab-panel { display: none !important; }
+      #tab-5 { display: block !important; }
+      body { background: #ffffff; color: #000000; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" id="back-link" class="badge-link" data-i18n="backLabs">← Все лабы</a>
+        <span class="badge-pill" data-i18n="labBadge">Пары 17–18 • Java ООП</span>
+        <span class="badge-pill emerald" data-i18n="levelBadge">Базовый уровень</span>
+      </div>
+      <div class="header-right">
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="btn-lang-ru">RU</button>
+          <button type="button" class="lang-btn" id="btn-lang-kz">KZ</button>
+        </div>
+        <button type="button" class="hdr-btn" id="btn-theme" title="Тема">☀️</button>
+        <button type="button" class="hdr-btn download-btn" id="btn-download-html" data-i18n="downloadHtml">⬇ Скачать .html</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero-wrap">
+    <section class="hero">
+      <h1 data-i18n="heroTitle">Пары 17–18: Полиморфизм (@Override) и Практикум по ООП (Магазин / RPG-Арена)</h1>
+      <p data-i18n="heroDesc">Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main). Соберём рейд героев с переопределением методов @Override, свяжем классы Item, Player и Shop в мини-магазине, откроем 6 карточек фактов за XP и пройдём тест из 10 вопросов.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">🎭 Полиморфизм</span>
+        <span class="hero-tag">⚔️ @Override &amp; Hero[]</span>
+        <span class="hero-tag">🛒 Item + Player + Shop</span>
+        <span class="hero-tag" data-i18n="heroTagXp">🎮 Геймификация XP</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="xp-wrap">
+    <div class="xp-panel">
+      <div class="xp-left">
+        <div class="xp-top">
+          <span class="xp-rank" id="xp-rank-txt">Уровень 2 • Мастер @Override</span>
+          <span class="xp-pts" id="xp-pts-txt">90 / 250 XP</span>
+        </div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar-fill" style="width: 36%;"></div></div>
+      </div>
+      <div class="badges-row">
+        <span class="ach-badge" id="ach-facts" data-i18n="achFacts">💡 Знаток фактов</span>
+        <span class="ach-badge unlocked" id="ach-raid" data-i18n="achRaid">⚔️ Мастер @Override</span>
+        <span class="ach-badge unlocked" id="ach-shop" data-i18n="achShop">🛒 Архитектор ООП</span>
+        <span class="ach-badge" id="ach-quiz" data-i18n="achQuiz">🏆 Тест пройден</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <nav class="tabs-nav" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab-1" data-i18n="tab1">1. Полная лекция</button>
+      <button type="button" class="tab-btn" data-tab="tab-2" data-i18n="tab2">2. Пара 17</button>
+      <button type="button" class="tab-btn" data-tab="tab-3" data-i18n="tab3">3. Пара 18</button>
+      <button type="button" class="tab-btn" data-tab="tab-4" data-i18n="tab4">4. Итоговый тест (10)</button>
+      <button type="button" class="tab-btn" data-tab="tab-5" data-i18n="tab5">5. Отчет и Сдача</button>
+    </nav>
+  </div>
+
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: LECTURE + FACT CARDS + STEPPER ==================== -->
+    <section id="tab-1" class="tab-panel active">
+      <div class="card">
+        <h2 data-i18n="lecTitle">Финал ООП: Полиморфизм и связывание классов в одну программу</h2>
+        <p data-i18n="lecIntro">Когда мы уже умеем создавать классы, прятать поля через <code>private</code> и наследовать через <code>extends</code>, остаются два главных навыка: научить разные классы по-разному реагировать на одну и ту же команду и соединять 2–3 класса в живую программу.</p>
+
+        <div class="grid-2">
+          <div class="info-box emerald">
+            <strong data-i18n="an1Title">Аналогия 1 (Пара 17): Кнопка «Воспроизвести» и голоса животных</strong>
+            <span data-i18n="an1Text">Команда <code>makeSound()</code> или <code>useSuperPower()</code> называется одинаково для всех, но каждый объект выполняет её по-своему: Воин бьёт мечом, Маг кидает фаербол, а Целитель лечит отряд. Одна кнопка — разное поведение!</span>
+          </div>
+          <div class="info-box">
+            <strong data-i18n="an2Title">Аналогия 2 (Пара 18): Конструктор LEGO из 3 классов</strong>
+            <span data-i18n="an2Text">В реальной программе классы дружат и общаются друг с другом: <code>Item</code> хранит название и цену товара, <code>Player</code> держит кошелёк и слот инвентаря, а <code>Shop</code> проверяет баланс и передаёт покупку игроку.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="factsTitle">Интересные факты о полиморфизме и ООП (нажми на карточки — по +10 XP)</h2>
+        <p class="muted" data-i18n="factsSub">Открой все 6 карточек, чтобы получить +60 XP и разблокировать достижение «Знаток фактов».</p>
+        <div class="fact-grid" id="fact-grid"><div class="fact-card"><div class="fact-head"><span class="fact-icon">🎭</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">«Много форм» с греческого</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Слово «полиморфизм» буквально означает «много форм». В Java это значит, что один и тот же метод (например, attack()) принимает разные формы в зависимости от того, какой объект его вызвал.</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">🛡️</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">@Override — твой личный охранник</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Аннотация @Override заставляет компилятор проверить: а точно ли у родителя есть такой метод? Если ты случайно ошибся в одной букве, IntelliJ IDEA сразу спасёт тебя красным подчёркиванием.</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">📦</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Один массив Hero[] для всех</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Обычный массив хранит только один тип, но благодаря наследованию в Hero[] можно положить и Warrior, и Mage, и Healer — потому что каждый из них «является Hero» (связь IS-A).</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">⚡</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Смерть длинным if / else</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Без полиморфизма пришлось бы писать десятки проверок if (type.equals("Mage"))... С полиморфизмом достаточно одной строчки h.useSuperPower() в цикле — даже если героев станет 50!</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">🧩</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Объект внутри объекта</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">В Паре 18 метод shop.buy(player, item) принимает сразу два других объекта как параметры! Так в ООП программы строятся из маленьких независимых «кирпичиков».</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">🗺️</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Схема классов до написания кода</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Профессионалы сначала рисуют простую карточку каждого класса (Имя → Поля → Методы). Потратив 5 минут на схему из 3 классов, ты экономишь час на исправлении путаницы в коде.</div></div></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="codeLecTitle">Базовый пример для IntelliJ IDEA (Main.java)</h2>
+        <p class="muted" data-i18n="codeLecDesc">Обрати внимание: массив <code>Hero[] party</code> хранит сразу разные классы-наследники, а в цикле <code>for</code> мы вызываем один метод <code>useSuperPower()</code>.</p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Полиморфизм и @Override</span>
+            <button type="button" class="copy-btn" data-copy="code-lec" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-lec">class Hero {
+    String name;
+    Hero(String name) { this.name = name; }
+    void useSuperPower() {
+        System.out.println(name + " использует базовую атаку!");
+    }
+}
+
+class Warrior extends Hero {
+    Warrior(String name) { super(name); }
+    @Override
+    void useSuperPower() {
+        System.out.println(name + " бьёт мечом (-45 HP)!");
+    }
+}
+
+class Mage extends Hero {
+    Mage(String name) { super(name); }
+    @Override
+    void useSuperPower() {
+        System.out.println(name + " кидает фаербол (-60 HP)!");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Hero[] party = { new Warrior("Артур"), new Mage("Мерлин") };
+        for (Hero h : party) {
+            h.useSuperPower(); // Одна команда — разное поведение!
+        }
+    }
+}</pre>
+        </div>
+
+        <h3 data-i18n="mistakesTitle">Частые ошибки новичков</h3>
+        <div class="grid-2">
+          <div class="info-box rose">
+            <strong data-i18n="m1Title">Ошибка 1: Опечатка в методе без @Override</strong>
+            <span data-i18n="m1Text">Если написать <code>useSuperPover()</code> без <code>@Override</code>, Java не заметит ошибку — просто создаст новый метод, а полиморфизм не сработает. Всегда пиши <code>@Override</code>!</span>
+          </div>
+          <div class="info-box rose">
+            <strong data-i18n="m2Title">Ошибка 2: Разные параметры при переопределении</strong>
+            <span data-i18n="m2Text">У переопределённого метода должны точно совпадать имя, тип возврата и параметры с методом родителя.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m3Title">Ошибка 3: Забыть extends Hero</strong>
+            <span data-i18n="m3Text">Положить объект <code>Mage</code> в массив <code>Hero[] party</code> можно только тогда, когда <code>class Mage extends Hero</code>.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m4Title">Ошибка 4: Покупка без проверки баланса</strong>
+            <span data-i18n="m4Text">В магазине (Пара 18) всегда проверяй <code>if (player.balance &gt;= item.price)</code>, иначе игрок сможет купить товар в долг с отрицательным счётом.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="stepperTitle">Интерактивный степпер: как работает полиморфный цикл Hero[]</h2>
+        <p class="muted" data-i18n="stepperDesc">Нажимай «Шаг вперёд», чтобы увидеть, как Java сама определяет, чей именно метод <code>useSuperPower()</code> запустить на каждом шаге цикла (+20 XP в конце).</p>
+        <div class="stepper-grid">
+          <div class="trace-code" id="trace-code"><div class="trace-line active">1. Hero[] party = { new Warrior("Артур"), new Mage("Мерлин"), new Healer("Айша") };</div><div class="trace-line">2. for (int i = 0; i &lt; party.length; i++) {</div><div class="trace-line">3.     Hero h = party[i];</div><div class="trace-line">4.     h.useSuperPower();</div><div class="trace-line">5. }</div></div>
+          <div>
+            <div class="var-grid">
+              <div class="var-box"><div class="var-name" data-i18n="stIdxLbl">Индекс i</div><div class="var-val" id="st-idx">—</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stTypeLbl">Реальный объект</div><div class="var-val" id="st-type">Hero[3]</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stMethodLbl">Вызов метода</div><div class="var-val" id="st-method">new ...</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stOutLbl">Результат</div><div class="var-val" id="st-out">Отряд создан</div></div>
+            </div>
+            <div class="info-box" id="st-explain" style="margin-top:0;">Создаём массив Hero[] party из 3 разных объектов-наследников. Все они помещаются в один массив, так как наследуют от Hero.</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline" id="st-prev" data-i18n="stepPrev" disabled="">← Назад</button>
+              <button type="button" class="btn btn-primary" id="st-next" data-i18n="stepNext">Шаг вперёд →</button>
+              <button type="button" class="btn btn-outline" id="st-reset" data-i18n="stepReset">Сброс</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PAIR 17 (POLYMORPHIC RAID) ==================== -->
+    <section id="tab-2" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim1Title">Тренажёр Пары 17: «Рейд против Босса» (Hero[] + @Override)</h2>
+        <p class="muted" data-i18n="sim1Desc">Выбери героев в массив <code>Hero[] party</code> и нажми «Запустить цикл useSuperPower()». Смотри, как одна и та же команда в цикле вызывает разные суперсилы! (+30 XP)</p>
+
+        <div class="boss-card">
+          <div class="hp-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;">
+              <span data-i18n="bossName">🐉 Босс: Огненный Дракон</span>
+              <span id="boss-hp-txt" style="font-family:monospace;color:var(--rose);">300 / 300 HP</span>
+            </div>
+            <div class="hp-bar-bg"><div class="hp-bar-fill" id="boss-hp-fill" style="width: 100%;"></div></div>
+          </div>
+          <button type="button" class="btn btn-outline" id="btn-boss-reset" data-i18n="bossResetBtn">🔄 Восстановить Босса</button>
+        </div>
+
+        <div class="hero-pick-grid" id="hero-pick-grid"><button type="button" class="hero-toggle selected"><div class="hero-toggle-name">⚔️ Warrior</div><div class="hero-toggle-meta">Артур • Удар мечом (-45 HP)</div></button><button type="button" class="hero-toggle selected"><div class="hero-toggle-name">🔥 Mage</div><div class="hero-toggle-meta">Мерлин • Фаербол (-60 HP)</div></button><button type="button" class="hero-toggle"><div class="hero-toggle-name">🏹 Archer</div><div class="hero-toggle-meta">Робин • Выстрел из лука (-40 HP)</div></button><button type="button" class="hero-toggle selected"><div class="hero-toggle-name">💚 Healer</div><div class="hero-toggle-meta">Айша • Лечит отряд + свет (-15 HP)</div></button></div>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button type="button" class="btn btn-primary" id="btn-raid-run" data-i18n="raidRunBtn">⚔️ Запустить цикл: for (Hero h : party) h.useSuperPower()</button>
+        </div>
+
+        <div class="info-box" id="raid-status">Выбери героев в массив Hero[] party и запусти общий цикл атаки.</div>
+        <h3 data-i18n="raidLogTitle">Лог рейда в консоли IntelliJ IDEA:</h3>
+        <div class="console-box" id="raid-console">// Здесь появится лог выполнения цикла...</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task1Title">Практическое задание (Пара 17 — индивидуально)</h2>
+        <p data-i18n="task1Intro">Создай в IntelliJ IDEA (<code>Main.java</code>) программу «Рейд против Босса» и выполни СРС:</p>
+        <ul class="checklist" id="task1-list"><li>Создай базовый класс Hero с полем name и методом useSuperPower().</li><li>Создай 3 класса-наследника: Warrior, Mage и Healer (через extends Hero).</li><li>Переопредели в каждом из них метод useSuperPower() с аннотацией @Override.</li><li>В main создай массив Hero[] party = { new Warrior(...), new Mage(...), new Healer(...) } и запусти цикл for.</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 17 (Рейд против Босса)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-1">class Hero {
+    String name;
+    Hero(String name) { this.name = name; }
+    void useSuperPower() {
+        System.out.println(name + " атакует босса.");
+    }
+}
+
+class Warrior extends Hero {
+    Warrior(String name) { super(name); }
+    @Override
+    void useSuperPower() {
+        System.out.println("⚔️ Воин " + name + " наносит удар мечом (-45 HP)!");
+    }
+}
+
+class Mage extends Hero {
+    Mage(String name) { super(name); }
+    @Override
+    void useSuperPower() {
+        System.out.println("🔥 Маг " + name + " бросает фаербол (-60 HP)!");
+    }
+}
+
+class Healer extends Hero {
+    Healer(String name) { super(name); }
+    @Override
+    void useSuperPower() {
+        System.out.println("💚 Целитель " + name + " лечит отряд (+30 HP)!");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Hero[] party = {
+            new Warrior("Артур"),
+            new Mage("Мерлин"),
+            new Healer("Айша")
+        };
+        for (Hero h : party) {
+            h.useSuperPower();
+        }
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs1Title">СРС (Пара 17): Уведомления Notification</strong>
+          <span data-i18n="srs1Text">Напиши базовый класс <code>Notification</code> с методом <code>send()</code> и переопредели его через <code>@Override</code> в классах-наследниках <code>SmsNotification</code> и <code>TelegramNotification</code>. Вызови <code>send()</code> в массиве <code>Notification[]</code>.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PAIR 18 (OOP PRACTICUM: MINI SHOP) ==================== -->
+    <section id="tab-3" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim2Title">Тренажёр Пары 18: «Мини-симулятор магазина» (Item + Player + Shop)</h2>
+        <p class="muted" data-i18n="sim2Desc">Свяжи 3 класса в действии: покупай товары на витрине <code>Shop</code>, следи за кошельком <code>Player</code> и пополнением инвентаря! (+40 XP за первую успешную покупку)</p>
+
+        <div class="wallet-card">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="playerLbl">👤 Объект Player (имя и баланс кошелька):</div>
+            <div style="font-size:22px;font-weight:900;color:var(--indigo);margin-top:2px;">
+              <span id="shop-player-name">Алихан</span> • <span id="shop-balance" style="color:var(--emerald);font-family:monospace;">10 000 ₸</span>
+            </div>
+            <div class="inv-chips" id="shop-inv-chips"><span class="muted" style="font-size:13px;">Инвентарь пуст (slot = "Пусто")</span></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-emerald" id="btn-shop-topup" data-i18n="shopTopupBtn">➕ Пополнить +5 000 ₸</button>
+            <button type="button" class="btn btn-outline" id="btn-shop-reset" data-i18n="shopResetBtn">🔄 Сбросить магазин</button>
+          </div>
+        </div>
+
+        <h3 data-i18n="shopShelfTitle">Витрина Shop (массив объектов Item):</h3>
+        <div class="shop-grid" id="shop-grid"><div class="shop-item"><div><div style="font-weight:800;font-size:15px;">⚔️ Железный меч</div><div class="shop-price">3 500 ₸</div></div><button type="button" class="btn btn-primary" style="min-height:40px;padding:0 14px;">Купить</button></div><div class="shop-item"><div><div style="font-weight:800;font-size:15px;">🛡️ Щит рыцаря</div><div class="shop-price">4 000 ₸</div></div><button type="button" class="btn btn-primary" style="min-height:40px;padding:0 14px;">Купить</button></div><div class="shop-item"><div><div style="font-weight:800;font-size:15px;">🧪 Зелье здоровья</div><div class="shop-price">1 500 ₸</div></div><button type="button" class="btn btn-primary" style="min-height:40px;padding:0 14px;">Купить</button></div><div class="shop-item"><div><div style="font-weight:800;font-size:15px;">💻 Игровой ноутбук</div><div class="shop-price">12 000 ₸</div></div><button type="button" class="btn btn-primary" style="min-height:40px;padding:0 14px;">Купить</button></div></div>
+
+        <div class="info-box" id="shop-status"></div>
+        <h3 data-i18n="shopLogTitle">Лог взаимодействия объектов в консоли IntelliJ IDEA:</h3>
+        <div class="console-box" id="shop-console">// Нажми «Купить» на любом товаре...</div>
+
+        <h3 style="margin-top:18px;" data-i18n="umlTitle">Схема классов программы (подсказка для СРС):</h3>
+        <div class="grid-3">
+          <div class="uml-card">
+            <div class="uml-title">class Item</div>
+            <div class="uml-sec">String name<br>int price<br>──────────<br>Item(name, price)</div>
+          </div>
+          <div class="uml-card">
+            <div class="uml-title">class Player</div>
+            <div class="uml-sec">String name<br>int balance<br>String slot<br>──────────<br>showInfo()</div>
+          </div>
+          <div class="uml-card">
+            <div class="uml-title">class Shop</div>
+            <div class="uml-sec">String title<br>──────────<br>buy(Player p, Item i)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task2Title">Практическое задание (Пара 18 — индивидуально)</h2>
+        <p data-i18n="task2Intro">Собери в IntelliJ IDEA (<code>Main.java</code>) мини-симулятор магазина из трёх классов и выполни СРС:</p>
+        <ul class="checklist" id="task2-list"><li>Создай класс Item (поля name, price и конструктор).</li><li>Создай класс Player (поля name, balance, slot и метод showInfo()).</li><li>Создай класс Shop с методом buy(Player p, Item item), который проверяет баланс, списывает цену и кладёт предмет в slot.</li><li>В main проверь успешную покупку и попытку купить слишком дорогой товар.</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 18 (Item + Player + Shop)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-2" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-2">class Item {
+    String name;
+    int price;
+    Item(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+}
+
+class Player {
+    String name;
+    int balance;
+    String slot = "Пусто";
+
+    Player(String name, int balance) {
+        this.name = name;
+        this.balance = balance;
+    }
+    void showInfo() {
+        System.out.println(name + " | Баланс: " + balance + " ₸ | Слот: " + slot);
+    }
+}
+
+class Shop {
+    void buy(Player p, Item item) {
+        if (p.balance &gt;= item.price) {
+            p.balance -= item.price;
+            p.slot = item.name;
+            System.out.println("✅ Куплено: " + item.name + " за " + item.price + " ₸");
+        } else {
+            System.out.println("❌ Недостаточно средств на " + item.name);
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Player p = new Player("Алихан", 10000);
+        Item sword = new Item("Железный меч", 3500);
+        Shop shop = new Shop();
+
+        shop.buy(p, sword);
+        p.showInfo();
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs2Title">СРС (Пара 18): Схема классов для портфолио</strong>
+          <span data-i18n="srs2Text">Подготовь краткую схему классов своей программы (можно в тетради или в текстовом файле): выпиши для каждого класса (<code>Item</code>, <code>Player</code>, <code>Shop</code>) его поля и методы, а также укажи, какой класс с каким взаимодействует.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 10-QUESTION QUIZ ==================== -->
+    <section id="tab-4" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="quizTitle">Итоговый тест (10 вопросов • +10 XP за каждый верный ответ)</h2>
+        <p class="muted" data-i18n="quizDesc">Выбери по одному верному ответу в каждом из 10 вопросов и нажми «Проверить тест». Балл и полный разбор твоих ответов автоматически попадут во вкладку «5. Отчет и Сдача» и в скачиваемый файл отчёта!</p>
+
+        <div class="score-banner">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="quizScoreLbl">Результат теста:</div>
+            <div class="score-big" id="quiz-score-display">— / 10</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-grade-quiz" data-i18n="gradeQuizBtn">Проверить тест</button>
+            <button type="button" class="btn btn-outline" id="btn-reset-quiz" data-i18n="resetQuizBtn">Сбросить</button>
+          </div>
+        </div>
+
+        <div id="quiz-container"><div class="quiz-item"><div class="quiz-q">1. Что означает принцип полиморфизма в Java?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_0" value="0"><span>Одна и та же команда (метод) вызывает разное поведение у разных объектов</span></label><label class="quiz-opt"><input type="radio" name="q_0" value="1"><span>Запрет на создание более одного класса в проекте</span></label><label class="quiz-opt"><input type="radio" name="q_0" value="2"><span>Хранение только чисел в массиве</span></label><label class="quiz-opt"><input type="radio" name="q_0" value="3"><span>Удаление всех переменных после цикла</span></label></div></div><div class="quiz-item"><div class="quiz-q">2. Зачем писать аннотацию @Override над методом в дочернем классе?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_1" value="0"><span>Чтобы удалить родительский класс</span></label><label class="quiz-opt"><input type="radio" name="q_1" value="1"><span>Чтобы компилятор проверил, что мы точно переопределяем метод родителя без опечаток</span></label><label class="quiz-opt"><input type="radio" name="q_1" value="2"><span>Чтобы ускорить интернет-соединение</span></label><label class="quiz-opt"><input type="radio" name="q_1" value="3"><span>Чтобы сделать переменную закрытой (private)</span></label></div></div><div class="quiz-item"><div class="quiz-q">3. Почему в массив Hero[] party можно положить объекты Warrior, Mage и Healer?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_2" value="0"><span>Потому что массив принимает вообще любые типы без правил</span></label><label class="quiz-opt"><input type="radio" name="q_2" value="1"><span>Потому что у них одинаковый размер файла</span></label><label class="quiz-opt"><input type="radio" name="q_2" value="2"><span>Потому что все эти классы наследуются от Hero (extends Hero)</span></label><label class="quiz-opt"><input type="radio" name="q_2" value="3"><span>Потому что в Java нет проверки типов</span></label></div></div><div class="quiz-item"><div class="quiz-q">4. Какая жизненная аналогия лучше всего объясняет полиморфизм?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_3" value="0"><span>Пустая коробка без крышки</span></label><label class="quiz-opt"><input type="radio" name="q_3" value="1"><span>Один калькулятор без кнопок</span></label><label class="quiz-opt"><input type="radio" name="q_3" value="2"><span>Лист бумаги с текстом</span></label><label class="quiz-opt"><input type="radio" name="q_3" value="3"><span>Кнопка «Воспроизвести» или команда «Голос!»: команда одна, а звук у всех разный</span></label></div></div><div class="quiz-item"><div class="quiz-q">5. Что произойдёт, если при переопределении метода допустить опечатку в его имени и НЕ написать @Override?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_4" value="0"><span>Java создаст отдельный новый метод, и при вызове через Hero[] сработает старый метод родителя</span></label><label class="quiz-opt"><input type="radio" name="q_4" value="1"><span>Java сама исправит опечатку</span></label><label class="quiz-opt"><input type="radio" name="q_4" value="2"><span>Компьютер выключится</span></label><label class="quiz-opt"><input type="radio" name="q_4" value="3"><span>Удалятся все остальные классы</span></label></div></div><div class="quiz-item"><div class="quiz-q">6. В задании СРС для Notification: как правильно объявить класс TelegramNotification?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_5" value="0"><span>class TelegramNotification implements String</span></label><label class="quiz-opt"><input type="radio" name="q_5" value="1"><span>class TelegramNotification extends Notification</span></label><label class="quiz-opt"><input type="radio" name="q_5" value="2"><span>class Notification extends TelegramNotification</span></label><label class="quiz-opt"><input type="radio" name="q_5" value="3"><span>void TelegramNotification()</span></label></div></div><div class="quiz-item"><div class="quiz-q">7. В мини-симуляторе магазина (Пара 18) за что отвечает класс Item?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_6" value="0"><span>За запуск цикла for в main</span></label><label class="quiz-opt"><input type="radio" name="q_6" value="1"><span>За хранение баланса игрока</span></label><label class="quiz-opt"><input type="radio" name="q_6" value="2"><span>За описание самого товара (его название и цену)</span></label><label class="quiz-opt"><input type="radio" name="q_6" value="3"><span>За рисование кнопок браузера</span></label></div></div><div class="quiz-item"><div class="quiz-q">8. Какую проверку обязательно нужно сделать в методе shop.buy(Player p, Item item)?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_7" value="0"><span>if (p.balance &lt; 0)</span></label><label class="quiz-opt"><input type="radio" name="q_7" value="1"><span>if (item.price == 0)</span></label><label class="quiz-opt"><input type="radio" name="q_7" value="2"><span>if (p.name.equals(item.name))</span></label><label class="quiz-opt"><input type="radio" name="q_7" value="3"><span>if (p.balance &gt;= item.price)</span></label></div></div><div class="quiz-item"><div class="quiz-q">9. Что происходит с объектом Player после успешной покупки товара в Shop?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_8" value="0"><span>Баланс уменьшается на цену товара, а название товара записывается в слот игрока</span></label><label class="quiz-opt"><input type="radio" name="q_8" value="1"><span>Баланс увеличивается на цену товара</span></label><label class="quiz-opt"><input type="radio" name="q_8" value="2"><span>Объект Player полностью удаляется из памяти</span></label><label class="quiz-opt"><input type="radio" name="q_8" value="3"><span>Ничего не меняется</span></label></div></div><div class="quiz-item"><div class="quiz-q">10. Что обычно указывают в краткой схеме классов (СРС Пары 18)?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_9" value="0"><span>Только цвет экрана IntelliJ IDEA</span></label><label class="quiz-opt"><input type="radio" name="q_9" value="1"><span>Имя каждого класса, его поля (данные) и методы (действия)</span></label><label class="quiz-opt"><input type="radio" name="q_9" value="2"><span>Пароль от компьютера</span></label><label class="quiz-opt"><input type="radio" name="q_9" value="3"><span>Список всех установленных игр</span></label></div></div></div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button type="button" class="btn btn-emerald" id="btn-grade-quiz-bottom" data-i18n="gradeQuizBtn">Проверить тест</button>
+          <button type="button" class="btn btn-outline" id="btn-go-report" data-i18n="goReportBtn">Перейти к отчёту →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: REPORT WITH FULL QUIZ RESULTS ==================== -->
+    <section id="tab-5" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="repTitle">Отчёт по лабораторной работе (Пары 17–18)</h2>
+        <p class="muted" data-i18n="repDesc">Введи ФИО и группу. Балл, уровень XP и полный список твоих ответов на тест из 10 вопросов автоматически включаются в скачиваемый отчёт и печать.</p>
+
+        <div class="grid-2">
+          <div class="form-row">
+            <label for="rep-fio" data-i18n="repFioLbl">ФИО студента:</label>
+            <input type="text" id="rep-fio" placeholder="Иванов Иван Иванович">
+          </div>
+          <div class="form-row">
+            <label for="rep-group" data-i18n="repGroupLbl">Группа:</label>
+            <input type="text" id="rep-group" placeholder="ИС-21">
+          </div>
+        </div>
+
+        <div class="score-banner" style="margin-top:6px;">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="repScoreLbl">Балл за итоговый тест и ранг:</div>
+            <div class="score-big" id="rep-score-val">Не пройден (0 / 10)</div>
+            <div class="muted" style="font-size:13.5px;font-weight:600;margin-top:2px;" id="rep-xp-summary">90 / 250 XP • Уровень 2 • Мастер @Override</div>
+          </div>
+          <span class="badge-pill emerald" id="rep-percent-badge">0%</span>
+        </div>
+
+        <div class="btn-row no-print" style="margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="btn-copy-report" data-i18n="repCopyBtn">📋 Скопировать текст (iOS / Android)</button>
+          <button type="button" class="btn btn-emerald" id="btn-dl-report" data-i18n="repDlBtn">⬇ Скачать отчёт с тестом (.html)</button>
+          <button type="button" class="btn btn-violet" id="btn-print-report" data-i18n="repPrintBtn">🖨 Печать / PDF</button>
+        </div>
+
+        <h3 style="margin-top:20px;" data-i18n="repQuizPreviewTitle">📋 Пройденный тест в отчёте (10 вопросов):</h3>
+        <div id="rep-quiz-preview" class="rep-quiz-list"><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">1. Что означает принцип полиморфизма в Java?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Одна и та же команда (метод) вызывает разное поведение у разных объектов</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">2. Зачем писать аннотацию @Override над методом в дочернем классе?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Чтобы компилятор проверил, что мы точно переопределяем метод родителя без опечаток</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">3. Почему в массив Hero[] party можно положить объекты Warrior, Mage и Healer?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Потому что все эти классы наследуются от Hero (extends Hero)</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">4. Какая жизненная аналогия лучше всего объясняет полиморфизм?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Кнопка «Воспроизвести» или команда «Голос!»: команда одна, а звук у всех разный</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">5. Что произойдёт, если при переопределении метода допустить опечатку в его имени и НЕ написать @Override?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Java создаст отдельный новый метод, и при вызове через Hero[] сработает старый метод родителя</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">6. В задании СРС для Notification: как правильно объявить класс TelegramNotification?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>class TelegramNotification extends Notification</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">7. В мини-симуляторе магазина (Пара 18) за что отвечает класс Item?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>За описание самого товара (его название и цену)</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">8. Какую проверку обязательно нужно сделать в методе shop.buy(Player p, Item item)?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>if (p.balance &gt;= item.price)</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">9. Что происходит с объектом Player после успешной покупки товара в Shop?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Баланс уменьшается на цену товара, а название товара записывается в слот игрока</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">10. Что обычно указывают в краткой схеме классов (СРС Пары 18)?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Имя каждого класса, его поля (данные) и методы (действия)</div></div></div>
+
+        <div class="info-box amber no-print" style="margin-top:18px;">
+          <strong data-i18n="iosTitle">Памятка для iPhone Safari (сдача отчёта)</strong>
+          <span data-i18n="iosText">1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скачать отчёт с тестом (.html)» или «Скопировать текст» и отправь преподавателю; для PDF нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="portal-script">
+  (function() {
+    "use strict";
+
+    function safeGet(key, fallback) {
+      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    var currentLang = safeGet("java_lab_lang", "ru");
+    if (currentLang !== "ru" && currentLang !== "kz") currentLang = "ru";
+    var currentTheme = safeGet("java_lab_theme", "light");
+    if (currentTheme !== "light" && currentTheme !== "dark") currentTheme = "light";
+
+    /* ===================== GAMIFICATION STATE ===================== */
+    var game = {
+      factsClaimed: {},
+      stepperDone: false,
+      raidDone: false,
+      shopDone: false,
+      quizXp: 0
+    };
+
+    try {
+      var savedGame = JSON.parse(safeGet("java_lab_17_18_xp", "null"));
+      if (savedGame && typeof savedGame === "object") {
+        game.factsClaimed = savedGame.factsClaimed || {};
+        game.stepperDone = !!savedGame.stepperDone;
+        game.raidDone = !!savedGame.raidDone;
+        game.shopDone = !!savedGame.shopDone;
+        game.quizXp = Number(savedGame.quizXp) || 0;
+      }
+    } catch (e) {}
+
+    function saveGame() {
+      safeSet("java_lab_17_18_xp", JSON.stringify(game));
+    }
+
+    function calcXp() {
+      var factCount = Object.keys(game.factsClaimed).length;
+      var xp = factCount * 10
+        + (game.stepperDone ? 20 : 0)
+        + (game.raidDone ? 30 : 0)
+        + (game.shopDone ? 40 : 0)
+        + game.quizXp;
+      return Math.min(250, xp);
+    }
+
+    function getRankName(xp, lang) {
+      if (lang === "kz") {
+        if (xp >= 210) return "4-деңгей • Java сәулетшісі";
+        if (xp >= 140) return "3-деңгей • Рейд батыры";
+        if (xp >= 70) return "2-деңгей • @Override шебері";
+        return "1-деңгей • ООП жаңадан бастаушысы";
+      }
+      if (xp >= 210) return "Уровень 4 • Архитектор Java";
+      if (xp >= 140) return "Уровень 3 • Герой Рейда";
+      if (xp >= 70) return "Уровень 2 • Мастер @Override";
+      return "Уровень 1 • Новичок ООП";
+    }
+
+    function updateGamificationUI() {
+      var xp = calcXp();
+      var rank = getRankName(xp, currentLang);
+      document.getElementById("xp-rank-txt").textContent = rank;
+      document.getElementById("xp-pts-txt").textContent = xp + " / 250 XP";
+      document.getElementById("xp-bar-fill").style.width = Math.round((xp / 250) * 100) + "%";
+
+      var factsAll = Object.keys(game.factsClaimed).length >= 6;
+      document.getElementById("ach-facts").classList.toggle("unlocked", factsAll);
+      document.getElementById("ach-raid").classList.toggle("unlocked", game.raidDone);
+      document.getElementById("ach-shop").classList.toggle("unlocked", game.shopDone);
+      document.getElementById("ach-quiz").classList.toggle("unlocked", game.quizXp >= 60);
+
+      var repXp = document.getElementById("rep-xp-summary");
+      if (repXp) repXp.textContent = xp + " / 250 XP • " + rank;
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, 2500);
+    }
+
+    /* ===================== TRANSLATIONS ===================== */
+    var I18N = {
+      ru: {
+        backLabs: "← Все лабы",
+        labBadge: "Пары 17–18 • Java ООП",
+        levelBadge: "Базовый уровень",
+        downloadHtml: "⬇ Скачать .html",
+        heroTitle: "Пары 17–18: Полиморфизм (@Override) и Практикум по ООП (Магазин / RPG-Арена)",
+        heroDesc: "Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main). Соберём рейд героев с переопределением методов @Override, свяжем классы Item, Player и Shop в мини-магазине, откроем 6 карточек фактов за XP и пройдём тест из 10 вопросов.",
+        heroTagXp: "🎮 Геймификация XP",
+        achFacts: "💡 Знаток фактов",
+        achRaid: "⚔️ Мастер @Override",
+        achShop: "🛒 Архитектор ООП",
+        achQuiz: "🏆 Тест пройден",
+        tab1: "1. Полная лекция",
+        tab2: "2. Пара 17",
+        tab3: "3. Пара 18",
+        tab4: "4. Итоговый тест (10)",
+        tab5: "5. Отчет и Сдача",
+        lecTitle: "Финал ООП: Полиморфизм и связывание классов в одну программу",
+        lecIntro: "Когда мы уже умеем создавать классы, прятать поля через <code>private</code> и наследовать через <code>extends</code>, остаются два главных навыка: научить разные классы по-разному реагировать на одну и ту же команду и соединять 2–3 класса в живую программу.",
+        an1Title: "Аналогия 1 (Пара 17): Кнопка «Воспроизвести» и голоса животных",
+        an1Text: "Команда <code>makeSound()</code> или <code>useSuperPower()</code> называется одинаково для всех, но каждый объект выполняет её по-своему: Воин бьёт мечом, Маг кидает фаербол, а Целитель лечит отряд. Одна кнопка — разное поведение!",
+        an2Title: "Аналогия 2 (Пара 18): Конструктор LEGO из 3 классов",
+        an2Text: "В реальной программе классы дружат и общаются друг с другом: <code>Item</code> хранит название и цену товара, <code>Player</code> держит кошелёк и слот инвентаря, а <code>Shop</code> проверяет баланс и передаёт покупку игроку.",
+        factsTitle: "Интересные факты о полиморфизме и ООП (нажми на карточки — по +10 XP)",
+        factsSub: "Открой все 6 карточек, чтобы получить +60 XP и разблокировать достижение «Знаток фактов».",
+        codeLecTitle: "Базовый пример для IntelliJ IDEA (Main.java)",
+        codeLecDesc: "Обрати внимание: массив <code>Hero[] party</code> хранит сразу разные классы-наследники, а в цикле <code>for</code> мы вызываем один метод <code>useSuperPower()</code>.",
+        copyBtn: "Копировать",
+        copiedToast: "Код скопирован!",
+        mistakesTitle: "Частые ошибки новичков",
+        m1Title: "Ошибка 1: Опечатка в методе без @Override",
+        m1Text: "Если написать <code>useSuperPover()</code> без <code>@Override</code>, Java не заметит ошибку — просто создаст новый метод, а полиморфизм не сработает. Всегда пиши <code>@Override</code>!",
+        m2Title: "Ошибка 2: Разные параметры при переопределении",
+        m2Text: "У переопределённого метода должны точно совпадать имя, тип возврата и параметры с методом родителя.",
+        m3Title: "Ошибка 3: Забыть extends Hero",
+        m3Text: "Положить объект <code>Mage</code> в массив <code>Hero[] party</code> можно только тогда, когда <code>class Mage extends Hero</code>.",
+        m4Title: "Ошибка 4: Покупка без проверки баланса",
+        m4Text: "В магазине (Пара 18) всегда проверяй <code>if (player.balance &gt;= item.price)</code>, иначе игрок сможет купить товар в долг с отрицательным счётом.",
+        stepperTitle: "Интерактивный степпер: как работает полиморфный цикл Hero[]",
+        stepperDesc: "Нажимай «Шаг вперёд», чтобы увидеть, как Java сама определяет, чей именно метод <code>useSuperPower()</code> запустить на каждом шаге цикла (+20 XP в конце).",
+        stIdxLbl: "Индекс i",
+        stTypeLbl: "Реальный объект",
+        stMethodLbl: "Вызов метода",
+        stOutLbl: "Результат",
+        stepPrev: "← Назад",
+        stepNext: "Шаг вперёд →",
+        stepReset: "Сброс",
+        sim1Title: "Тренажёр Пары 17: «Рейд против Босса» (Hero[] + @Override)",
+        sim1Desc: "Выбери героев в массив <code>Hero[] party</code> и нажми «Запустить цикл useSuperPower()». Смотри, как одна и та же команда в цикле вызывает разные суперсилы! (+30 XP)",
+        bossName: "🐉 Босс: Огненный Дракон",
+        bossResetBtn: "🔄 Восстановить Босса",
+        raidRunBtn: "⚔️ Запустить цикл: for (Hero h : party) h.useSuperPower()",
+        raidLogTitle: "Лог рейда в консоли IntelliJ IDEA:",
+        task1Title: "Практическое задание (Пара 17 — индивидуально)",
+        task1Intro: "Создай в IntelliJ IDEA (<code>Main.java</code>) программу «Рейд против Босса» и выполни СРС:",
+        srs1Title: "СРС (Пара 17): Уведомления Notification",
+        srs1Text: "Напиши базовый класс <code>Notification</code> с методом <code>send()</code> и переопредели его через <code>@Override</code> в классах-наследниках <code>SmsNotification</code> и <code>TelegramNotification</code>. Вызови <code>send()</code> в массиве <code>Notification[]</code>.",
+        sim2Title: "Тренажёр Пары 18: «Мини-симулятор магазина» (Item + Player + Shop)",
+        sim2Desc: "Свяжи 3 класса в действии: покупай товары на витрине <code>Shop</code>, следи за кошельком <code>Player</code> и пополнением инвентаря! (+40 XP за первую успешную покупку)",
+        playerLbl: "👤 Объект Player (имя и баланс кошелька):",
+        shopTopupBtn: "➕ Пополнить +5 000 ₸",
+        shopResetBtn: "🔄 Сбросить магазин",
+        shopShelfTitle: "Витрина Shop (массив объектов Item):",
+        shopLogTitle: "Лог взаимодействия объектов в консоли IntelliJ IDEA:",
+        umlTitle: "Схема классов программы (подсказка для СРС):",
+        task2Title: "Практическое задание (Пара 18 — индивидуально)",
+        task2Intro: "Собери в IntelliJ IDEA (<code>Main.java</code>) мини-симулятор магазина из трёх классов и выполни СРС:",
+        srs2Title: "СРС (Пара 18): Схема классов для портфолио",
+        srs2Text: "Подготовь краткую схему классов своей программы (можно в тетради или в текстовом файле): выпиши для каждого класса (<code>Item</code>, <code>Player</code>, <code>Shop</code>) его поля и методы, а также укажи, какой класс с каким взаимодействует.",
+        quizTitle: "Итоговый тест (10 вопросов • +10 XP за каждый верный ответ)",
+        quizDesc: "Выбери по одному верному ответу в каждом из 10 вопросов и нажми «Проверить тест». Балл и полный разбор твоих ответов автоматически попадут во вкладку «5. Отчет и Сдача» и в скачиваемый файл отчёта!",
+        quizScoreLbl: "Результат теста:",
+        gradeQuizBtn: "Проверить тест",
+        resetQuizBtn: "Сбросить",
+        goReportBtn: "Перейти к отчёту →",
+        repTitle: "Отчёт по лабораторной работе (Пары 17–18)",
+        repDesc: "Введи ФИО и группу. Балл, уровень XP и полный список твоих ответов на тест из 10 вопросов автоматически включаются в скачиваемый отчёт и печать.",
+        repFioLbl: "ФИО студента:",
+        repGroupLbl: "Группа:",
+        repScoreLbl: "Балл за итоговый тест и ранг:",
+        repCopyBtn: "📋 Скопировать текст (iOS / Android)",
+        repDlBtn: "⬇ Скачать отчёт с тестом (.html)",
+        repPrintBtn: "🖨 Печать / PDF",
+        repQuizPreviewTitle: "📋 Пройденный тест в отчёте (10 вопросов):",
+        iosTitle: "Памятка для iPhone Safari (сдача отчёта)",
+        iosText: "1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скачать отчёт с тестом (.html)» или «Скопировать текст» и отправь преподавателю; для PDF нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».",
+        factHint: "Нажми, чтобы открыть факт (+10 XP)",
+        factDone: "Открыто ✓"
+      },
+      kz: {
+        backLabs: "← Барлық лабтар",
+        labBadge: "17–18 жұп • Java ООП",
+        levelBadge: "Базалық деңгей",
+        downloadHtml: "⬇ .html жүктеу",
+        heroTitle: "17–18 жұптар: Полиморфизм (@Override) және ООП практикумы (Дүкен / RPG-Арена)",
+        heroDesc: "IntelliJ IDEA-дағы жеке зертханалық жұмыс (public class Main). @Override арқылы батырлар рейдін құрамыз, Item, Player және Shop кластарын шағын дүкенде байланыстырамыз, XP үшін 6 факт картасын ашамыз және 10 сұрақтық тест тапсырамыз.",
+        heroTagXp: "🎮 XP геймификациясы",
+        achFacts: "💡 Факт білгірі",
+        achRaid: "⚔️ @Override шебері",
+        achShop: "🛒 ООП сәулетшісі",
+        achQuiz: "🏆 Тест тапсырылды",
+        tab1: "1. Толық дәріс",
+        tab2: "2. 17-жұп",
+        tab3: "3. 18-жұп",
+        tab4: "4. Қорытынды тест (10)",
+        tab5: "5. Есеп және Тапсыру",
+        lecTitle: "ООП финалы: Полиморфизм және кластарды бір бағдарламаға біріктіру",
+        lecIntro: "Кластар құруды, <code>private</code> арқылы өрістерді жасыруды және <code>extends</code> арқылы мұрагерлікті меңгерген соң екі басты дағды қалады: бір командаға әртүрлі жауап беру және 2–3 класты бір бағдарламада байланыстыру.",
+        an1Title: "1-аналогия (17-жұп): Плеердегі «Ойнату» батырмасы және жануарлар дауысы",
+        an1Text: "<code>makeSound()</code> немесе <code>useSuperPower()</code> командасы бәріне бірдей аталады, бірақ әр объект оны өзінше орындайды: Жауынгер қылышпен ұрады, Сиқыршы от шарын атады, ал Емші топты емдейді. Бір батырма — әртүрлі әрекет!",
+        an2Title: "2-аналогия (18-жұп): 3 кластан тұратын LEGO конструкторы",
+        an2Text: "Нақты бағдарламада кластар бір-бірімен байланысады: <code>Item</code> тауардың атауы мен бағасын сақтайды, <code>Player</code> әмиян мен сөмкені ұстайды, ал <code>Shop</code> балансты тексеріп тауарды сатады.",
+        factsTitle: "Полиморфизм және ООП туралы қызықты фактілер (картаны бас — +10 XP)",
+        factsSub: "+60 XP алу және «Факт білгірі» белгісін ашу үшін барлық 6 картаны аш.",
+        codeLecTitle: "IntelliJ IDEA үшін базалық мысал (Main.java)",
+        codeLecDesc: "Назар аудар: <code>Hero[] party</code> массиві әртүрлі мұрагер-кластарды бірге сақтайды, ал <code>for</code> циклінде бір ғана <code>useSuperPower()</code> әдісі шақырылады.",
+        copyBtn: "Көшіру",
+        copiedToast: "Код көшірілді!",
+        mistakesTitle: "Жаңадан бастаушылардың жиі қателері",
+        m1Title: "1-қате: @Override жазбай әдіс атауынан қателесу",
+        m1Text: "Егер <code>@Override</code> жазбай <code>useSuperPover()</code> деп қате жазсаң, Java оны байқамайды да, полиморфизм жұмыс істемейді. Әрдайым <code>@Override</code> жаз!",
+        m2Title: "2-қате: Қайта анықтауда параметрлерді өзгертіп жіберу",
+        m2Text: "Қайта анықталған әдістің атауы, қайтаратын типі және параметрлері ата-ана класпен дәл сәйкес болуы керек.",
+        m3Title: "3-қате: extends Hero жазуды ұмыту",
+        m3Text: "<code>Mage</code> объектісін <code>Hero[] party</code> массивіне тек <code>class Mage extends Hero</code> болғанда ғана салуға болады.",
+        m4Title: "4-қате: Балансты тексермей сатып алу",
+        m4Text: "Дүкенде (18-жұп) әрдайым <code>if (player.balance &gt;= item.price)</code> тексер, әйтпесе ойыншы теріс балансқа кіріп кетеді.",
+        stepperTitle: "Интерактивті степпер: Hero[] полиморфты циклі қалай жұмыс істейді",
+        stepperDesc: "«Алға қадам» батырмасын басып, Java әр қадамда қай батырдың <code>useSuperPower()</code> әдісін таңдайтынын көр (+20 XP соңында).",
+        stIdxLbl: "Индекс i",
+        stTypeLbl: "Нақты объект",
+        stMethodLbl: "Шақырылған әдіс",
+        stOutLbl: "Нәтиже",
+        stepPrev: "← Артқа",
+        stepNext: "Алға қадам →",
+        stepReset: "Қалпына келтіру",
+        sim1Title: "17-жұп тренажёры: «Боссқа қарсы рейд» (Hero[] + @Override)",
+        sim1Desc: "<code>Hero[] party</code> массивіне батырларды таңдап, «useSuperPower() циклін іске қосу» батырмасын бас. Бір команда әртүрлі суперкүшті оятады! (+30 XP)",
+        bossName: "🐉 Босс: Отты Айдаһар",
+        bossResetBtn: "🔄 Боссты қалпына келтіру",
+        raidRunBtn: "⚔️ Циклді іске қосу: for (Hero h : party) h.useSuperPower()",
+        raidLogTitle: "IntelliJ IDEA консоліндегі рейд логы:",
+        task1Title: "Практикалық тапсырма (17-жұп — жеке орындау)",
+        task1Intro: "IntelliJ IDEA-да (<code>Main.java</code>) «Боссқа қарсы рейд» бағдарламасын жаз және БӨЖ орында:",
+        srs1Title: "БӨЖ (17-жұп): Notification хабарламалары",
+        srs1Text: "<code>send()</code> әдісі бар <code>Notification</code> базалық класын жаз және оны <code>SmsNotification</code> мен <code>TelegramNotification</code> кластарында <code>@Override</code> арқылы қайта анықта.",
+        sim2Title: "18-жұп тренажёры: «Шағын дүкен симуляторы» (Item + Player + Shop)",
+        sim2Desc: "3 класты іс жүзінде байланыстыр: <code>Shop</code> витринасынан тауар сатып ал, <code>Player</code> әмияны мен сөмкесін бақыла! (алғашқы сатып алуға +40 XP)",
+        playerLbl: "👤 Player объектісі (аты және әмиян балансы):",
+        shopTopupBtn: "➕ Толықтыру +5 000 ₸",
+        shopResetBtn: "🔄 Дүкенді қалпына келтіру",
+        shopShelfTitle: "Shop витринасы (Item объектілері массиві):",
+        shopLogTitle: "IntelliJ IDEA консоліндегі объектілер байланысы логы:",
+        umlTitle: "Бағдарламаның класс схемасы (БӨЖ-ге көмек):",
+        task2Title: "Практикалық тапсырма (18-жұп — жеке орындау)",
+        task2Intro: "IntelliJ IDEA-да (<code>Main.java</code>) үш кластан тұратын шағын дүкен симуляторын құрастыр және БӨЖ орында:",
+        srs2Title: "БӨЖ (18-жұп): Портфолиоға арналған класс схемасы",
+        srs2Text: "Өз бағдарламаңның қысқаша класс схемасын дайында (дәптерге немесе мәтіндік файлға): <code>Item</code>, <code>Player</code>, <code>Shop</code> кластарының өрістері мен әдістерін жазып шық.",
+        quizTitle: "Қорытынды тест (10 сұрақ • әр дұрыс жауапқа +10 XP)",
+        quizDesc: "10 сұрақтың әрқайсысынан бір дұрыс жауап таңдап, «Тестті тексеру» батырмасын бас. Ұпай мен жауаптарыңның толық талдауы «5. Есеп және Тапсыру» бөліміне автоматты түрде түседі!",
+        quizScoreLbl: "Тест нәтижесі:",
+        gradeQuizBtn: "Тестті тексеру",
+        resetQuizBtn: "Тазалау",
+        goReportBtn: "Есепке өту →",
+        repTitle: "Зертханалық жұмыс есебі (17–18 жұптар)",
+        repDesc: "Аты-жөніңді және тобыңды енгіз. Ұпай, XP деңгейі және 10 сұрақтық тесттің толық жауаптары жүктелетін есепке автоматты түрде қосылады.",
+        repFioLbl: "Студенттің аты-жөні:",
+        repGroupLbl: "Тобы:",
+        repScoreLbl: "Қорытынды тест ұпайы және дәреже:",
+        repCopyBtn: "📋 Мәтінді көшіру (iOS / Android)",
+        repDlBtn: "⬇ Тестпен бірге есепті жүктеу (.html)",
+        repPrintBtn: "🖨 Басып шығару / PDF",
+        repQuizPreviewTitle: "📋 Есептегі тапсырылған тест (10 сұрақ):",
+        iosTitle: "iPhone Safari жаднамасы (есепті тапсыру)",
+        iosText: "1) 4-бөлімде тестті тапсыр. 2) Аты-жөнің мен тобыңды жаз. 3) «Тестпен бірге есепті жүктеу (.html)» немесе «Мәтінді көшіру» батырмасын басып оқытушыға жібер; PDF үшін «Басып шығару / PDF» → алдын ала қарауды екі саусақпен үлкейт → «Бөлісу» → «Файлдарға сақтау».",
+        factHint: "Фактіні ашу үшін бас (+10 XP)",
+        factDone: "Ашылды ✓"
+      }
+    };
+
+    /* ===================== 6 FACT CARDS ===================== */
+    var FACTS = [
+      {
+        id: "f1", icon: "🎭",
+        title: { ru: "«Много форм» с греческого", kz: "Грек тілінен «көп пішін»" },
+        body: {
+          ru: "Слово «полиморфизм» буквально означает «много форм». В Java это значит, что один и тот же метод (например, attack()) принимает разные формы в зависимости от того, какой объект его вызвал.",
+          kz: "«Полиморфизм» сөзі тура мағынасында «көп пішін» дегенді білдіреді. Java-да бір әдіс (мысалы, attack()) қай объект шақырғанына қарай әртүрлі орындалады."
+        }
+      },
+      {
+        id: "f2", icon: "🛡️",
+        title: { ru: "@Override — твой личный охранник", kz: "@Override — жеке қорғаушың" },
+        body: {
+          ru: "Аннотация @Override заставляет компилятор проверить: а точно ли у родителя есть такой метод? Если ты случайно ошибся в одной букве, IntelliJ IDEA сразу спасёт тебя красным подчёркиванием.",
+          kz: "@Override аннотациясы компиляторға ата-ана класта дәл сондай әдіс бар-жоғын тексертеді. Бір әріптен қателессең, IntelliJ IDEA бірден қызылмен ескертеді."
+        }
+      },
+      {
+        id: "f3", icon: "📦",
+        title: { ru: "Один массив Hero[] для всех", kz: "Барлығына ортақ Hero[] массиві" },
+        body: {
+          ru: "Обычный массив хранит только один тип, но благодаря наследованию в Hero[] можно положить и Warrior, и Mage, и Healer — потому что каждый из них «является Hero» (связь IS-A).",
+          kz: "Қарапайым массив тек бір типті сақтайды, бірақ мұрагерлік арқасында Hero[] ішіне Warrior, Mage және Healer бәрін бірге салуға болады — өйткені бәрі де Hero."
+        }
+      },
+      {
+        id: "f4", icon: "⚡",
+        title: { ru: "Смерть длинным if / else", kz: "Ұзын if / else-тен құтылу" },
+        body: {
+          ru: "Без полиморфизма пришлось бы писать десятки проверок if (type.equals(\"Mage\"))... С полиморфизмом достаточно одной строчки h.useSuperPower() в цикле — даже если героев станет 50!",
+          kz: "Полиморфизмсіз ондаған if (type.equals(\"Mage\")) тексерулерін жазуға тура келер еді. Полиморфизммен циклде бір ғана h.useSuperPower() жолы жеткілікті!"
+        }
+      },
+      {
+        id: "f5", icon: "🧩",
+        title: { ru: "Объект внутри объекта", kz: "Объектінің ішіндегі объект" },
+        body: {
+          ru: "В Паре 18 метод shop.buy(player, item) принимает сразу два других объекта как параметры! Так в ООП программы строятся из маленьких независимых «кирпичиков».",
+          kz: "18-жұпта shop.buy(player, item) әдісі параметр ретінде бірден екі басқа объектіні қабылдайды! ООП-да үлкен бағдарламалар осылай шағын «кірпіштерден» құралады."
+        }
+      },
+      {
+        id: "f6", icon: "🗺️",
+        title: { ru: "Схема классов до написания кода", kz: "Код жазбас бұрын класс схемасы" },
+        body: {
+          ru: "Профессионалы сначала рисуют простую карточку каждого класса (Имя → Поля → Методы). Потратив 5 минут на схему из 3 классов, ты экономишь час на исправлении путаницы в коде.",
+          kz: "Кәсіби бағдарламашылар алдымен әр кластың қарапайым картасын (Атауы → Өрістері → Әдістері) сызады. 5 минуттық схема кодтағы шатасудан сақтайды."
+        }
+      }
+    ];
+
+    function renderFacts() {
+      var grid = document.getElementById("fact-grid");
+      grid.innerHTML = "";
+      FACTS.forEach(function(f) {
+        var opened = !!game.factsClaimed[f.id];
+        var card = document.createElement("div");
+        card.className = "fact-card" + (opened ? " opened" : "");
+        card.innerHTML =
+          '<div class="fact-head">' +
+            '<span class="fact-icon">' + f.icon + '</span>' +
+            '<span class="fact-xp">' + (opened ? I18N[currentLang].factDone : "+10 XP") + '</span>' +
+          '</div>' +
+          '<div class="fact-title">' + f.title[currentLang] + '</div>' +
+          '<div class="fact-hint">' + I18N[currentLang].factHint + '</div>' +
+          '<div class="fact-body">' + f.body[currentLang] + '</div>';
+        card.addEventListener("click", function() {
+          if (!game.factsClaimed[f.id]) {
+            game.factsClaimed[f.id] = true;
+            saveGame();
+            updateGamificationUI();
+            showToast("+10 XP! " + f.title[currentLang]);
+          }
+          renderFacts();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    /* ===================== CODE SNIPPETS ===================== */
+    var CODE_LEC =
+      'class Hero {\n' +
+      '    String name;\n' +
+      '    Hero(String name) { this.name = name; }\n' +
+      '    void useSuperPower() {\n' +
+      '        System.out.println(name + " использует базовую атаку!");\n' +
+      '    }\n' +
+      '}\n\n' +
+      'class Warrior extends Hero {\n' +
+      '    Warrior(String name) { super(name); }\n' +
+      '    @Override\n' +
+      '    void useSuperPower() {\n' +
+      '        System.out.println(name + " бьёт мечом (-45 HP)!");\n' +
+      '    }\n' +
+      '}\n\n' +
+      'class Mage extends Hero {\n' +
+      '    Mage(String name) { super(name); }\n' +
+      '    @Override\n' +
+      '    void useSuperPower() {\n' +
+      '        System.out.println(name + " кидает фаербол (-60 HP)!");\n' +
+      '    }\n' +
+      '}\n\n' +
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        Hero[] party = { new Warrior("Артур"), new Mage("Мерлин") };\n' +
+      '        for (Hero h : party) {\n' +
+      '            h.useSuperPower(); // Одна команда — разное поведение!\n' +
+      '        }\n' +
+      '    }\n' +
+      '}';
+
+    var CODE_TASK_1 =
+      'class Hero {\n' +
+      '    String name;\n' +
+      '    Hero(String name) { this.name = name; }\n' +
+      '    void useSuperPower() {\n' +
+      '        System.out.println(name + " атакует босса.");\n' +
+      '    }\n' +
+      '}\n\n' +
+      'class Warrior extends Hero {\n' +
+      '    Warrior(String name) { super(name); }\n' +
+      '    @Override\n' +
+      '    void useSuperPower() {\n' +
+      '        System.out.println("⚔️ Воин " + name + " наносит удар мечом (-45 HP)!");\n' +
+      '    }\n' +
+      '}\n\n' +
+      'class Mage extends Hero {\n' +
+      '    Mage(String name) { super(name); }\n' +
+      '    @Override\n' +
+      '    void useSuperPower() {\n' +
+      '        System.out.println("🔥 Маг " + name + " бросает фаербол (-60 HP)!");\n' +
+      '    }\n' +
+      '}\n\n' +
+      'class Healer extends Hero {\n' +
+      '    Healer(String name) { super(name); }\n' +
+      '    @Override\n' +
+      '    void useSuperPower() {\n' +
+      '        System.out.println("💚 Целитель " + name + " лечит отряд (+30 HP)!");\n' +
+      '    }\n' +
+      '}\n\n' +
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        Hero[] party = {\n' +
+      '            new Warrior("Артур"),\n' +
+      '            new Mage("Мерлин"),\n' +
+      '            new Healer("Айша")\n' +
+      '        };\n' +
+      '        for (Hero h : party) {\n' +
+      '            h.useSuperPower();\n' +
+      '        }\n' +
+      '    }\n' +
+      '}';
+
+    var CODE_TASK_2 =
+      'class Item {\n' +
+      '    String name;\n' +
+      '    int price;\n' +
+      '    Item(String name, int price) {\n' +
+      '        this.name = name;\n' +
+      '        this.price = price;\n' +
+      '    }\n' +
+      '}\n\n' +
+      'class Player {\n' +
+      '    String name;\n' +
+      '    int balance;\n' +
+      '    String slot = "Пусто";\n\n' +
+      '    Player(String name, int balance) {\n' +
+      '        this.name = name;\n' +
+      '        this.balance = balance;\n' +
+      '    }\n' +
+      '    void showInfo() {\n' +
+      '        System.out.println(name + " | Баланс: " + balance + " ₸ | Слот: " + slot);\n' +
+      '    }\n' +
+      '}\n\n' +
+      'class Shop {\n' +
+      '    void buy(Player p, Item item) {\n' +
+      '        if (p.balance >= item.price) {\n' +
+      '            p.balance -= item.price;\n' +
+      '            p.slot = item.name;\n' +
+      '            System.out.println("✅ Куплено: " + item.name + " за " + item.price + " ₸");\n' +
+      '        } else {\n' +
+      '            System.out.println("❌ Недостаточно средств на " + item.name);\n' +
+      '        }\n' +
+      '    }\n' +
+      '}\n\n' +
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        Player p = new Player("Алихан", 10000);\n' +
+      '        Item sword = new Item("Железный меч", 3500);\n' +
+      '        Shop shop = new Shop();\n\n' +
+      '        shop.buy(p, sword);\n' +
+      '        p.showInfo();\n' +
+      '    }\n' +
+      '}';
+
+    document.getElementById("code-lec").textContent = CODE_LEC;
+    document.getElementById("code-task-1").textContent = CODE_TASK_1;
+    document.getElementById("code-task-2").textContent = CODE_TASK_2;
+
+    /* ===================== TASK CHECKLISTS ===================== */
+    var TASKS = {
+      ru: {
+        t1: [
+          "Создай базовый класс Hero с полем name и методом useSuperPower().",
+          "Создай 3 класса-наследника: Warrior, Mage и Healer (через extends Hero).",
+          "Переопредели в каждом из них метод useSuperPower() с аннотацией @Override.",
+          "В main создай массив Hero[] party = { new Warrior(...), new Mage(...), new Healer(...) } и запусти цикл for."
+        ],
+        t2: [
+          "Создай класс Item (поля name, price и конструктор).",
+          "Создай класс Player (поля name, balance, slot и метод showInfo()).",
+          "Создай класс Shop с методом buy(Player p, Item item), который проверяет баланс, списывает цену и кладёт предмет в slot.",
+          "В main проверь успешную покупку и попытку купить слишком дорогой товар."
+        ]
+      },
+      kz: {
+        t1: [
+          "name өрісі және useSuperPower() әдісі бар Hero базалық класын құр.",
+          "extends Hero арқылы 3 мұрагер-класс құр: Warrior, Mage және Healer.",
+          "Олардың әрқайсысында @Override аннотациясымен useSuperPower() әдісін қайта анықта.",
+          "main ішінде Hero[] party массивін құрып, for циклінде барлығын шақыр."
+        ],
+        t2: [
+          "Item класын құр (name, price өрістері және конструктор).",
+          "Player класын құр (name, balance, slot өрістері және showInfo() әдісі).",
+          "Балансты тексеріп, ақшаны шегеретін және затты slot-қа қоятын buy(Player p, Item item) әдісі бар Shop класын құр.",
+          "main ішінде сәтті сатып алуды және ақша жетпейтін жағдайды тексер."
+        ]
+      }
+    };
+
+    function renderTasks() {
+      var l1 = document.getElementById("task1-list");
+      var l2 = document.getElementById("task2-list");
+      l1.innerHTML = TASKS[currentLang].t1.map(function(s) { return "<li>" + s + "</li>"; }).join("");
+      l2.innerHTML = TASKS[currentLang].t2.map(function(s) { return "<li>" + s + "</li>"; }).join("");
+    }
+
+    /* ===================== INTERACTIVE STEPPER ===================== */
+    var TRACE_LINES = [
+      'Hero[] party = { new Warrior("Артур"), new Mage("Мерлин"), new Healer("Айша") };',
+      'for (int i = 0; i < party.length; i++) {',
+      '    Hero h = party[i];',
+      '    h.useSuperPower();',
+      '}'
+    ];
+
+    var STEPS = [
+      {
+        line: 0, idx: "—", type: "Hero[3]", method: "new ...", out: "Отряд создан",
+        explain: {
+          ru: "Создаём массив Hero[] party из 3 разных объектов-наследников. Все они помещаются в один массив, так как наследуют от Hero.",
+          kz: "3 түрлі мұрагер-объектіден тұратын Hero[] party массивін құрамыз. Барлығы Hero-дан мұра алғандықтан бір массивке сыяды."
+        }
+      },
+      {
+        line: 3, idx: "i = 0", type: "Warrior", method: "Warrior.useSuperPower()", out: "Удар мечом (-45)",
+        explain: {
+          ru: "Шаг i = 0: переменная h типа Hero, но внутри лежит Warrior! Java запускает переопределённый @Override метод Воина.",
+          kz: "i = 0 қадамы: h айнымалысы Hero типінде, бірақ ішінде Warrior жатыр! Java Жауынгердің @Override әдісін іске қосады."
+        }
+      },
+      {
+        line: 3, idx: "i = 1", type: "Mage", method: "Mage.useSuperPower()", out: "Фаербол (-60)",
+        explain: {
+          ru: "Шаг i = 1: строчка кода h.useSuperPower() ТА ЖЕ САМАЯ, но внутри лежит Mage — запускается фаербол Мага!",
+          kz: "i = 1 қадамы: h.useSuperPower() код жолы ДӘЛ СОЛ, бірақ ішінде Mage жатыр — Сиқыршының от шары іске қосылады!"
+        }
+      },
+      {
+        line: 3, idx: "i = 2", type: "Healer", method: "Healer.useSuperPower()", out: "Лечение (+30)",
+        explain: {
+          ru: "Шаг i = 2: внутри лежит Healer — срабатывает лечение отряда. Это и есть полиморфизм в действии!",
+          kz: "i = 2 қадамы: ішінде Healer жатыр — топты емдеу іске қосылады. Нағыз полиморфизм деген осы!"
+        }
+      },
+      {
+        line: 4, idx: "Готово", type: "3 / 3", method: "Цикл завершён", out: "+20 XP!",
+        explain: {
+          ru: "Отлично! Одна строчка h.useSuperPower() выполнила 3 разных действия без единого if/else.",
+          kz: "Керемет! Бір ғана h.useSuperPower() жолы ешқандай if/else-сіз 3 түрлі әрекетті орындады."
+        }
+      }
+    ];
+
+    var stepIdx = 0;
+
+    function renderStepper() {
+      var st = STEPS[stepIdx];
+      var codeEl = document.getElementById("trace-code");
+      codeEl.innerHTML = TRACE_LINES.map(function(line, i) {
+        return '<div class="trace-line' + (i === st.line ? ' active' : '') + '">' + (i + 1) + ". " + line + '</div>';
+      }).join("");
+      document.getElementById("st-idx").textContent = st.idx;
+      document.getElementById("st-type").textContent = st.type;
+      document.getElementById("st-method").textContent = st.method;
+      document.getElementById("st-out").textContent = st.out;
+      document.getElementById("st-explain").textContent = st.explain[currentLang];
+      document.getElementById("st-prev").disabled = (stepIdx === 0);
+      document.getElementById("st-next").disabled = (stepIdx === STEPS.length - 1);
+    }
+
+    document.getElementById("st-next").addEventListener("click", function() {
+      if (stepIdx < STEPS.length - 1) {
+        stepIdx++;
+        renderStepper();
+        if (stepIdx === STEPS.length - 1 && !game.stepperDone) {
+          game.stepperDone = true;
+          saveGame();
+          updateGamificationUI();
+          showToast("+20 XP!");
+        }
+      }
+    });
+    document.getElementById("st-prev").addEventListener("click", function() {
+      if (stepIdx > 0) { stepIdx--; renderStepper(); }
+    });
+    document.getElementById("st-reset").addEventListener("click", function() {
+      stepIdx = 0; renderStepper();
+    });
+
+    /* ===================== SIMULATOR 1: BOSS RAID (PAIR 17) ===================== */
+    var RAID_HEROES = [
+      { id: "warrior", icon: "⚔️", cls: "Warrior", name: "Артур", dmg: 45, selected: true,
+        desc: { ru: "Удар мечом (-45 HP)", kz: "Қылыш соққысы (-45 HP)" },
+        log: { ru: "⚔️ [Warrior] Артур наносит удар мечом: -45 HP боссу!", kz: "⚔️ [Warrior] Артур қылышпен ұрды: боссқа -45 HP!" }
+      },
+      { id: "mage", icon: "🔥", cls: "Mage", name: "Мерлин", dmg: 60, selected: true,
+        desc: { ru: "Фаербол (-60 HP)", kz: "От шары (-60 HP)" },
+        log: { ru: "🔥 [Mage] Мерлин бросает фаербол: -60 HP боссу!", kz: "🔥 [Mage] Мерлин от шарын атты: боссқа -60 HP!" }
+      },
+      { id: "archer", icon: "🏹", cls: "Archer", name: "Робин", dmg: 40, selected: false,
+        desc: { ru: "Выстрел из лука (-40 HP)", kz: "Садақ ату (-40 HP)" },
+        log: { ru: "🏹 [Archer] Робин выпускает стрелу: -40 HP боссу!", kz: "🏹 [Archer] Робин жебе атты: боссқа -40 HP!" }
+      },
+      { id: "healer", icon: "💚", cls: "Healer", name: "Айша", dmg: 15, selected: true,
+        desc: { ru: "Лечит отряд + свет (-15 HP)", kz: "Топты емдеу + жарық (-15 HP)" },
+        log: { ru: "💚 [Healer] Айша лечит отряд (+30 HP) и бьёт светом: -15 HP боссу!", kz: "💚 [Healer] Айша топты емдеп (+30 HP), жарықпен ұрды: -15 HP!" }
+      }
+    ];
+
+    var bossHp = 300;
+    var raidLogs = [];
+
+    function renderHeroPicks() {
+      var grid = document.getElementById("hero-pick-grid");
+      grid.innerHTML = "";
+      RAID_HEROES.forEach(function(h) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hero-toggle" + (h.selected ? " selected" : "");
+        btn.innerHTML =
+          '<div class="hero-toggle-name">' + h.icon + " " + h.cls + '</div>' +
+          '<div class="hero-toggle-meta">' + h.name + " • " + h.desc[currentLang] + '</div>';
+        btn.addEventListener("click", function() {
+          h.selected = !h.selected;
+          renderHeroPicks();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderBoss() {
+      document.getElementById("boss-hp-txt").textContent = bossHp + " / 300 HP";
+      document.getElementById("boss-hp-fill").style.width = Math.max(0, Math.round((bossHp / 300) * 100)) + "%";
+      var st = document.getElementById("raid-status");
+      if (bossHp <= 0) {
+        st.className = "info-box emerald";
+        st.textContent = currentLang === "kz"
+          ? "🏆 Босс жеңілді! Полиморфты цикл for (Hero h : party) тамаша жұмыс істеді."
+          : "🏆 Босс повержен! Полиморфный цикл for (Hero h : party) отработал на отлично.";
+      } else {
+        st.className = "info-box";
+        st.textContent = currentLang === "kz"
+          ? "Массивтегі батырларды таңдап, ортақ циклді іске қос."
+          : "Выбери героев в массив Hero[] party и запусти общий цикл атаки.";
+      }
+      document.getElementById("raid-console").textContent = raidLogs.length
+        ? raidLogs.join("\n")
+        : (currentLang === "kz" ? "// Мұнда цикл орындалу логы шығады..." : "// Здесь появится лог выполнения цикла...");
+    }
+
+    document.getElementById("btn-raid-run").addEventListener("click", function() {
+      var active = RAID_HEROES.filter(function(h) { return h.selected; });
+      if (!active.length) {
+        showToast(currentLang === "kz" ? "Кемінде 1 батыр таңда!" : "Выбери хотя бы 1 героя!");
+        return;
+      }
+      raidLogs.push("--- for (Hero h : party) { h.useSuperPower(); } ---");
+      var total = 0;
+      active.forEach(function(h) {
+        total += h.dmg;
+        raidLogs.push(h.log[currentLang]);
+      });
+      bossHp = Math.max(0, bossHp - total);
+      raidLogs.push((currentLang === "kz" ? "=> Босс HP қалды: " : "=> Осталось HP у Босса: ") + bossHp + " / 300");
+      renderBoss();
+      if (!game.raidDone) {
+        game.raidDone = true;
+        saveGame();
+        updateGamificationUI();
+        showToast("+30 XP! " + I18N[currentLang].achRaid);
+      }
+    });
+
+    document.getElementById("btn-boss-reset").addEventListener("click", function() {
+      bossHp = 300;
+      raidLogs = [];
+      renderBoss();
+    });
+
+    /* ===================== SIMULATOR 2: MINI SHOP (PAIR 18) ===================== */
+    var SHOP_ITEMS = [
+      { id: "sword", icon: "⚔️", price: 3500, name: { ru: "Железный меч", kz: "Темір қылыш" } },
+      { id: "shield", icon: "🛡️", price: 4000, name: { ru: "Щит рыцаря", kz: "Рыцарь қалқаны" } },
+      { id: "potion", icon: "🧪", price: 1500, name: { ru: "Зелье здоровья", kz: "Денсаулық сусыны" } },
+      { id: "laptop", icon: "💻", price: 12000, name: { ru: "Игровой ноутбук", kz: "Ойын ноутбугы" } }
+    ];
+
+    var playerBalance = 10000;
+    var playerInv = [];
+    var shopLogs = [];
+
+    function fmtTenge(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₸";
+    }
+
+    function renderShop() {
+      document.getElementById("shop-balance").textContent = fmtTenge(playerBalance);
+      var chips = document.getElementById("shop-inv-chips");
+      if (!playerInv.length) {
+        chips.innerHTML = '<span class="muted" style="font-size:13px;">' +
+          (currentLang === "kz" ? "Сөмке бос (slot = \"Бос\")" : "Инвентарь пуст (slot = \"Пусто\")") + '</span>';
+      } else {
+        chips.innerHTML = playerInv.map(function(item) {
+          return '<span class="inv-chip">' + item.icon + " " + item.name[currentLang] + '</span>';
+        }).join("");
+      }
+
+      var grid = document.getElementById("shop-grid");
+      grid.innerHTML = "";
+      SHOP_ITEMS.forEach(function(item) {
+        var box = document.createElement("div");
+        box.className = "shop-item";
+        box.innerHTML =
+          '<div>' +
+            '<div style="font-weight:800;font-size:15px;">' + item.icon + " " + item.name[currentLang] + '</div>' +
+            '<div class="shop-price">' + fmtTenge(item.price) + '</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-primary" style="min-height:40px;padding:0 14px;">' +
+            (currentLang === "kz" ? "Сатып алу" : "Купить") +
+          '</button>';
+        box.querySelector("button").addEventListener("click", function() {
+          var st = document.getElementById("shop-status");
+          if (playerBalance >= item.price) {
+            playerBalance -= item.price;
+            playerInv.push(item);
+            shopLogs.push('shop.buy(player, new Item("' + item.name[currentLang] + '", ' + item.price + '));');
+            shopLogs.push((currentLang === "kz" ? "✅ Сатып алынды! Қалдық: " : "✅ Куплено! Остаток баланса: ") + fmtTenge(playerBalance));
+            st.className = "info-box emerald";
+            st.textContent = (currentLang === "kz"
+              ? "✅ Тауар сатып алынды: "
+              : "✅ Успешная покупка: ") + item.name[currentLang] + " (-" + fmtTenge(item.price) + ").";
+            if (!game.shopDone) {
+              game.shopDone = true;
+              saveGame();
+              updateGamificationUI();
+              showToast("+40 XP! " + I18N[currentLang].achShop);
+            }
+          } else {
+            shopLogs.push('shop.buy(player, new Item("' + item.name[currentLang] + '", ' + item.price + '));');
+            shopLogs.push(currentLang === "kz"
+              ? "❌ Қате: баланс жеткіліксіз! (" + fmtTenge(playerBalance) + " < " + fmtTenge(item.price) + ")"
+              : "❌ Отказ: недостаточно средств! (" + fmtTenge(playerBalance) + " < " + fmtTenge(item.price) + ")");
+            st.className = "info-box rose";
+            st.textContent = currentLang === "kz"
+              ? "❌ Ақша жетпейді! Баланс теріс болмас үшін if шарты сатып алуды тоқтатты. Әмиянды толықтырып көр."
+              : "❌ Недостаточно средств! Проверка if защитила баланс от минуса. Пополни кошелёк или выбери товар дешевле.";
+          }
+          renderShop();
+        });
+        grid.appendChild(box);
+      });
+
+      document.getElementById("shop-console").textContent = shopLogs.length
+        ? shopLogs.join("\n")
+        : (currentLang === "kz" ? "// Сатып алу батырмасын бас..." : "// Нажми «Купить» на любом товаре...");
+    }
+
+    document.getElementById("btn-shop-topup").addEventListener("click", function() {
+      playerBalance += 5000;
+      shopLogs.push("player.balance += 5000; // -> " + fmtTenge(playerBalance));
+      renderShop();
+    });
+    document.getElementById("btn-shop-reset").addEventListener("click", function() {
+      playerBalance = 10000;
+      playerInv = [];
+      shopLogs = [];
+      var st = document.getElementById("shop-status");
+      st.className = "info-box";
+      st.textContent = currentLang === "kz"
+        ? "Дүкен бастапқы күйге келтірілді (10 000 ₸)."
+        : "Магазин сброшен к начальному состоянию (10 000 ₸).";
+      renderShop();
+    });
+
+    /* ===================== 10-QUESTION QUIZ (BALANCED 0:3, 1:3, 2:2, 3:2) ===================== */
+    var QUIZ = [
+      {
+        q: {
+          ru: "1. Что означает принцип полиморфизма в Java?",
+          kz: "1. Java-да полиморфизм принципі нені білдіреді?"
+        },
+        opts: {
+          ru: [
+            "Одна и та же команда (метод) вызывает разное поведение у разных объектов",
+            "Запрет на создание более одного класса в проекте",
+            "Хранение только чисел в массиве",
+            "Удаление всех переменных после цикла"
+          ],
+          kz: [
+            "Бір команда (әдіс) әртүрлі объектілерде әртүрлі әрекет орындайды",
+            "Жобада бірден артық класс құруға тыйым салу",
+            "Массивте тек сандарды сақтау",
+            "Циклден кейін барлық айнымалыларды өшіру"
+          ]
+        },
+        ans: 0
+      },
+      {
+        q: {
+          ru: "2. Зачем писать аннотацию @Override над методом в дочернем классе?",
+          kz: "2. Мұрагер кластағы әдістің үстіне @Override аннотациясын не үшін жазады?"
+        },
+        opts: {
+          ru: [
+            "Чтобы удалить родительский класс",
+            "Чтобы компилятор проверил, что мы точно переопределяем метод родителя без опечаток",
+            "Чтобы ускорить интернет-соединение",
+            "Чтобы сделать переменную закрытой (private)"
+          ],
+          kz: [
+            "Ата-ана класты өшіру үшін",
+            "Компилятор ата-ана әдісін қатесіз қайта анықтағанымызды тексеру үшін",
+            "Интернет жылдамдығын арттыру үшін",
+            "Айнымалыны жабық (private) ету үшін"
+          ]
+        },
+        ans: 1
+      },
+      {
+        q: {
+          ru: "3. Почему в массив Hero[] party можно положить объекты Warrior, Mage и Healer?",
+          kz: "3. Неліктен Hero[] party массивіне Warrior, Mage және Healer объектілерін бірге салуға болады?"
+        },
+        opts: {
+          ru: [
+            "Потому что массив принимает вообще любые типы без правил",
+            "Потому что у них одинаковый размер файла",
+            "Потому что все эти классы наследуются от Hero (extends Hero)",
+            "Потому что в Java нет проверки типов"
+          ],
+          kz: [
+            "Өйткені массив еш ережесіз кез келген типті қабылдайды",
+            "Өйткені олардың файл өлшемі бірдей",
+            "Өйткені бұл кластардың бәрі Hero-дан мұра алады (extends Hero)",
+            "Өйткені Java-да типтерді тексеру жоқ"
+          ]
+        },
+        ans: 2
+      },
+      {
+        q: {
+          ru: "4. Какая жизненная аналогия лучше всего объясняет полиморфизм?",
+          kz: "4. Полиморфизмді қай өмірлік аналогия ең жақсы түсіндіреді?"
+        },
+        opts: {
+          ru: [
+            "Пустая коробка без крышки",
+            "Один калькулятор без кнопок",
+            "Лист бумаги с текстом",
+            "Кнопка «Воспроизвести» или команда «Голос!»: команда одна, а звук у всех разный"
+          ],
+          kz: [
+            "Қақпақсыз бос қорап",
+            "Батырмасыз калькулятор",
+            "Мәтін жазылған қағаз",
+            "«Ойнату» батырмасы немесе «Дауыс!» командасы: команда бір, бірақ дауыс әртүрлі"
+          ]
+        },
+        ans: 3
+      },
+      {
+        q: {
+          ru: "5. Что произойдёт, если при переопределении метода допустить опечатку в его имени и НЕ написать @Override?",
+          kz: "5. Әдісті қайта анықтағанда атауынан қателесіп, @Override ЖАЗБАСАҚ не болады?"
+        },
+        opts: {
+          ru: [
+            "Java создаст отдельный новый метод, и при вызове через Hero[] сработает старый метод родителя",
+            "Java сама исправит опечатку",
+            "Компьютер выключится",
+            "Удалятся все остальные классы"
+          ],
+          kz: [
+            "Java бөлек жаңа әдіс құрады, ал Hero[] арқылы шақырғанда ата-ананың ескі әдісі орындалады",
+            "Java қатені өзі түзетеді",
+            "Компьютер өшіп қалады",
+            "Басқа кластардың бәрі өшіп кетеді"
+          ]
+        },
+        ans: 0
+      },
+      {
+        q: {
+          ru: "6. В задании СРС для Notification: как правильно объявить класс TelegramNotification?",
+          kz: "6. Notification БӨЖ тапсырмасында TelegramNotification класын қалай дұрыс жариялайды?"
+        },
+        opts: {
+          ru: [
+            "class TelegramNotification implements String",
+            "class TelegramNotification extends Notification",
+            "class Notification extends TelegramNotification",
+            "void TelegramNotification()"
+          ],
+          kz: [
+            "class TelegramNotification implements String",
+            "class TelegramNotification extends Notification",
+            "class Notification extends TelegramNotification",
+            "void TelegramNotification()"
+          ]
+        },
+        ans: 1
+      },
+      {
+        q: {
+          ru: "7. В мини-симуляторе магазина (Пара 18) за что отвечает класс Item?",
+          kz: "7. Шағын дүкен симуляторында (18-жұп) Item класы неге жауап береді?"
+        },
+        opts: {
+          ru: [
+            "За запуск цикла for в main",
+            "За хранение баланса игрока",
+            "За описание самого товара (его название и цену)",
+            "За рисование кнопок браузера"
+          ],
+          kz: [
+            "main ішінде for циклін қосуға",
+            "Ойыншының балансын сақтауға",
+            "Тауардың өзін сипаттауға (атауы мен бағасы)",
+            "Браузер батырмаларын салуға"
+          ]
+        },
+        ans: 2
+      },
+      {
+        q: {
+          ru: "8. Какую проверку обязательно нужно сделать в методе shop.buy(Player p, Item item)?",
+          kz: "8. shop.buy(Player p, Item item) әдісінде қандай тексеруді міндетті түрде жасау керек?"
+        },
+        opts: {
+          ru: [
+            "if (p.balance < 0)",
+            "if (item.price == 0)",
+            "if (p.name.equals(item.name))",
+            "if (p.balance >= item.price)"
+          ],
+          kz: [
+            "if (p.balance < 0)",
+            "if (item.price == 0)",
+            "if (p.name.equals(item.name))",
+            "if (p.balance >= item.price)"
+          ]
+        },
+        ans: 3
+      },
+      {
+        q: {
+          ru: "9. Что происходит с объектом Player после успешной покупки товара в Shop?",
+          kz: "9. Shop-та тауар сәтті сатып алынғаннан кейін Player объектісімен не болады?"
+        },
+        opts: {
+          ru: [
+            "Баланс уменьшается на цену товара, а название товара записывается в слот игрока",
+            "Баланс увеличивается на цену товара",
+            "Объект Player полностью удаляется из памяти",
+            "Ничего не меняется"
+          ],
+          kz: [
+            "Баланс тауар бағасына азаяды, ал тауар атауы ойыншының слотына жазылады",
+            "Баланс тауар бағасына артады",
+            "Player объектісі жадыдан толық өшіріледі",
+            "Ештеңе өзгермейді"
+          ]
+        },
+        ans: 0
+      },
+      {
+        q: {
+          ru: "10. Что обычно указывают в краткой схеме классов (СРС Пары 18)?",
+          kz: "10. Кластардың қысқаша схемасында (18-жұп БӨЖ) әдетте не көрсетіледі?"
+        },
+        opts: {
+          ru: [
+            "Только цвет экрана IntelliJ IDEA",
+            "Имя каждого класса, его поля (данные) и методы (действия)",
+            "Пароль от компьютера",
+            "Список всех установленных игр"
+          ],
+          kz: [
+            "Тек IntelliJ IDEA экранының түсі",
+            "Әр кластың атауы, оның өрістері (деректері) және әдістері (әрекеттері)",
+            "Компьютердің құпия сөзі",
+            "Орнатылған барлық ойындар тізімі"
+          ]
+        },
+        ans: 1
+      }
+    ];
+
+    var userAnswers = new Array(QUIZ.length).fill(-1);
+    var quizGraded = false;
+    var lastScore = 0;
+
+    function renderQuiz() {
+      var container = document.getElementById("quiz-container");
+      container.innerHTML = "";
+      QUIZ.forEach(function(item, qi) {
+        var card = document.createElement("div");
+        card.className = "quiz-item";
+        var html = '<div class="quiz-q">' + item.q[currentLang] + '</div><div class="quiz-opts">';
+        item.opts[currentLang].forEach(function(optText, oi) {
+          var cls = "quiz-opt";
+          if (quizGraded) {
+            if (oi === item.ans) cls += " is-correct";
+            else if (userAnswers[qi] === oi && oi !== item.ans) cls += " is-wrong";
+          }
+          var checked = userAnswers[qi] === oi ? " checked" : "";
+          html +=
+            '<label class="' + cls + '">' +
+              '<input type="radio" name="q_' + qi + '" value="' + oi + '"' + checked + '>' +
+              '<span>' + optText + '</span>' +
+            '</label>';
+        });
+        html += '</div>';
+        if (quizGraded) {
+          var ok = userAnswers[qi] === item.ans;
+          html += '<div class="quiz-fb" style="color:' + (ok ? 'var(--emerald)' : 'var(--rose)') + ';">' +
+            (ok
+              ? (currentLang === "kz" ? "✓ Дұрыс! (+10 XP)" : "✓ Верно! (+10 XP)")
+              : (currentLang === "kz" ? "✕ Қате. Дұрыс жауап: " : "✕ Неверно. Правильный ответ: ") + item.opts[currentLang][item.ans]) +
+            '</div>';
+        }
+        card.innerHTML = html;
+        card.querySelectorAll('input[type="radio"]').forEach(function(inp) {
+          inp.addEventListener("change", function() {
+            userAnswers[qi] = parseInt(inp.value, 10);
+            if (quizGraded) {
+              quizGraded = false;
+              renderQuiz();
+              renderReportPreview();
+            }
+          });
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function gradeQuiz() {
+      var score = 0;
+      QUIZ.forEach(function(item, qi) {
+        if (userAnswers[qi] === item.ans) score++;
+      });
+      quizGraded = true;
+      lastScore = score;
+      game.quizXp = score * 10;
+      saveGame();
+      updateGamificationUI();
+
+      document.getElementById("quiz-score-display").textContent = score + " / " + QUIZ.length;
+      renderQuiz();
+      renderReportPreview();
+      showToast((currentLang === "kz" ? "Тест тексерілді: " : "Тест проверен: ") + score + " / " + QUIZ.length);
+    }
+
+    function resetQuiz() {
+      userAnswers = new Array(QUIZ.length).fill(-1);
+      quizGraded = false;
+      lastScore = 0;
+      game.quizXp = 0;
+      saveGame();
+      updateGamificationUI();
+      document.getElementById("quiz-score-display").textContent = "— / " + QUIZ.length;
+      renderQuiz();
+      renderReportPreview();
+    }
+
+    document.getElementById("btn-grade-quiz").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-grade-quiz-bottom").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-reset-quiz").addEventListener("click", resetQuiz);
+    document.getElementById("btn-go-report").addEventListener("click", function() { switchTab("tab-5"); });
+
+    /* ===================== REPORT WITH FULL QUIZ RESULTS ===================== */
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderReportPreview() {
+      var pct = quizGraded ? Math.round((lastScore / QUIZ.length) * 100) : 0;
+      var scoreTxt = quizGraded
+        ? (lastScore + " / " + QUIZ.length)
+        : (currentLang === "kz" ? "Тапсырылмаған (0 / 10)" : "Не пройден (0 / 10)");
+      document.getElementById("rep-score-val").textContent = scoreTxt;
+      document.getElementById("rep-percent-badge").textContent = pct + "%";
+      updateGamificationUI();
+
+      var list = document.getElementById("rep-quiz-preview");
+      list.innerHTML = "";
+      QUIZ.forEach(function(item, qi) {
+        var chosen = userAnswers[qi];
+        var chosenTxt = chosen >= 0
+          ? item.opts[currentLang][chosen]
+          : (currentLang === "kz" ? "Жауап таңдалмаған" : "Ответ не выбран");
+        var correctTxt = item.opts[currentLang][item.ans];
+        var isOk = chosen === item.ans;
+        var rowCls = chosen < 0 ? "empty" : (isOk ? "ok" : "bad");
+        var statusTxt = chosen < 0
+          ? (currentLang === "kz" ? "⚠ Жауап берілмеген" : "⚠ Нет ответа")
+          : (isOk ? (currentLang === "kz" ? "✅ Дұрыс" : "✅ Верно") : (currentLang === "kz" ? "❌ Қате" : "❌ Ошибка"));
+
+        var div = document.createElement("div");
+        div.className = "rep-q-row " + rowCls;
+        div.innerHTML =
+          '<div style="font-weight:700;margin-bottom:4px;">' + escapeHtml(item.q[currentLang]) + '</div>' +
+          '<div><strong>' + (currentLang === "kz" ? "Студенттің жауабы: " : "Ответ студента: ") + '</strong>' + escapeHtml(chosenTxt) + ' — <strong>' + statusTxt + '</strong></div>' +
+          (!isOk ? '<div style="margin-top:3px;color:var(--emerald);"><strong>' + (currentLang === "kz" ? "Дұрыс жауап: " : "Правильный ответ: ") + '</strong>' + escapeHtml(correctTxt) + '</div>' : '');
+        list.appendChild(div);
+      });
+    }
+
+    function buildPlainReport() {
+      var fio = (document.getElementById("rep-fio").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указано");
+      var grp = (document.getElementById("rep-group").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указана");
+      var xp = calcXp();
+      var rank = getRankName(xp, currentLang);
+      var pct = quizGraded ? Math.round((lastScore / QUIZ.length) * 100) : 0;
+
+      var lines = [];
+      lines.push(currentLang === "kz"
+        ? "ЗЕРТХАНАЛЫҚ ЖҰМЫС ЕСЕБІ — Java Lab 17–18 (Полиморфизм және ООП практикумы)"
+        : "ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ — Java Lab 17–18 (Полиморфизм и Практикум ООП)");
+      lines.push((currentLang === "kz" ? "Студент: " : "ФИО: ") + fio);
+      lines.push((currentLang === "kz" ? "Тобы: " : "Группа: ") + grp);
+      lines.push((currentLang === "kz" ? "Тест ұпайы: " : "Балл за тест: ") + lastScore + " / " + QUIZ.length + " (" + pct + "%)");
+      lines.push("XP: " + xp + " / 250 (" + rank + ")");
+      lines.push("");
+      lines.push(currentLang === "kz" ? "=== ТАПСЫРЫЛҒАН ТЕСТ (10 СҰРАҚ) ===" : "=== ПРОЙДЕННЫЙ ТЕСТ (10 ВОПРОСОВ) ===");
+
+      QUIZ.forEach(function(item, qi) {
+        var chosen = userAnswers[qi];
+        var chosenTxt = chosen >= 0 ? item.opts[currentLang][chosen] : (currentLang === "kz" ? "Жауап жоқ" : "Нет ответа");
+        var ok = chosen === item.ans;
+        lines.push(item.q[currentLang]);
+        lines.push("  -> " + (currentLang === "kz" ? "Жауап: " : "Ответ: ") + chosenTxt + " [" + (ok ? "OK" : "ERR") + "]");
+        if (!ok) {
+          lines.push("  -> " + (currentLang === "kz" ? "Дұрыс жауап: " : "Правильный ответ: ") + item.opts[currentLang][item.ans]);
+        }
+      });
+      return lines.join("\n");
+    }
+
+    function buildHtmlReport() {
+      var fio = (document.getElementById("rep-fio").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указано");
+      var grp = (document.getElementById("rep-group").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указана");
+      var xp = calcXp();
+      var rank = getRankName(xp, currentLang);
+      var pct = quizGraded ? Math.round((lastScore / QUIZ.length) * 100) : 0;
+      var dateStr = new Date().toLocaleString(currentLang === "kz" ? "kk-KZ" : "ru-RU");
+
+      var rowsHtml = QUIZ.map(function(item, qi) {
+        var chosen = userAnswers[qi];
+        var chosenTxt = chosen >= 0 ? item.opts[currentLang][chosen] : (currentLang === "kz" ? "Жауап таңдалмаған" : "Ответ не выбран");
+        var correctTxt = item.opts[currentLang][item.ans];
+        var ok = chosen === item.ans;
+        var bg = chosen < 0 ? "#fffbeb" : (ok ? "#ecfdf5" : "#fff1f2");
+        var bd = chosen < 0 ? "#d97706" : (ok ? "#059669" : "#e11d48");
+        var st = chosen < 0
+          ? (currentLang === "kz" ? "Жауап жоқ" : "Нет ответа")
+          : (ok ? (currentLang === "kz" ? "Дұрыс" : "Верно") : (currentLang === "kz" ? "Қате" : "Ошибка"));
+        return '<div style="padding:12px 14px;margin-bottom:10px;border-radius:10px;border:1px solid #dbe2f0;border-left:5px solid ' + bd + ';background:' + bg + ';">' +
+          '<div style="font-weight:700;margin-bottom:4px;">' + escapeHtml(item.q[currentLang]) + '</div>' +
+          '<div><b>' + (currentLang === "kz" ? "Студенттің жауабы: " : "Ответ студента: ") + '</b>' + escapeHtml(chosenTxt) + ' — <b>' + st + '</b></div>' +
+          (!ok ? '<div style="margin-top:3px;color:#059669;"><b>' + (currentLang === "kz" ? "Дұрыс жауап: " : "Правильный ответ: ") + '</b>' + escapeHtml(correctTxt) + '</div>' : '') +
+        '</div>';
+      }).join("");
+
+      return '<!DOCTYPE html><html lang="' + (currentLang === "kz" ? "kk" : "ru") + '"><head><meta charset="UTF-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+        '<title>Отчёт Java Lab 17–18 — ' + escapeHtml(fio) + '</title></head>' +
+        '<body style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#f4f6fb;color:#161b2e;margin:0;padding:24px;line-height:1.55;">' +
+        '<div style="max-width:860px;margin:0 auto;background:#ffffff;border:1px solid #dbe2f0;border-radius:14px;padding:26px;">' +
+          '<h1 style="margin:0 0 8px;color:#312e81;font-size:22px;">' +
+            (currentLang === "kz" ? "Зертханалық жұмыс есебі: Java Lab 17–18 (Полиморфизм және ООП)" : "Отчёт по лабораторной работе: Java Lab 17–18 (Полиморфизм и Практикум ООП)") +
+          '</h1>' +
+          '<p style="margin:0 0 16px;color:#52607a;font-size:14px;">' + escapeHtml(dateStr) + '</p>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:14px;border-radius:10px;background:#eef2ff;margin-bottom:18px;">' +
+            '<div><b>' + (currentLang === "kz" ? "Студент:" : "ФИО:") + '</b><br>' + escapeHtml(fio) + '</div>' +
+            '<div><b>' + (currentLang === "kz" ? "Тобы:" : "Группа:") + '</b><br>' + escapeHtml(grp) + '</div>' +
+            '<div><b>' + (currentLang === "kz" ? "Тест ұпайы:" : "Балл за тест:") + '</b><br>' + lastScore + ' / ' + QUIZ.length + ' (' + pct + '%)</div>' +
+            '<div><b>XP:</b><br>' + xp + ' / 250 (' + escapeHtml(rank) + ')</div>' +
+          '</div>' +
+          '<h2 style="font-size:18px;margin:0 0 12px;">' +
+            (currentLang === "kz" ? "Тапсырылған тест (10 сұрақ):" : "Пройденный тест (10 вопросов):") +
+          '</h2>' +
+          rowsHtml +
+        '</div></body></html>';
+    }
+
+    document.getElementById("btn-copy-report").addEventListener("click", function() {
+      var txt = buildPlainReport();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function() {
+          showToast(currentLang === "kz" ? "Есеп мәтіні көшірілді!" : "Текст отчёта скопирован!");
+        }).catch(function() { fallbackCopy(txt); });
+      } else {
+        fallbackCopy(txt);
+      }
+    });
+
+    function fallbackCopy(txt) {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(currentLang === "kz" ? "Көшірілді!" : "Скопировано!"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById("btn-dl-report").addEventListener("click", function() {
+      var html = buildHtmlReport();
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Otchet_Java_Lab_17_18.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast(currentLang === "kz" ? "Есеп жүктелді!" : "Отчёт скачан!");
+    });
+
+    document.getElementById("btn-print-report").addEventListener("click", function() {
+      window.print();
+    });
+
+    /* ===================== COPY CODE BUTTONS ===================== */
+    document.querySelectorAll(".copy-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var targetId = btn.getAttribute("data-copy");
+        var el = document.getElementById(targetId);
+        if (!el) return;
+        var txt = el.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function() {
+            showToast(I18N[currentLang].copiedToast);
+          }).catch(function() { fallbackCopy(txt); });
+        } else {
+          fallbackCopy(txt);
+        }
+      });
+    });
+
+    /* ===================== TABS, LANG, THEME, SAME-TAB BACK, CLEAN DOWNLOAD ===================== */
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+      });
+      document.querySelectorAll(".tab-panel").forEach(function(p) {
+        p.classList.toggle("active", p.id === tabId);
+      });
+      if (tabId === "tab-5") renderReportPreview();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        switchTab(btn.getAttribute("data-tab"));
+      });
+    });
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      safeSet("java_lab_lang", lang);
+      document.documentElement.lang = (lang === "kz" ? "kk" : "ru");
+      document.getElementById("btn-lang-ru").classList.toggle("active", lang === "ru");
+      document.getElementById("btn-lang-kz").classList.toggle("active", lang === "kz");
+
+      document.querySelectorAll("[data-i18n]").forEach(function(el) {
+        var key = el.getAttribute("data-i18n");
+        if (I18N[lang][key] !== undefined) {
+          el.innerHTML = I18N[lang][key];
+        }
+      });
+
+      renderFacts();
+      renderTasks();
+      renderStepper();
+      renderHeroPicks();
+      renderBoss();
+      renderShop();
+      renderQuiz();
+      renderReportPreview();
+      updateGamificationUI();
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      safeSet("java_lab_theme", theme);
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("btn-theme").textContent = (theme === "dark" ? "🌙" : "☀️");
+    }
+
+    document.getElementById("btn-lang-ru").addEventListener("click", function() { applyLanguage("ru"); });
+    document.getElementById("btn-lang-kz").addEventListener("click", function() { applyLanguage("kz"); });
+    document.getElementById("btn-theme").addEventListener("click", function() {
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
+    });
+
+    /* Force same-tab navigation for Yandex / Opera / Safari */
+    var backLink = document.getElementById("back-link");
+    if (backLink) {
+      backLink.removeAttribute("target");
+      backLink.removeAttribute("rel");
+      backLink.addEventListener("click", function(e) {
+        e.preventDefault();
+        window.location.href = "index.html";
+      });
+    }
+
+    /* Clean self-download */
+    document.getElementById("btn-download-html").addEventListener("click", function() {
+      var clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll("base, [data-bard-client-injected]").forEach(function(n) { n.remove(); });
+      clone.querySelectorAll("script").forEach(function(s) {
+        if (s.id !== "portal-script") s.remove();
+      });
+      clone.querySelectorAll("a[target]").forEach(function(a) {
+        a.removeAttribute("target");
+        a.removeAttribute("rel");
+      });
+      var cleanHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      var blob = new Blob([cleanHtml], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_17_18.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast(currentLang === "kz" ? "java_lab_17_18.html жүктелді!" : "java_lab_17_18.html скачан!");
+    });
+
+    /* Init */
+    applyTheme(currentTheme);
+    applyLanguage(currentLang);
+  })();
+  </script>
+
+</body></html>

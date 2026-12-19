@@ -1,0 +1,2472 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Java Lab 15–16 — Инкапсуляция (private/public) и Наследование (extends/super)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --border: #dbe2f0;
+      --text: #161b2e;
+      --text-muted: #52607a;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --code-border: #1f2937;
+      --shadow: 0 8px 24px rgba(22, 27, 46, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1b2440;
+      --border: #273356;
+      --text: #eef2ff;
+      --text-muted: #9aa7c7;
+      --indigo: #6366f1;
+      --indigo-hover: #818cf8;
+      --violet: #a78bfa;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+      --code-bg: #070b14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-link, .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .badge-link:hover, .hdr-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+    .badge-link:active, .hdr-btn:active { transform: scale(0.98); }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+    }
+
+    .badge-pill.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .lang-btn {
+      min-height: 42px;
+      min-width: 44px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active { background: var(--indigo); color: #ffffff; }
+
+    .hdr-btn.download-btn {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .hdr-btn.download-btn:hover { opacity: 0.93; color: #ffffff; }
+
+    /* Hero */
+    .hero-wrap { max-width: 1120px; margin: 18px auto 0; padding: 0 18px; }
+
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 { margin: 0 0 8px; font-size: clamp(21px, 3vw, 29px); line-height: 1.25; }
+    .hero p { margin: 0 0 14px; color: rgba(255, 255, 255, 0.92); max-width: 840px; font-size: 15.5px; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Gamification Bar */
+    .xp-wrap { max-width: 1120px; margin: 14px auto 0; padding: 0 18px; }
+
+    .xp-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .xp-left { flex: 1 1 280px; min-width: 240px; }
+
+    .xp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .xp-rank { color: var(--indigo); }
+    .xp-pts { color: var(--emerald); font-family: monospace; font-size: 14.5px; }
+
+    .xp-bar-bg {
+      height: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), var(--violet), var(--emerald));
+      transition: width 0.35s ease;
+    }
+
+    .badges-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .ach-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px dashed var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      opacity: 0.65;
+      transition: all 0.25s;
+    }
+
+    .ach-badge.unlocked {
+      opacity: 1;
+      border-style: solid;
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: var(--emerald);
+    }
+
+    /* Tabs */
+    .tabs-bar-wrap { max-width: 1120px; margin: 14px auto 0; padding: 0 18px; }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 6px;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { border-color: var(--indigo); color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Main */
+    .main-wrap { max-width: 1120px; margin: 14px auto 48px; padding: 0 18px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 { margin: 0 0 12px; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+    .card h3 { margin: 18px 0 8px; font-size: 16.5px; }
+    .muted { color: var(--text-muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    .info-box {
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+      border-left: 4px solid var(--indigo);
+      background: var(--surface-2);
+      margin: 14px 0;
+    }
+
+    .info-box.emerald { border-left-color: var(--emerald); background: var(--emerald-bg); }
+    .info-box.amber { border-left-color: var(--amber); background: var(--amber-bg); }
+    .info-box.rose { border-left-color: var(--rose); background: var(--rose-bg); }
+    .info-box strong { display: block; margin-bottom: 4px; }
+
+    /* Interactive Fact Cards */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .fact-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: transform 0.16s, border-color 0.2s, background 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fact-card:hover { transform: translateY(-2px); border-color: var(--indigo); }
+    .fact-card.claimed { border-color: var(--emerald); background: var(--emerald-bg); }
+    .fact-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fact-emoji { font-size: 24px; }
+
+    .fact-xp {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .fact-card.claimed .fact-xp { background: var(--emerald); }
+    .fact-title { font-weight: 800; font-size: 15px; line-height: 1.3; }
+    .fact-body { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+
+    /* Code blocks */
+    .code-wrap {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+      margin: 14px 0;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: var(--indigo); border-color: var(--indigo); }
+
+    pre.code-body {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .btn-primary { background: var(--indigo); color: #ffffff; }
+    .btn-primary:hover { background: var(--indigo-hover); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { opacity: 0.92; }
+    .btn-violet { background: var(--violet); color: #ffffff; }
+    .btn-violet:hover { opacity: 0.92; }
+    .btn-rose { background: var(--rose); color: #ffffff; }
+    .btn-rose:hover { opacity: 0.92; }
+    .btn-amber { background: var(--amber); color: #ffffff; }
+    .btn-amber:hover { opacity: 0.92; }
+    .btn-outline { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px; /* Prevents iPhone Safari zoom */
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--indigo); }
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-weight: 700; font-size: 14.5px; margin-bottom: 6px; }
+
+    /* Stepper */
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .trace-code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-sm);
+      padding: 12px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+
+    .trace-line {
+      padding: 3px 14px;
+      white-space: pre;
+      border-left: 3px solid transparent;
+    }
+
+    .trace-line.active {
+      background: rgba(99, 102, 241, 0.28);
+      border-left-color: #34d399;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .var-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .var-name { font-size: 12px; font-family: monospace; color: var(--text-muted); }
+    .var-val { font-size: 17px; font-weight: 800; color: var(--indigo); word-break: break-word; }
+
+    .console-box {
+      background: #090d16;
+      color: #34d399;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      min-height: 110px;
+      max-height: 230px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      border: 1px solid #1e293b;
+    }
+
+    /* Vault / Employee visual cards */
+    .vault-card {
+      background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(16,185,129,0.12));
+      border: 1.5px solid var(--indigo);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .vault-num { font-size: 28px; font-weight: 900; color: var(--indigo); }
+
+    .emp-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+    }
+
+    .emp-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--indigo);
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .emp-tag.own { background: var(--emerald); }
+
+    /* Quiz */
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--surface);
+    }
+
+    .q-card.correct { border-color: var(--emerald); background: var(--emerald-bg); }
+    .q-card.wrong { border-color: var(--rose); background: var(--rose-bg); }
+    .q-title { font-weight: 700; margin-bottom: 10px; font-size: 15.5px; }
+
+    .q-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 14.5px;
+    }
+
+    .q-opt:hover { border-color: var(--indigo); }
+    .q-opt input[type="radio"] {
+      width: 18px; height: 18px; margin-top: 2px; accent-color: var(--indigo); flex: 0 0 auto;
+    }
+
+    .score-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(16,185,129,0.12));
+      border: 1px solid var(--indigo);
+      margin-bottom: 16px;
+    }
+
+    .score-big { font-size: 26px; font-weight: 800; color: var(--indigo); }
+
+    /* Report Quiz Review */
+    .rep-quiz-list { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    .rep-q-row {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--emerald);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: var(--surface-2);
+      font-size: 14px;
+    }
+
+    .rep-q-row.bad { border-left-color: var(--rose); background: var(--rose-bg); }
+    .rep-q-row.ok { border-left-color: var(--emerald); background: var(--emerald-bg); }
+    .rep-q-title { font-weight: 700; margin-bottom: 4px; }
+
+    .checklist { list-style: none; padding: 0; margin: 10px 0; }
+    .checklist li { padding: 7px 0 7px 26px; position: relative; }
+    .checklist li::before { content: "✓"; position: absolute; left: 0; color: var(--emerald); font-weight: 900; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 200;
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile <= 768px */
+    @media (max-width: 768px) {
+      .site-header { position: static; }
+      .header-inner { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 14px; }
+      .header-left, .header-right { width: 100%; justify-content: space-between; }
+      .grid-2, .grid-3, .facts-grid, .stepper-grid { grid-template-columns: 1fr; }
+      .hero { padding: 18px 16px; }
+      .card { padding: 16px; }
+      .tabs-bar-wrap, .hero-wrap, .xp-wrap, .main-wrap { padding: 0 12px; }
+    }
+
+    @media print {
+      .site-header, .tabs-bar-wrap, .xp-wrap, .no-print, .toast { display: none !important; }
+      body { background: #ffffff; color: #000000; }
+      .tab-panel { display: none !important; }
+      #tab-5 { display: block !important; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="badge-link" id="back-link">
+          <span data-i18n="backMenu">← Все лабы</span>
+        </a>
+        <span class="badge-pill" data-i18n="badgePair">Пары 15–16 • Java ООП</span>
+        <span class="badge-pill emerald" data-i18n="badgeLevel">Базовый уровень</span>
+      </div>
+      <div class="header-right">
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="btn-ru">RU</button>
+          <button type="button" class="lang-btn" id="btn-kz">KZ</button>
+        </div>
+        <button type="button" class="hdr-btn" id="btn-theme" title="Тема">☀️</button>
+        <button type="button" class="hdr-btn download-btn" id="btn-download-page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span data-i18n="downloadHtml">Скачать .html</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero-wrap">
+    <section class="hero">
+      <h1 data-i18n="heroTitle">Пары 15–16: Инкапсуляция (private, геттеры/сеттеры) и Наследование (extends, super)</h1>
+      <p data-i18n="heroDesc">Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main). Защитим банковский сейф от взлома через private и сеттеры, построим штат IT-компании через extends и super, откроем карточки фактов за XP и пройдём тест из 10 вопросов.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">🔒 private / public</span>
+        <span class="hero-tag">🏦 BankAccount</span>
+        <span class="hero-tag">🧬 extends &amp; super</span>
+        <span class="hero-tag">🎮 Геймификация XP</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Gamification Progress Bar -->
+  <div class="xp-wrap">
+    <div class="xp-panel">
+      <div class="xp-left">
+        <div class="xp-top">
+          <span class="xp-rank" id="xp-rank-txt">Уровень 2 • Страж сейфа</span>
+          <span class="xp-pts" id="xp-pts-txt">75 / 250 XP</span>
+        </div>
+        <div class="xp-bar-bg">
+          <div class="xp-bar-fill" id="xp-bar-fill" style="width: 30%;"></div>
+        </div>
+      </div>
+      <div class="badges-row">
+        <span class="ach-badge" id="ach-facts" data-i18n="achFacts">💡 Знаток фактов</span>
+        <span class="ach-badge" id="ach-bank" data-i18n="achBank">🏦 Сейф защищён</span>
+        <span class="ach-badge unlocked" id="ach-inh" data-i18n="achInh">🧬 Мастер extends</span>
+        <span class="ach-badge" id="ach-quiz" data-i18n="achQuiz">🏆 Тест пройден</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs-bar-wrap">
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab-1" data-i18n="tab1">1. Полная лекция</button>
+      <button type="button" class="tab-btn" data-tab="tab-2" data-i18n="tab2">2. Пара 15</button>
+      <button type="button" class="tab-btn" data-tab="tab-3" data-i18n="tab3">3. Пара 16</button>
+      <button type="button" class="tab-btn" data-tab="tab-4" data-i18n="tab4">4. Итоговый тест (10)</button>
+      <button type="button" class="tab-btn" data-tab="tab-5" data-i18n="tab5">5. Отчет и Сдача</button>
+    </nav>
+  </div>
+
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: FULL LECTURE + FACT CARDS ==================== -->
+    <section id="tab-1" class="tab-panel active">
+      <div class="card">
+        <h2 data-i18n="lecTitle">Два главных столпа ООП: Инкапсуляция и Наследование</h2>
+        <p data-i18n="lecIntro">Когда классов становится много, нам нужны два правила безопасности и удобства: инкапсуляция прячет важные данные от поломки, а наследование позволяет не копировать одинаковые поля из класса в класс.</p>
+
+        <div class="grid-2">
+          <div class="info-box emerald">
+            <strong data-i18n="an1Title">Аналогия 1 (Пара 15): Банковский сейф и окошко кассира</strong>
+            <span data-i18n="an1Text">Нельзя разрешать напрямую писать account.balance = -999999 — это открытый сейф! Мы прячем поле за private, а доступ даём только через кассира — методы deposit(), withdraw() и getBalance() с проверкой.</span>
+          </div>
+          <div class="info-box">
+            <strong data-i18n="an2Title">Аналогия 2 (Пара 16): Родитель и ребёнок (extends + super)</strong>
+            <span data-i18n="an2Text">Дочерний класс через слово extends автоматически перенимает все поля и методы родителя (как ребёнок наследует фамилию), а добавляет только свои уникальные фишки. Команда super(...) передаёт данные в конструктор родителя.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERESTING FACT CARDS -->
+      <div class="card">
+        <h2 data-i18n="factsTitle">💡 Интересные факты про инкапсуляцию и наследование (+10 XP за карточку!)</h2>
+        <p class="muted" data-i18n="factsSub">Нажимай на карточки, чтобы узнать реальные факты из IT-индустрии и собрать 60 XP + ачивку «Знаток фактов»!</p>
+        <div class="facts-grid" id="facts-grid"><div class="fact-card"><div class="fact-top"><span class="fact-emoji">🏦</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Как работают Kaspi и мировые банки</div><div class="fact-body">В реальных банковских системах на Java поле баланса всегда private. Ни один экран приложения не может изменить сумму напрямую — только через защищённые методы.</div></div><div class="fact-card"><div class="fact-top"><span class="fact-emoji">👑</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Класс Object — прадедушка всех классов</div><div class="fact-body">Даже если ты не написал extends, каждый класс в Java тайно наследуется от встроенного класса Object. Именно от него у всех объектов есть .equals() и .toString()!</div></div><div class="fact-card"><div class="fact-top"><span class="fact-emoji">⚡</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Горячая клавиша Alt + Insert в IntelliJ</div><div class="fact-body">В IntelliJ IDEA не нужно печатать геттеры, сеттеры и конструкторы вручную! Нажми Alt + Insert (или Cmd + N на Mac) — IDE сгенерирует их за 1 секунду.</div></div><div class="fact-card"><div class="fact-top"><span class="fact-emoji">🛡️</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Зачем геттер, если можно просто читать?</div><div class="fact-body">Если поле сделать public, любой сможет его и прочитать, и сломать. А private + только геттер getBalance() делает поле «только для чтения» (read-only)!</div></div><div class="fact-card"><div class="fact-top"><span class="fact-emoji">🧬</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Почему запрещено множественное extends?</div><div class="fact-body">Java запретила extends A, B, чтобы избежать «проблемы ромба» — путаницы, если у двух родителей окажутся два одинаковых метода с разным кодом.</div></div><div class="fact-card"><div class="fact-top"><span class="fact-emoji">🚀</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Android-экраны построены на extends</div><div class="fact-body">Когда разработчики создают экран в Android на Java, они пишут class MainActivity extends AppCompatActivity — наследуя тысячи готовых строк кода от Google!</div></div></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="lecCodeTitle">Базовый пример кода (IntelliJ IDEA, public class Main)</h2>
+        <p class="muted" data-i18n="lecCodeDesc">Смотри, как private защищает поле, а extends + super передают поля от родителя к наследнику.</p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java</span>
+            <button type="button" class="copy-btn" data-copy="code-lecture-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-lecture-1">public class Main {
+    public static void main(String[] args) {
+        // 1. Инкапсуляция: доступ только через методы
+        SafeBox box = new SafeBox(1000);
+        box.addMoney(-500); // заблокируется!
+        System.out.println("В сейфе: " + box.getMoney());
+
+        // 2. Наследование: Dog перенял name и eat() от Animal
+        Dog dog = new Dog("Рекс");
+        dog.eat();  // унаследовано от Animal
+        dog.bark(); // свой метод Dog
+    }
+}
+
+class SafeBox {
+    private int money; // спрятано от прямого доступа
+    SafeBox(int money) { this.money = money; }
+    public int getMoney() { return money; }
+    public void addMoney(int sum) {
+        if (sum &gt; 0) money += sum;
+    }
+}
+
+class Animal {
+    String name;
+    Animal(String name) { this.name = name; }
+    void eat() { System.out.println(name + " кушает."); }
+}
+
+class Dog extends Animal {
+    Dog(String name) { super(name); }
+    void bark() { System.out.println(name + " лает: Гав!"); }
+}</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="mistakesTitle">Частые ошибки новичков</h2>
+        <div class="grid-2">
+          <div class="info-box rose">
+            <strong data-i18n="m1Title">Ошибка 1: Обращение к private-полю напрямую</strong>
+            <span data-i18n="m1Text">Если поле private double balance, то строка acc.balance = 500; в main вызовет ошибку компиляции. Используйте acc.deposit(500);.</span>
+          </div>
+          <div class="info-box rose">
+            <strong data-i18n="m2Title">Ошибка 2: super(...) не на первой строке конструктора</strong>
+            <span data-i18n="m2Text">В конструкторе наследника вызов super(name, salary); ВСЕГДА обязан стоять самой первой строчкой, иначе Java не скомпилирует код.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m3Title">Ошибка 3: Сеттер без проверки if</strong>
+            <span data-i18n="m3Text">Если в сеттере просто написать this.hp = hp; без проверки if (hp &gt;= 0 &amp;&amp; hp &lt;= 100), то смысл защиты теряется.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m4Title">Ошибка 4: Попытка наследовать от двух классов сразу</strong>
+            <span data-i18n="m4Text">В Java у одного класса может быть только ОДИН прямой родитель после слова extends (нельзя писать extends A, B).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="stepperTitle">Интерактивный степпер: как «кассир» (сеттер) блокирует взлом сейфа</h2>
+        <p class="muted" data-i18n="stepperDesc">Нажимай «Шаг вперёд», чтобы увидеть, как метод withdraw() проверяет сумму и не даёт уйти в минус (+20 XP в конце).</p>
+        <div class="stepper-grid">
+          <div class="trace-code" id="trace-code"><div class="trace-line">1  // Баланс в сейфе: private double balance = 5000;</div><div class="trace-line active">2  acc.withdraw(-999999); // Попытка взлома!</div><div class="trace-line">3  public void withdraw(double amount) {</div><div class="trace-line">4      if (amount &lt;= 0) {</div><div class="trace-line">5          System.out.println("Отказ: неверная сумма!");</div><div class="trace-line">6          return;</div><div class="trace-line">7      }</div><div class="trace-line">8      balance -= amount;</div><div class="trace-line">9  }</div></div>
+          <div>
+            <div class="var-grid">
+              <div class="var-box"><div class="var-name">private balance</div><div class="var-val" id="st-bal">5000 ₸</div></div>
+              <div class="var-box"><div class="var-name">amount</div><div class="var-val" id="st-amt">-999999</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stCheckLbl">Проверка if</div><div class="var-val" id="st-chk">—</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stResLbl">Решение сейфа</div><div class="var-val" id="st-res">Запрос</div></div>
+            </div>
+            <div class="info-box" id="st-explain" style="margin-top:0;">Кто-то пытается передать в метод withdraw() отрицательную сумму -999999.</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline" id="st-prev" data-i18n="stepPrev" disabled="">← Назад</button>
+              <button type="button" class="btn btn-primary" id="st-next" data-i18n="stepNext">Шаг вперёд →</button>
+              <button type="button" class="btn btn-outline" id="st-reset" data-i18n="stepReset">Сброс</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PAIR 15 (PROTECTED BANK ACCOUNT) ==================== -->
+    <section id="tab-2" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim1Title">Тренажёр Пары 15: «Защищённый банковский счёт» (BankAccount)</h2>
+        <p class="muted" data-i18n="sim1Desc">Попробуй пополнить счёт, снять деньги и обязательно нажми красную кнопку «Взлом: -999999», чтобы проверить защиту private и сеттера! (+30 XP)</p>
+
+        <div class="vault-card">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="vaultLbl">🔒 private double balance (доступ только через getBalance()):</div>
+            <div class="vault-num" id="bank-bal-txt">50&nbsp;000 ₸</div>
+          </div>
+          <span class="badge-pill emerald" id="bank-shield" data-i18n="vaultSafe">🛡️ Сейф защищён</span>
+        </div>
+
+        <div class="grid-2" style="align-items:end;">
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="bank-amount" data-i18n="bankAmtLbl">Сумма операции (тенге):</label>
+            <input type="number" id="bank-amount" value="10000">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-emerald" id="btn-bank-dep" data-i18n="bankDepBtn">➕ deposit()</button>
+            <button type="button" class="btn btn-primary" id="btn-bank-wd" data-i18n="bankWdBtn">➖ withdraw()</button>
+            <button type="button" class="btn btn-rose" id="btn-bank-hack" data-i18n="bankHackBtn">💀 Взлом: -999999</button>
+          </div>
+        </div>
+
+        <div class="info-box" id="bank-status" style="margin-top:14px;">Сейф готов! Введи сумму и проверь deposit(), withdraw() или кнопку взлома.</div>
+        <h3 data-i18n="consoleLogTitle">Лог кассира в консоли IntelliJ IDEA:</h3>
+        <div class="console-box" id="bank-console">BankAccount acc = new BankAccount(50000); // private balance = 50000</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task1Title">Практическое задание (Пара 15 — индивидуально)</h2>
+        <p data-i18n="task1Intro">Создай в IntelliJ IDEA (Main.java) защищённый класс BankAccount и выполни СРС:</p>
+        <ul class="checklist" id="task1-list"><li>Создай класс BankAccount со скрытым полем private double balance.</li><li>Добавь геттер getBalance(), метод пополнения deposit(double amount) и снятия withdraw(double amount).</li><li>Запрети отрицательные суммы (amount &lt;= 0) и снятие больше текущего баланса (amount &gt; balance).</li><li>Выполни СРС: добавь private int hp и сеттер setHp(int hp) с защитой диапазона 0..100 в класс Hero или Student.</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 15 (BankAccount)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-1">public class Main {
+    public static void main(String[] args) {
+        BankAccount acc = new BankAccount(50000);
+        acc.deposit(10000);
+        acc.withdraw(15000);
+
+        // Попытка «взлома» отрицательной суммой и снятием сверх лимита
+        acc.deposit(-999999);
+        acc.withdraw(100000);
+
+        System.out.println("Итоговый баланс: " + acc.getBalance() + " тг");
+    }
+}
+
+class BankAccount {
+    private double balance; // скрытое поле (сейф)
+
+    public BankAccount(double startBalance) {
+        if (startBalance &gt;= 0) {
+            this.balance = startBalance;
+        }
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void deposit(double amount) {
+        if (amount &lt;= 0) {
+            System.out.println("Ошибка! Сумма пополнения должна быть больше 0.");
+            return;
+        }
+        balance += amount;
+        System.out.println("Пополнено: +" + amount + " тг. Баланс: " + balance);
+    }
+
+    public void withdraw(double amount) {
+        if (amount &lt;= 0) {
+            System.out.println("Ошибка! Нельзя снять отрицательную сумму.");
+        } else if (amount &gt; balance) {
+            System.out.println("Отказ! Недостаточно средств на счёте.");
+        } else {
+            balance -= amount;
+            System.out.println("Снято: -" + amount + " тг. Остаток: " + balance);
+        }
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs1Title">СРС (Пара 15): Защита поля hp / age</strong>
+          <span data-i18n="srs1Text">Добавь в класс Hero (или Student) закрытое поле private int hp; и сеттер setHp(int hp), который запрещает задавать здоровье меньше 0 или больше 100.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PAIR 16 (INHERITANCE: IT COMPANY) ==================== -->
+    <section id="tab-3" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim2Title">Тренажёр Пары 16: «Штат IT-компании» (extends и super)</h2>
+        <p class="muted" data-i18n="sim2Desc">Создай сотрудников-наследников из базового класса Employee. Смотри, какие поля перешли от родителя через super(...), а какие принадлежат только наследнику! (+40 XP)</p>
+
+        <div class="grid-3">
+          <div class="form-row">
+            <label for="emp-role" data-i18n="empRoleLbl">Класс-наследник:</label>
+            <select id="emp-role">
+              <option value="dev">Developer extends Employee</option>
+              <option value="mgr">Manager extends Employee</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="emp-name" data-i18n="empNameLbl">Имя (super: name):</label>
+            <input type="text" id="emp-name" value="Алихан">
+          </div>
+          <div class="form-row">
+            <label for="emp-sal" data-i18n="empSalLbl">Зарплата (super: salary):</label>
+            <input type="number" id="emp-sal" value="450000">
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:end; margin-bottom:14px;">
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="emp-extra" id="emp-extra-lbl">Своё поле: Язык (language):</label>
+            <input type="text" id="emp-extra" value="Java">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-emp-add" data-i18n="empAddBtn">➕ Создать объект (new)</button>
+            <button type="button" class="btn btn-emerald" id="btn-emp-work" data-i18n="empWorkBtn">▶ Запустить work() у всех</button>
+          </div>
+        </div>
+
+        <div class="grid-2" id="emp-cards" style="margin-bottom:14px;"><div class="emp-card"><span class="emp-tag">Developer extends Employee</span> <span class="emp-tag own">super(...)</span><div style="font-weight:800;font-size:16px;margin:4px 0;">💻 Алихан</div><div class="muted" style="font-size:13.5px;">Унаследовано (Employee): salary = 450000 ₸</div><div style="font-size:13.5px;font-weight:700;color:var(--emerald);margin-top:4px;">Своё поле (language): Java</div></div><div class="emp-card"><span class="emp-tag">Manager extends Employee</span> <span class="emp-tag own">super(...)</span><div style="font-weight:800;font-size:16px;margin:4px 0;">📋 Айгерим</div><div class="muted" style="font-size:13.5px;">Унаследовано (Employee): salary = 500000 ₸</div><div style="font-size:13.5px;font-weight:700;color:var(--emerald);margin-top:4px;">Своё поле (teamSize): 8</div></div></div>
+
+        <h3 data-i18n="empLogTitle">Лог наследования и вызовов super(...):</h3>
+        <div class="console-box" id="emp-console">Developer d1 = new Developer("Алихан", 450000, "Java"); // super(name, salary)
+Manager m1 = new Manager("Айгерим", 500000, 8); // super(name, salary)</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task2Title">Практическое задание (Пара 16 — индивидуально)</h2>
+        <p data-i18n="task2Intro">Построй в IntelliJ IDEA (Main.java) иерархию классов «Штат IT-компании» и выполни СРС:</p>
+        <ul class="checklist" id="task2-list"><li>Создай базовый класс Employee с полями name, salary, конструктором и методом work().</li><li>Создай дочерние классы Developer extends Employee (поле language) и Manager extends Employee (поле teamSize), вызывая super(name, salary).</li><li>В main() создай объекты обоих классов и вызови у них как унаследованный work(), так и их собственные методы.</li><li>Выполни СРС: построй иерархию Transport → Car и Bicycle с использованием extends и super.</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 16 (Штат IT-компании)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-2" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-2">public class Main {
+    public static void main(String[] args) {
+        Developer dev = new Developer("Алихан", 450000, "Java");
+        Manager mgr = new Manager("Айгерим", 500000, 8);
+
+        dev.work();
+        dev.writeCode();
+
+        mgr.work();
+        mgr.holdMeeting();
+    }
+}
+
+// Базовый (родительский) класс
+class Employee {
+    String name;
+    int salary;
+
+    Employee(String name, int salary) {
+        this.name = name;
+        this.salary = salary;
+    }
+
+    void work() {
+        System.out.println(name + " работает в IT-компании (зарплата: " + salary + " тг).");
+    }
+}
+
+// Дочерний класс 1
+class Developer extends Employee {
+    String language;
+
+    Developer(String name, int salary, String language) {
+        super(name, salary); // передаём в конструктор Employee
+        this.language = language;
+    }
+
+    void writeCode() {
+        System.out.println("💻 " + name + " пишет код на " + language + ".");
+    }
+}
+
+// Дочерний класс 2
+class Manager extends Employee {
+    int teamSize;
+
+    Manager(String name, int salary, int teamSize) {
+        super(name, salary);
+        this.teamSize = teamSize;
+    }
+
+    void holdMeeting() {
+        System.out.println("📋 " + name + " проводит планёрку для команды из " + teamSize + " чел.");
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs2Title">СРС (Пара 16): Иерархия транспорта</strong>
+          <span data-i18n="srs2Text">Построй иерархию транспорта: базовый класс Transport (поля brand, speed и метод move()) и два дочерних класса Car extends Transport и Bicycle extends Transport с использованием super(...).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 10-QUESTION QUIZ ==================== -->
+    <section id="tab-4" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="quizTitle">Итоговый тест (10 вопросов • +10 XP за каждый верный ответ)</h2>
+        <p class="muted" data-i18n="quizDesc">Выбери по одному верному ответу в каждом из 10 вопросов и нажми «Проверить тест». Балл и полный разбор твоих ответов автоматически попадут во вкладку «5. Отчет и Сдача» и в скачиваемый файл отчёта!</p>
+
+        <div class="score-banner">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="quizScoreLbl">Результат теста:</div>
+            <div class="score-big" id="quiz-score-display">— / 10</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-grade-quiz" data-i18n="gradeQuizBtn">Проверить тест</button>
+            <button type="button" class="btn btn-outline" id="btn-reset-quiz" data-i18n="resetQuizBtn">Сбросить</button>
+          </div>
+        </div>
+
+        <div id="quiz-container"><div class="q-card"><div class="q-title">1. Для чего используется модификатор private перед полем класса (например, private double balance)?</div><label class="q-opt"><input type="radio" name="q_0" value="0"><span>Чтобы скрыть поле от прямого изменения извне и защитить данные</span></label><label class="q-opt"><input type="radio" name="q_0" value="1"><span>Чтобы ускорить работу цикла for</span></label><label class="q-opt"><input type="radio" name="q_0" value="2"><span>Чтобы сделать поле доступным всем классам</span></label><label class="q-opt"><input type="radio" name="q_0" value="3"><span>Чтобы удалить переменную из памяти</span></label></div><div class="q-card"><div class="q-title">2. Как в Java принято называть метод, который возвращает значение закрытого поля balance?</div><label class="q-opt"><input type="radio" name="q_1" value="0"><span>setBalance()</span></label><label class="q-opt"><input type="radio" name="q_1" value="1"><span>getBalance()</span></label><label class="q-opt"><input type="radio" name="q_1" value="2"><span>deleteBalance()</span></label><label class="q-opt"><input type="radio" name="q_1" value="3"><span>newBalance()</span></label></div><div class="q-card"><div class="q-title">3. Какая главная задача сеттера (например, setHp(int hp) или withdraw())?</div><label class="q-opt"><input type="radio" name="q_2" value="0"><span>Печатать заголовок программы</span></label><label class="q-opt"><input type="radio" name="q_2" value="1"><span>Создавать новые классы</span></label><label class="q-opt"><input type="radio" name="q_2" value="2"><span>Проверить корректность входного значения перед изменением private-поля</span></label><label class="q-opt"><input type="radio" name="q_2" value="3"><span>Отключать конструктор</span></label></div><div class="q-card"><div class="q-title">4. Что произойдёт, если в main() написать acc.balance = -500;, когда поле balance объявлено как private?</div><label class="q-opt"><input type="radio" name="q_3" value="0"><span>Баланс станет -500</span></label><label class="q-opt"><input type="radio" name="q_3" value="1"><span>Баланс станет 0</span></label><label class="q-opt"><input type="radio" name="q_3" value="2"><span>Программа автоматически поправит знак</span></label><label class="q-opt"><input type="radio" name="q_3" value="3"><span>Возникнет ошибка компиляции (нет доступа к private-полю)</span></label></div><div class="q-card"><div class="q-title">5. Какое ключевое слово используется в Java для наследования одного класса от другого?</div><label class="q-opt"><input type="radio" name="q_4" value="0"><span>extends</span></label><label class="q-opt"><input type="radio" name="q_4" value="1"><span>implements</span></label><label class="q-opt"><input type="radio" name="q_4" value="2"><span>import</span></label><label class="q-opt"><input type="radio" name="q_4" value="3"><span>private</span></label></div><div class="q-card"><div class="q-title">6. В записи class Developer extends Employee какой класс является родительским (базовым)?</div><label class="q-opt"><input type="radio" name="q_5" value="0"><span>Developer</span></label><label class="q-opt"><input type="radio" name="q_5" value="1"><span>Employee</span></label><label class="q-opt"><input type="radio" name="q_5" value="2"><span>Main</span></label><label class="q-opt"><input type="radio" name="q_5" value="3"><span>Scanner</span></label></div><div class="q-card"><div class="q-title">7. Для чего используется вызов super(name, salary); внутри конструктора Developer?</div><label class="q-opt"><input type="radio" name="q_6" value="0"><span>Чтобы закрыть программу</span></label><label class="q-opt"><input type="radio" name="q_6" value="1"><span>Чтобы создать массив строк</span></label><label class="q-opt"><input type="radio" name="q_6" value="2"><span>Чтобы передать параметры в конструктор родительского класса Employee</span></label><label class="q-opt"><input type="radio" name="q_6" value="3"><span>Чтобы обнулить зарплату</span></label></div><div class="q-card"><div class="q-title">8. На какой строке конструктора дочернего класса обязан стоять вызов super(...)?</div><label class="q-opt"><input type="radio" name="q_7" value="0"><span>На самой последней строке</span></label><label class="q-opt"><input type="radio" name="q_7" value="1"><span>В любом месте после println</span></label><label class="q-opt"><input type="radio" name="q_7" value="2"><span>Внутри цикла for</span></label><label class="q-opt"><input type="radio" name="q_7" value="3"><span>Строго на самой первой строке конструктора</span></label></div><div class="q-card"><div class="q-title">9. Сколько прямых родительских классов можно указать после extends в Java?</div><label class="q-opt"><input type="radio" name="q_8" value="0"><span>Только один класс</span></label><label class="q-opt"><input type="radio" name="q_8" value="1"><span>Два класса через запятую</span></label><label class="q-opt"><input type="radio" name="q_8" value="2"><span>Сколько угодно классов</span></label><label class="q-opt"><input type="radio" name="q_8" value="3"><span>Ноль классов</span></label></div><div class="q-card"><div class="q-title">10. Какая проверка в сеттере setHp(int hp) (СРС Пары 15) правильно защищает диапазон от 0 до 100?</div><label class="q-opt"><input type="radio" name="q_9" value="0"><span>if (hp &lt; 0 &amp;&amp; hp &gt; 100)</span></label><label class="q-opt"><input type="radio" name="q_9" value="1"><span>if (hp &gt;= 0 &amp;&amp; hp &lt;= 100)</span></label><label class="q-opt"><input type="radio" name="q_9" value="2"><span>if (hp == 50)</span></label><label class="q-opt"><input type="radio" name="q_9" value="3"><span>if (hp != 0)</span></label></div></div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button type="button" class="btn btn-emerald" id="btn-grade-quiz-bottom" data-i18n="gradeQuizBtn">Проверить тест</button>
+          <button type="button" class="btn btn-outline" id="btn-go-report" data-i18n="goReportBtn">Перейти к отчёту →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: REPORT WITH FULL QUIZ RESULTS ==================== -->
+    <section id="tab-5" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="repTitle">Отчёт по лабораторной работе (Пары 15–16)</h2>
+        <p class="muted" data-i18n="repDesc">Введи ФИО и группу. Балл, уровень XP и полный список твоих ответов на тест из 10 вопросов автоматически включаются в скачиваемый отчёт и печать.</p>
+
+        <div class="grid-2">
+          <div class="form-row">
+            <label for="rep-fio" data-i18n="repFioLbl">ФИО студента:</label>
+            <input type="text" id="rep-fio" placeholder="Иванов Иван Иванович">
+          </div>
+          <div class="form-row">
+            <label for="rep-group" data-i18n="repGroupLbl">Группа:</label>
+            <input type="text" id="rep-group" placeholder="ИС-21">
+          </div>
+        </div>
+
+        <div class="score-banner" style="margin-top:6px;">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="repScoreLbl">Балл за итоговый тест и ранг:</div>
+            <div class="score-big" id="rep-score-val">Не пройден (0 / 10)</div>
+            <div class="muted" style="font-size:13.5px;font-weight:600;margin-top:2px;" id="rep-xp-summary">75 / 250 XP • Уровень 2 • Страж сейфа</div>
+          </div>
+          <span class="badge-pill emerald" id="rep-percent-badge">0%</span>
+        </div>
+
+        <div class="btn-row no-print" style="margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="btn-copy-report" data-i18n="repCopyBtn">📋 Скопировать текст (iOS / Android)</button>
+          <button type="button" class="btn btn-emerald" id="btn-dl-report" data-i18n="repDlBtn">⬇ Скачать отчёт с тестом (.html)</button>
+          <button type="button" class="btn btn-violet" id="btn-print-report" data-i18n="repPrintBtn">🖨 Печать / PDF</button>
+        </div>
+
+        <h3 style="margin-top:20px;" data-i18n="repQuizPreviewTitle">📋 Пройденный тест в отчёте (10 вопросов):</h3>
+        <div id="rep-quiz-preview" class="rep-quiz-list"><div class="info-box" style="margin: 0px;">Тест ещё не пройден. Ответь на 10 вопросов во вкладке 4 и нажми «Проверить тест» — после этого весь пройденный тест появится здесь и в скачиваемом отчёте.</div></div>
+
+        <div class="info-box amber no-print" style="margin-top:18px;">
+          <strong data-i18n="iosTitle">Памятка для iPhone Safari (сдача отчёта)</strong>
+          <span data-i18n="iosText">1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скачать отчёт с тестом (.html)» или «Скопировать текст» и отправь преподавателю; для PDF нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="portal-script">
+  (function() {
+    "use strict";
+
+    function safeGet(key, fallback) {
+      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    var currentLang = safeGet("java_lab_lang", "ru");
+    if (currentLang !== "ru" && currentLang !== "kz") currentLang = "ru";
+    var currentTheme = safeGet("java_lab_theme", "light");
+    if (currentTheme !== "light" && currentTheme !== "dark") currentTheme = "light";
+
+    /* ===================== GAMIFICATION STATE ===================== */
+    var game = {
+      factsClaimed: {},
+      stepperDone: false,
+      bankOpDone: false,
+      bankHackBlocked: false,
+      inhDone: false,
+      quizXp: 0
+    };
+
+    try {
+      var savedGame = JSON.parse(safeGet("java_lab_15_16_xp", "null"));
+      if (savedGame && typeof savedGame === "object") {
+        game.factsClaimed = savedGame.factsClaimed || {};
+        game.stepperDone = !!savedGame.stepperDone;
+        game.bankOpDone = !!savedGame.bankOpDone;
+        game.bankHackBlocked = !!savedGame.bankHackBlocked;
+        game.inhDone = !!savedGame.inhDone;
+        game.quizXp = Number(savedGame.quizXp) || 0;
+      }
+    } catch (e) {}
+
+    function saveGame() {
+      try { safeSet("java_lab_15_16_xp", JSON.stringify(game)); } catch (e) {}
+    }
+
+    function calcXp() {
+      var xp = Object.keys(game.factsClaimed).length * 10; // up to 60
+      if (game.stepperDone) xp += 20;
+      if (game.bankOpDone) xp += 15;
+      if (game.bankHackBlocked) xp += 15;
+      if (game.inhDone) xp += 40;
+      xp += game.quizXp; // up to 100
+      return Math.min(250, xp);
+    }
+
+    function getRankName(xp) {
+      var isKz = currentLang === "kz";
+      if (xp >= 200) return isKz ? "4-деңгей • ООП сәулетшісі" : "Уровень 4 • Архитектор ООП";
+      if (xp >= 130) return isKz ? "3-деңгей • Наследование шебері" : "Уровень 3 • Мастер наследования";
+      if (xp >= 60) return isKz ? "2-деңгей • Банк сейфінің күзетшісі" : "Уровень 2 • Страж сейфа";
+      return isKz ? "1-деңгей • Код қорғаушысы" : "Уровень 1 • Защитник кода";
+    }
+
+    var quizAnswers = {};
+    var quizGraded = false;
+    var quizScore = null;
+
+    function renderGamification() {
+      var xp = calcXp();
+      var pct = Math.min(100, Math.round((xp / 250) * 100));
+      var rank = getRankName(xp);
+      document.getElementById("xp-rank-txt").textContent = rank;
+      document.getElementById("xp-pts-txt").textContent = xp + " / 250 XP";
+      document.getElementById("xp-bar-fill").style.width = pct + "%";
+
+      document.getElementById("ach-facts").classList.toggle("unlocked", Object.keys(game.factsClaimed).length >= 6);
+      document.getElementById("ach-bank").classList.toggle("unlocked", game.bankOpDone && game.bankHackBlocked);
+      document.getElementById("ach-inh").classList.toggle("unlocked", game.inhDone);
+      document.getElementById("ach-quiz").classList.toggle("unlocked", quizGraded);
+      document.getElementById("rep-xp-summary").textContent = xp + " / 250 XP • " + rank;
+    }
+
+    /* ===================== I18N ===================== */
+    var I18N = {
+      ru: {
+        backMenu: "← Все лабы",
+        badgePair: "Пары 15–16 • Java ООП",
+        badgeLevel: "Базовый уровень",
+        downloadHtml: "Скачать .html",
+        heroTitle: "Пары 15–16: Инкапсуляция (private, геттеры/сеттеры) и Наследование (extends, super)",
+        heroDesc: "Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main). Защитим банковский сейф от взлома через private и сеттеры, построим штат IT-компании через extends и super, откроем карточки фактов за XP и пройдём тест из 10 вопросов.",
+        achFacts: "💡 Знаток фактов",
+        achBank: "🏦 Сейф защищён",
+        achInh: "🧬 Мастер extends",
+        achQuiz: "🏆 Тест пройден",
+        tab1: "1. Полная лекция",
+        tab2: "2. Пара 15",
+        tab3: "3. Пара 16",
+        tab4: "4. Итоговый тест (10)",
+        tab5: "5. Отчет и Сдача",
+        lecTitle: "Два главных столпа ООП: Инкапсуляция и Наследование",
+        lecIntro: "Когда классов становится много, нам нужны два правила безопасности и удобства: инкапсуляция прячет важные данные от поломки, а наследование позволяет не копировать одинаковые поля из класса в класс.",
+        an1Title: "Аналогия 1 (Пара 15): Банковский сейф и окошко кассира",
+        an1Text: "Нельзя разрешать напрямую писать account.balance = -999999 — это открытый сейф! Мы прячем поле за private, а доступ даём только через кассира — методы deposit(), withdraw() и getBalance() с проверкой.",
+        an2Title: "Аналогия 2 (Пара 16): Родитель и ребёнок (extends + super)",
+        an2Text: "Дочерний класс через слово extends автоматически перенимает все поля и методы родителя (как ребёнок наследует фамилию), а добавляет только свои уникальные фишки. Команда super(...) передаёт данные в конструктор родителя.",
+        factsTitle: "💡 Интересные факты про инкапсуляцию и наследование (+10 XP за карточку!)",
+        factsSub: "Нажимай на карточки, чтобы узнать реальные факты из IT-индустрии и собрать 60 XP + ачивку «Знаток фактов»!",
+        lecCodeTitle: "Базовый пример кода (IntelliJ IDEA, public class Main)",
+        lecCodeDesc: "Смотри, как private защищает поле, а extends + super передают поля от родителя к наследнику.",
+        copyBtn: "Копировать",
+        copiedToast: "Скопировано в буфер обмена!",
+        mistakesTitle: "Частые ошибки новичков",
+        m1Title: "Ошибка 1: Обращение к private-полю напрямую",
+        m1Text: "Если поле private double balance, то строка acc.balance = 500; в main вызовет ошибку компиляции. Используйте acc.deposit(500);.",
+        m2Title: "Ошибка 2: super(...) не на первой строке конструктора",
+        m2Text: "В конструкторе наследника вызов super(name, salary); ВСЕГДА обязан стоять самой первой строчкой, иначе Java не скомпилирует код.",
+        m3Title: "Ошибка 3: Сеттер без проверки if",
+        m3Text: "Если в сеттере просто написать this.hp = hp; без проверки if (hp >= 0 && hp <= 100), то смысл защиты теряется.",
+        m4Title: "Ошибка 4: Попытка наследовать от двух классов сразу",
+        m4Text: "В Java у одного класса может быть только ОДИН прямой родитель после слова extends (нельзя писать extends A, B).",
+        stepperTitle: "Интерактивный степпер: как «кассир» (сеттер) блокирует взлом сейфа",
+        stepperDesc: "Нажимай «Шаг вперёд», чтобы увидеть, как метод withdraw() проверяет сумму и не даёт уйти в минус (+20 XP в конце).",
+        stCheckLbl: "Проверка if",
+        stResLbl: "Решение сейфа",
+        stepPrev: "← Назад",
+        stepNext: "Шаг вперёд →",
+        stepReset: "Сброс",
+        sim1Title: "Тренажёр Пары 15: «Защищённый банковский счёт» (BankAccount)",
+        sim1Desc: "Попробуй пополнить счёт, снять деньги и обязательно нажми красную кнопку «Взлом: -999999», чтобы проверить защиту private и сеттера! (+30 XP)",
+        vaultLbl: "🔒 private double balance (доступ только через getBalance()):",
+        vaultSafe: "🛡️ Сейф защищён",
+        bankAmtLbl: "Сумма операции (тенге):",
+        bankDepBtn: "➕ deposit()",
+        bankWdBtn: "➖ withdraw()",
+        bankHackBtn: "💀 Взлом: -999999",
+        consoleLogTitle: "Лог кассира в консоли IntelliJ IDEA:",
+        task1Title: "Практическое задание (Пара 15 — индивидуально)",
+        task1Intro: "Создай в IntelliJ IDEA (Main.java) защищённый класс BankAccount и выполни СРС:",
+        srs1Title: "СРС (Пара 15): Защита поля hp / age",
+        srs1Text: "Добавь в класс Hero (или Student) закрытое поле private int hp; и сеттер setHp(int hp), который запрещает задавать здоровье меньше 0 или больше 100.",
+        sim2Title: "Тренажёр Пары 16: «Штат IT-компании» (extends и super)",
+        sim2Desc: "Создай сотрудников-наследников из базового класса Employee. Смотри, какие поля перешли от родителя через super(...), а какие принадлежат только наследнику! (+40 XP)",
+        empRoleLbl: "Класс-наследник:",
+        empNameLbl: "Имя (super: name):",
+        empSalLbl: "Зарплата (super: salary):",
+        empAddBtn: "➕ Создать объект (new)",
+        empWorkBtn: "▶ Запустить work() у всех",
+        empLogTitle: "Лог наследования и вызовов super(...):",
+        task2Title: "Практическое задание (Пара 16 — индивидуально)",
+        task2Intro: "Построй в IntelliJ IDEA (Main.java) иерархию классов «Штат IT-компании» и выполни СРС:",
+        srs2Title: "СРС (Пара 16): Иерархия транспорта",
+        srs2Text: "Построй иерархию транспорта: базовый класс Transport (поля brand, speed и метод move()) и два дочерних класса Car extends Transport и Bicycle extends Transport с использованием super(...).",
+        quizTitle: "Итоговый тест (10 вопросов • +10 XP за каждый верный ответ)",
+        quizDesc: "Выбери по одному верному ответу в каждом из 10 вопросов и нажми «Проверить тест». Балл и полный разбор твоих ответов автоматически попадут во вкладку «5. Отчет и Сдача» и в скачиваемый файл отчёта!",
+        quizScoreLbl: "Результат теста:",
+        gradeQuizBtn: "Проверить тест",
+        resetQuizBtn: "Сбросить",
+        goReportBtn: "Перейти к отчёту →",
+        repTitle: "Отчёт по лабораторной работе (Пары 15–16)",
+        repDesc: "Введи ФИО и группу. Балл, уровень XP и полный список твоих ответов на тест из 10 вопросов автоматически включаются в скачиваемый отчёт и печать.",
+        repFioLbl: "ФИО студента:",
+        repGroupLbl: "Группа:",
+        repScoreLbl: "Балл за итоговый тест и ранг:",
+        repCopyBtn: "📋 Скопировать текст (iOS / Android)",
+        repDlBtn: "⬇ Скачать отчёт с тестом (.html)",
+        repPrintBtn: "🖨 Печать / PDF",
+        repQuizPreviewTitle: "📋 Пройденный тест в отчёте (10 вопросов):",
+        iosTitle: "Памятка для iPhone Safari (сдача отчёта)",
+        iosText: "1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скачать отчёт с тестом (.html)» или «Скопировать текст» и отправь преподавателю; для PDF нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».",
+        notTaken: "Не пройден (0 / 10)",
+        pageDownloaded: "Файл java_lab_15_16.html скачан!",
+        reportDownloaded: "Отчёт с пройденным тестом (.html) скачан!",
+        reportCopied: "Отчёт с результатами теста скопирован!",
+        quizDoneToast: "Тест проверен! Балл и все 10 ответов добавлены в отчёт.",
+        fillFioWarn: "Введите ФИО и группу перед скачиванием или копированием."
+      },
+      kz: {
+        backMenu: "← Барлық лабтар",
+        badgePair: "15–16 жұптар • Java ООП",
+        badgeLevel: "Базалық деңгей",
+        downloadHtml: ".html жүктеу",
+        heroTitle: "15–16 жұптар: Инкапсуляция (private, геттер/сеттер) және Мұрагерлік (extends, super)",
+        heroDesc: "IntelliJ IDEA (public class Main) ортасындағы жеке зертханалық жұмыс. private пен сеттер арқылы банк сейфін бұзудан қорғаймыз, extends пен super арқылы IT-компания штатын құрамыз, фактілерден XP жинап 10 сұрақтық тест өтеміз.",
+        achFacts: "💡 Фактілер білгірі",
+        achBank: "🏦 Сейф қорғалды",
+        achInh: "🧬 extends шебері",
+        achQuiz: "🏆 Тест өтілді",
+        tab1: "1. Толық дәріс",
+        tab2: "2. 15-жұп",
+        tab3: "3. 16-жұп",
+        tab4: "4. Қорытынды тест (10)",
+        tab5: "5. Есеп және тапсыру",
+        lecTitle: "ООП-тың екі басты тірегі: Инкапсуляция және Мұрагерлік",
+        lecIntro: "Кластар көбейген кезде екі қауіпсіздік пен ыңғайлылық ережесі керек: инкапсуляция маңызды деректерді бүлінуден жасырады, ал мұрагерлік бірдей өрістерді қайта-қайта көшірмеуге мүмкіндік береді.",
+        an1Title: "1-аналогия (15-жұп): Банк сейфі және кассир терезесі",
+        an1Text: "Тікелей account.balance = -999999 деп жазуға рұқсат беруге болмайды — бұл ашық сейф! Біз өрісті private артына жасырып, қолжетімділікті тек кассир — тексерісі бар deposit(), withdraw() және getBalance() әдістері арқылы береміз.",
+        an2Title: "2-аналогия (16-жұп): Ата-ана және бала (extends + super)",
+        an2Text: "Еншілес класс extends сөзі арқылы ата-анасының барлық өрісі мен әдісін автоматты түрде алады да, тек өзіне тән ерекшеліктерін қосады. super(...) командасы деректерді ата-ана конструкторына жібереді.",
+        factsTitle: "💡 Инкапсуляция және мұрагерлік туралы қызықты фактілер (+10 XP!)",
+        factsSub: "IT-индустриядағы нақты фактілерді оқып, 60 XP + «Фактілер білгірі» белгісін алу үшін карточкаларды бас!",
+        lecCodeTitle: "Базалық код үлгісі (IntelliJ IDEA, public class Main)",
+        lecCodeDesc: "private өрісті қалай қорғайтынын, ал extends + super ата-анадан мұрагерге өрістерді қалай беретінін көр.",
+        copyBtn: "Көшіру",
+        copiedToast: "Алмасу буферіне көшірілді!",
+        mistakesTitle: "Жаңадан бастаушылардың жиі қателері",
+        m1Title: "1-қате: private өрісіне тікелей жүгіну",
+        m1Text: "Егер өріс private double balance болса, main ішінде acc.balance = 500; жазу компиляция қатесін береді. acc.deposit(500); қолданыңыз.",
+        m2Title: "2-қате: super(...) конструктордың бірінші жолында тұрмауы",
+        m2Text: "Мұрагер конструкторында super(name, salary); шақыруы ӘРҚАШАН ең бірінші жолда тұруы тиіс, әйтпесе Java қате береді.",
+        m3Title: "3-қате: if тексерісі жоқ сеттер",
+        m3Text: "Сеттерде if (hp >= 0 && hp <= 100) тексерісінсіз жай ғана this.hp = hp; жазса, қорғаныстың мәні қалмайды.",
+        m4Title: "4-қате: Бірден екі кластан мұрагерлік алуға тырысу",
+        m4Text: "Java-да бір кластың extends сөзінен кейін тек БІР ғана тікелей ата-анасы бола алады (extends A, B деп жазуға болмайды).",
+        stepperTitle: "Интерактивті степпер: «кассир» (сеттер) сейфті бұзуды қалай тоқтатады",
+        stepperDesc: "withdraw() әдісі соманы қалай тексеріп, минусқа кетуге жол бермейтінін көру үшін «Алға қадам» бас (соңында +20 XP).",
+        stCheckLbl: "if тексерісі",
+        stResLbl: "Сейф шешімі",
+        stepPrev: "← Артқа",
+        stepNext: "Алға қадам →",
+        stepReset: "Қалпына келтіру",
+        sim1Title: "15-жұп тренажёрі: «Қорғалған банк шоты» (BankAccount)",
+        sim1Desc: "Шотты толтырып, ақша шешіп көр және private пен сеттер қорғанысын тексеру үшін қызыл «Бұзу: -999999» батырмасын бас! (+30 XP)",
+        vaultLbl: "🔒 private double balance (тек getBalance() арқылы):",
+        vaultSafe: "🛡️ Сейф қорғалған",
+        bankAmtLbl: "Операция сомасы (теңге):",
+        bankDepBtn: "➕ deposit()",
+        bankWdBtn: "➖ withdraw()",
+        bankHackBtn: "💀 Бұзу: -999999",
+        consoleLogTitle: "IntelliJ IDEA консоліндегі кассир логы:",
+        task1Title: "Практикалық тапсырма (15-жұп — жеке)",
+        task1Intro: "IntelliJ IDEA-да (Main.java) қорғалған BankAccount класын жаз және СӨЖ орында:",
+        srs1Title: "СӨЖ (15-жұп): hp / age өрісін қорғау",
+        srs1Text: "Hero (немесе Student) класына жабық private int hp; өрісін және денсаулықты 0-ден кем немесе 100-ден артық қоюға тыйым салатын setHp(int hp) сеттерін қос.",
+        sim2Title: "16-жұп тренажёрі: «IT-компания штаты» (extends және super)",
+        sim2Desc: "Базалық Employee класынан мұрагер қызметкерлер жаса. Қай өрістер super(...) арқылы ата-анадан келгенін, ал қайсысы тек мұрагерге тән екенін көр! (+40 XP)",
+        empRoleLbl: "Мұрагер класс:",
+        empNameLbl: "Аты (super: name):",
+        empSalLbl: "Жалақысы (super: salary):",
+        empAddBtn: "➕ Объект жасау (new)",
+        empWorkBtn: "▶ Барлығында work() қосу",
+        empLogTitle: "Мұрагерлік және super(...) шақыру логы:",
+        task2Title: "Практикалық тапсырма (16-жұп — жеке)",
+        task2Intro: "IntelliJ IDEA-да (Main.java) «IT-компания штаты» кластар иерархиясын құр және СӨЖ орында:",
+        srs2Title: "СӨЖ (16-жұп): Көлік иерархиясы",
+        srs2Text: "Көлік иерархиясын құр: базалық Transport класы (brand, speed өрістері және move() әдісі) және super(...) қолданатын Car extends Transport пен Bicycle extends Transport кластары.",
+        quizTitle: "Қорытынды тест (10 сұрақ • әр дұрыс жауапқа +10 XP)",
+        quizDesc: "10 сұрақтың әрқайсысынан бір дұрыс жауап таңдап, «Тестті тексеру» бас. Ұпай мен барлық жауаптарыңның толық талдауы «5. Есеп және тапсыру» қойындысына және жүктелетін есепке автоматты түрде түседі!",
+        quizScoreLbl: "Тест нәтижесі:",
+        gradeQuizBtn: "Тестті тексеру",
+        resetQuizBtn: "Тазалау",
+        goReportBtn: "Есепке өту →",
+        repTitle: "Зертханалық жұмыс бойынша есеп (15–16 жұптар)",
+        repDesc: "Аты-жөнің мен тобыңды жаз. Ұпай, XP деңгейі және 10 сұрақтық тест жауаптарыңның толық тізімі жүктелетін есепке автоматты түрде қосылады.",
+        repFioLbl: "Студенттің Аты-жөні:",
+        repGroupLbl: "Топ:",
+        repScoreLbl: "Қорытынды тест ұпайы және дәреже:",
+        repCopyBtn: "📋 Мәтінді көшіру (iOS / Android)",
+        repDlBtn: "⬇ Тестпен бірге есепті жүктеу (.html)",
+        repPrintBtn: "🖨 Басып шығару / PDF",
+        repQuizPreviewTitle: "📋 Есептегі өтілген тест (10 сұрақ):",
+        iosTitle: "iPhone Safari нұсқаулығы (есепті тапсыру)",
+        iosText: "1) 4-қойындыда тестті өт. 2) Аты-жөнің мен тобыңды жаз. 3) «Тестпен бірге есепті жүктеу (.html)» немесе «Мәтінді көшіру» басып оқытушыға жібер; PDF үшін «Басып шығару / PDF» → превьюді екі саусақпен үлкейт → «Бөлісу» → «Файлдарға сақтау».",
+        notTaken: "Өтілмеген (0 / 10)",
+        pageDownloaded: "java_lab_15_16.html файлы жүктелді!",
+        reportDownloaded: "Өтілген тесті бар есеп (.html) жүктелді!",
+        reportCopied: "Тест нәтижелерімен есеп көшірілді!",
+        quizDoneToast: "Тест тексерілді! Ұпай мен 10 жауап есепке қосылды.",
+        fillFioWarn: "Жүктеу немесе көшіру алдында Аты-жөніңіз бен тобыңызды жазыңыз."
+      }
+    };
+
+    /* ===================== INTERESTING FACT CARDS ===================== */
+    var FACTS = [
+      {
+        id: "f1", emoji: "🏦",
+        ru: { t: "Как работают Kaspi и мировые банки", b: "В реальных банковских системах на Java поле баланса всегда private. Ни один экран приложения не может изменить сумму напрямую — только через защищённые методы." },
+        kz: { t: "Kaspi және әлемдік банктер қалай жұмыс істейді", b: "Java-дағы нақты банк жүйелерінде баланс өрісі әрқашан private болады. Бірде-бір экран соманы тікелей өзгерте алмайды — тек қорғалған әдістер арқылы." }
+      },
+      {
+        id: "f2", emoji: "👑",
+        ru: { t: "Класс Object — прадедушка всех классов", b: "Даже если ты не написал extends, каждый класс в Java тайно наследуется от встроенного класса Object. Именно от него у всех объектов есть .equals() и .toString()!" },
+        kz: { t: "Object класы — барлық кластардың атасы", b: "Сен extends жазбасаң да, Java-дағы әр класс жасырын түрде Object класынан мұра алады. Барлық объектідегі .equals() пен .toString() содан келген!" }
+      },
+      {
+        id: "f3", emoji: "⚡",
+        ru: { t: "Горячая клавиша Alt + Insert в IntelliJ", b: "В IntelliJ IDEA не нужно печатать геттеры, сеттеры и конструкторы вручную! Нажми Alt + Insert (или Cmd + N на Mac) — IDE сгенерирует их за 1 секунду." },
+        kz: { t: "IntelliJ-дегі Alt + Insert пернесі", b: "IntelliJ IDEA-да геттерлерді, сеттерлерді және конструкторды қолмен терудің қажеті жоқ! Alt + Insert (Mac-та Cmd + N) бассаң, IDE оларды 1 секундта жасайды." }
+      },
+      {
+        id: "f4", emoji: "🛡️",
+        ru: { t: "Зачем геттер, если можно просто читать?", b: "Если поле сделать public, любой сможет его и прочитать, и сломать. А private + только геттер getBalance() делает поле «только для чтения» (read-only)!" },
+        kz: { t: "Оқу үшін геттер неге керек?", b: "Өрісті public жасасаң, кез келген код оны оқып қана қоймай, бүлдіре де алады. Ал private + тек getBalance() өрісті «тек оқуға арналған» (read-only) етеді!" }
+      },
+      {
+        id: "f5", emoji: "🧬",
+        ru: { t: "Почему запрещено множественное extends?", b: "Java запретила extends A, B, чтобы избежать «проблемы ромба» — путаницы, если у двух родителей окажутся два одинаковых метода с разным кодом." },
+        kz: { t: "Неге бірден екі extends тыйым салынған?", b: "Екі ата-анада коды әртүрлі екі бірдей әдіс болып, шатасу («ромб мәселесі») туындамауы үшін Java extends A, B жазуға тыйым салған." }
+      },
+      {
+        id: "f6", emoji: "🚀",
+        ru: { t: "Android-экраны построены на extends", b: "Когда разработчики создают экран в Android на Java, они пишут class MainActivity extends AppCompatActivity — наследуя тысячи готовых строк кода от Google!" },
+        kz: { t: "Android экрандары extends негізінде", b: "Әзірлеушілер Java-да Android экранын жасағанда class MainActivity extends AppCompatActivity деп жазып, Google-дың мыңдаған дайын код жолын мұраға алады!" }
+      }
+    ];
+
+    function renderFacts() {
+      var grid = document.getElementById("facts-grid");
+      grid.innerHTML = "";
+      for (var i = 0; i < FACTS.length; i++) {
+        var f = FACTS[i];
+        var claimed = !!game.factsClaimed[f.id];
+        var t = f[currentLang];
+        var card = document.createElement("div");
+        card.className = "fact-card" + (claimed ? " claimed" : "");
+        card.innerHTML =
+          "<div class='fact-top'><span class='fact-emoji'>" + f.emoji + "</span>" +
+          "<span class='fact-xp'>" + (claimed ? "✓ +10 XP" : "+10 XP") + "</span></div>" +
+          "<div class='fact-title'></div><div class='fact-body'></div>";
+        card.querySelector(".fact-title").textContent = t.t;
+        card.querySelector(".fact-body").textContent = t.b;
+        (function(factId) {
+          card.addEventListener("click", function() {
+            if (!game.factsClaimed[factId]) {
+              game.factsClaimed[factId] = true;
+              saveGame();
+              renderFacts();
+              renderGamification();
+              showToast(currentLang === "kz" ? "+10 XP! Факт ашылды!" : "+10 XP! Факт открыт!");
+            }
+          });
+        })(f.id);
+        grid.appendChild(card);
+      }
+    }
+
+    /* ===================== CODE SAMPLES ===================== */
+    var CODES = {
+      ru: {
+        lec1:
+`public class Main {
+    public static void main(String[] args) {
+        // 1. Инкапсуляция: доступ только через методы
+        SafeBox box = new SafeBox(1000);
+        box.addMoney(-500); // заблокируется!
+        System.out.println("В сейфе: " + box.getMoney());
+
+        // 2. Наследование: Dog перенял name и eat() от Animal
+        Dog dog = new Dog("Рекс");
+        dog.eat();  // унаследовано от Animal
+        dog.bark(); // свой метод Dog
+    }
+}
+
+class SafeBox {
+    private int money; // спрятано от прямого доступа
+    SafeBox(int money) { this.money = money; }
+    public int getMoney() { return money; }
+    public void addMoney(int sum) {
+        if (sum > 0) money += sum;
+    }
+}
+
+class Animal {
+    String name;
+    Animal(String name) { this.name = name; }
+    void eat() { System.out.println(name + " кушает."); }
+}
+
+class Dog extends Animal {
+    Dog(String name) { super(name); }
+    void bark() { System.out.println(name + " лает: Гав!"); }
+}`,
+        task1:
+`public class Main {
+    public static void main(String[] args) {
+        BankAccount acc = new BankAccount(50000);
+        acc.deposit(10000);
+        acc.withdraw(15000);
+
+        // Попытка «взлома» отрицательной суммой и снятием сверх лимита
+        acc.deposit(-999999);
+        acc.withdraw(100000);
+
+        System.out.println("Итоговый баланс: " + acc.getBalance() + " тг");
+    }
+}
+
+class BankAccount {
+    private double balance; // скрытое поле (сейф)
+
+    public BankAccount(double startBalance) {
+        if (startBalance >= 0) {
+            this.balance = startBalance;
+        }
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void deposit(double amount) {
+        if (amount <= 0) {
+            System.out.println("Ошибка! Сумма пополнения должна быть больше 0.");
+            return;
+        }
+        balance += amount;
+        System.out.println("Пополнено: +" + amount + " тг. Баланс: " + balance);
+    }
+
+    public void withdraw(double amount) {
+        if (amount <= 0) {
+            System.out.println("Ошибка! Нельзя снять отрицательную сумму.");
+        } else if (amount > balance) {
+            System.out.println("Отказ! Недостаточно средств на счёте.");
+        } else {
+            balance -= amount;
+            System.out.println("Снято: -" + amount + " тг. Остаток: " + balance);
+        }
+    }
+}`,
+        task2:
+`public class Main {
+    public static void main(String[] args) {
+        Developer dev = new Developer("Алихан", 450000, "Java");
+        Manager mgr = new Manager("Айгерим", 500000, 8);
+
+        dev.work();
+        dev.writeCode();
+
+        mgr.work();
+        mgr.holdMeeting();
+    }
+}
+
+// Базовый (родительский) класс
+class Employee {
+    String name;
+    int salary;
+
+    Employee(String name, int salary) {
+        this.name = name;
+        this.salary = salary;
+    }
+
+    void work() {
+        System.out.println(name + " работает в IT-компании (зарплата: " + salary + " тг).");
+    }
+}
+
+// Дочерний класс 1
+class Developer extends Employee {
+    String language;
+
+    Developer(String name, int salary, String language) {
+        super(name, salary); // передаём в конструктор Employee
+        this.language = language;
+    }
+
+    void writeCode() {
+        System.out.println("💻 " + name + " пишет код на " + language + ".");
+    }
+}
+
+// Дочерний класс 2
+class Manager extends Employee {
+    int teamSize;
+
+    Manager(String name, int salary, int teamSize) {
+        super(name, salary);
+        this.teamSize = teamSize;
+    }
+
+    void holdMeeting() {
+        System.out.println("📋 " + name + " проводит планёрку для команды из " + teamSize + " чел.");
+    }
+}`
+      },
+      kz: {
+        lec1:
+`public class Main {
+    public static void main(String[] args) {
+        // 1. Инкапсуляция: қолжетімділік тек әдістер арқылы
+        SafeBox box = new SafeBox(1000);
+        box.addMoney(-500); // бұғатталады!
+        System.out.println("Сейфте: " + box.getMoney());
+
+        // 2. Мұрагерлік: Dog Animal-дан name пен eat() алды
+        Dog dog = new Dog("Ақтөс");
+        dog.eat();  // Animal-дан мұраға келді
+        dog.bark(); // Dog-тың өз әдісі
+    }
+}
+
+class SafeBox {
+    private int money; // тікелей қолжетімділіктен жабық
+    SafeBox(int money) { this.money = money; }
+    public int getMoney() { return money; }
+    public void addMoney(int sum) {
+        if (sum > 0) money += sum;
+    }
+}
+
+class Animal {
+    String name;
+    Animal(String name) { this.name = name; }
+    void eat() { System.out.println(name + " тамақ жеп жатыр."); }
+}
+
+class Dog extends Animal {
+    Dog(String name) { super(name); }
+    void bark() { System.out.println(name + " үріп жатыр: Аф!"); }
+}`,
+        task1:
+`public class Main {
+    public static void main(String[] args) {
+        BankAccount acc = new BankAccount(50000);
+        acc.deposit(10000);
+        acc.withdraw(15000);
+
+        // Теріс санмен және лимиттен тыс «бұзу» әрекеті
+        acc.deposit(-999999);
+        acc.withdraw(100000);
+
+        System.out.println("Қорытынды баланс: " + acc.getBalance() + " тг");
+    }
+}
+
+class BankAccount {
+    private double balance; // жасырын өріс (сейф)
+
+    public BankAccount(double startBalance) {
+        if (startBalance >= 0) {
+            this.balance = startBalance;
+        }
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void deposit(double amount) {
+        if (amount <= 0) {
+            System.out.println("Қате! Толтыру сомасы 0-ден үлкен болуы керек.");
+            return;
+        }
+        balance += amount;
+        System.out.println("Толтырылды: +" + amount + " тг. Баланс: " + balance);
+    }
+
+    public void withdraw(double amount) {
+        if (amount <= 0) {
+            System.out.println("Қате! Теріс соманы шешуге болмайды.");
+        } else if (amount > balance) {
+            System.out.println("Бас тартылды! Шотта қаражат жеткіліксіз.");
+        } else {
+            balance -= amount;
+            System.out.println("Шешілді: -" + amount + " тг. Қалдық: " + balance);
+        }
+    }
+}`,
+        task2:
+`public class Main {
+    public static void main(String[] args) {
+        Developer dev = new Developer("Алихан", 450000, "Java");
+        Manager mgr = new Manager("Айгерім", 500000, 8);
+
+        dev.work();
+        dev.writeCode();
+
+        mgr.work();
+        mgr.holdMeeting();
+    }
+}
+
+// Базалық (ата-аналық) класс
+class Employee {
+    String name;
+    int salary;
+
+    Employee(String name, int salary) {
+        this.name = name;
+        this.salary = salary;
+    }
+
+    void work() {
+        System.out.println(name + " IT-компанияда жұмыс істейді (жалақы: " + salary + " тг).");
+    }
+}
+
+// 1-мұрагер класс
+class Developer extends Employee {
+    String language;
+
+    Developer(String name, int salary, String language) {
+        super(name, salary); // Employee конструкторына береміз
+        this.language = language;
+    }
+
+    void writeCode() {
+        System.out.println("💻 " + name + " " + language + " тілінде код жазады.");
+    }
+}
+
+// 2-мұрагер класс
+class Manager extends Employee {
+    int teamSize;
+
+    Manager(String name, int salary, int teamSize) {
+        super(name, salary);
+        this.teamSize = teamSize;
+    }
+
+    void holdMeeting() {
+        System.out.println("📋 " + name + " " + teamSize + " адамдық топқа жиналыс өткізеді.");
+    }
+}`
+      }
+    };
+
+    var TASK_LISTS = {
+      ru: {
+        t1: [
+          "Создай класс BankAccount со скрытым полем private double balance.",
+          "Добавь геттер getBalance(), метод пополнения deposit(double amount) и снятия withdraw(double amount).",
+          "Запрети отрицательные суммы (amount <= 0) и снятие больше текущего баланса (amount > balance).",
+          "Выполни СРС: добавь private int hp и сеттер setHp(int hp) с защитой диапазона 0..100 в класс Hero или Student."
+        ],
+        t2: [
+          "Создай базовый класс Employee с полями name, salary, конструктором и методом work().",
+          "Создай дочерние классы Developer extends Employee (поле language) и Manager extends Employee (поле teamSize), вызывая super(name, salary).",
+          "В main() создай объекты обоих классов и вызови у них как унаследованный work(), так и их собственные методы.",
+          "Выполни СРС: построй иерархию Transport → Car и Bicycle с использованием extends и super."
+        ]
+      },
+      kz: {
+        t1: [
+          "Жабық private double balance өрісі бар BankAccount класын құр.",
+          "getBalance() геттерін, deposit(double amount) толтыру және withdraw(double amount) шешу әдістерін қос.",
+          "Теріс сомаларға (amount <= 0) және баланстан артық шешуге (amount > balance) тыйым сал.",
+          "СӨЖ орында: Hero немесе Student класына private int hp және 0..100 шегін қорғайтын setHp(int hp) сеттерін қос."
+        ],
+        t2: [
+          "name, salary өрістері, конструкторы және work() әдісі бар базалық Employee класын құр.",
+          "super(name, salary) шақыратын Developer extends Employee (language өрісі) және Manager extends Employee (teamSize өрісі) кластарын жаса.",
+          "main() ішінде екі кластың объектілерін жасап, мұраға келген work() пен өз әдістерін шақыр.",
+          "СӨЖ орында: extends пен super арқылы Transport → Car және Bicycle иерархиясын құр."
+        ]
+      }
+    };
+
+    /* ===================== STEPPER ===================== */
+    var TRACE_LINES = [
+      "1  // Баланс в сейфе: private double balance = 5000;",
+      "2  acc.withdraw(-999999); // Попытка взлома!",
+      "3  public void withdraw(double amount) {",
+      "4      if (amount <= 0) {",
+      "5          System.out.println(\"Отказ: неверная сумма!\");",
+      "6          return;",
+      "7      }",
+      "8      balance -= amount;",
+      "9  }"
+    ];
+
+    var TRACE_STEPS = [
+      { line: 1, bal: "5000 ₸", amt: "-999999", chk: "—", resRu: "Запрос", resKz: "Сұраныс",
+        ru: "Кто-то пытается передать в метод withdraw() отрицательную сумму -999999.",
+        kz: "Біреу withdraw() әдісіне -999999 деген теріс соманы беруге тырысты." },
+      { line: 3, bal: "5000 ₸", amt: "-999999", chk: "-999999 <= 0 (true)", resRu: "Тревога!", resKz: "Дабыл!",
+        ru: "Кассир проверяет условие if (amount <= 0). Условие истинно (true)!",
+        kz: "Кассир if (amount <= 0) шартын тексереді. Шарт ақиқат (true)!" },
+      { line: 5, bal: "5000 ₸", amt: "-999999", chk: "Заблокировано", resRu: "Сейф цел! 🛡️", resKz: "Сейф аман! 🛡️",
+        ru: "Срабатывает return — метод немедленно завершается, строка balance -= amount не выполнилась! Баланс остался 5000 ₸. (+20 XP!)",
+        kz: "return іске қосылып, әдіс бірден аяқталады, balance -= amount орындалмады! Баланс 5000 ₸ күйінде қалды. (+20 XP!)" }
+    ];
+    var stepIdx = 0;
+
+    function renderStepper() {
+      var st = TRACE_STEPS[stepIdx];
+      var codeEl = document.getElementById("trace-code");
+      codeEl.innerHTML = "";
+      for (var i = 0; i < TRACE_LINES.length; i++) {
+        var d = document.createElement("div");
+        d.className = "trace-line" + (i === st.line ? " active" : "");
+        d.textContent = TRACE_LINES[i];
+        codeEl.appendChild(d);
+      }
+      document.getElementById("st-bal").textContent = st.bal;
+      document.getElementById("st-amt").textContent = st.amt;
+      document.getElementById("st-chk").textContent = st.chk;
+      document.getElementById("st-res").textContent = currentLang === "kz" ? st.resKz : st.resRu;
+      document.getElementById("st-explain").textContent = currentLang === "kz" ? st.kz : st.ru;
+      document.getElementById("st-prev").disabled = stepIdx === 0;
+      document.getElementById("st-next").disabled = stepIdx === TRACE_STEPS.length - 1;
+      if (stepIdx === TRACE_STEPS.length - 1 && !game.stepperDone) {
+        game.stepperDone = true;
+        saveGame();
+        renderGamification();
+        showToast("+20 XP!");
+      }
+    }
+
+    /* ===================== SIMULATOR 1: BANK ACCOUNT (PAIR 15) ===================== */
+    var bankBalance = 50000;
+    var bankLogs = ["BankAccount acc = new BankAccount(50000); // private balance = 50000"];
+
+    function renderBank(msg, tone) {
+      document.getElementById("bank-bal-txt").textContent = bankBalance.toLocaleString("ru-RU") + " ₸";
+      document.getElementById("bank-console").textContent = bankLogs.slice(-8).join("\n");
+      if (msg) {
+        var box = document.getElementById("bank-status");
+        box.className = "info-box" + (tone ? " " + tone : "");
+        box.textContent = msg;
+      }
+    }
+
+    function bankDeposit(val) {
+      if (isNaN(val) || val <= 0) {
+        bankLogs.push("acc.deposit(" + val + "); -> ❌ BLOCKED: if (amount <= 0) return;");
+        if (!game.bankHackBlocked) {
+          game.bankHackBlocked = true; saveGame(); renderGamification(); showToast("+15 XP! 🛡️");
+        }
+        renderBank(
+          currentLang === "kz"
+            ? "🛡️ Бұзу әрекеті тоқтатылды! Теріс соманы (" + val + ") енгізуге тыйым салынған."
+            : "🛡️ Попытка взлома заблокирована! Отрицательная сумма (" + val + ") отклонена сеттером.",
+          "rose"
+        );
+        return;
+      }
+      bankBalance += val;
+      bankLogs.push("acc.deposit(" + val + "); -> ✅ balance = " + bankBalance);
+      if (!game.bankOpDone) {
+        game.bankOpDone = true; saveGame(); renderGamification(); showToast("+15 XP! 🏦");
+      }
+      renderBank(
+        currentLang === "kz"
+          ? "✅ Шот +" + val + " ₸ толтырылды. Жаңа баланс: " + bankBalance + " ₸."
+          : "✅ Счёт пополнен на +" + val + " ₸. Новый баланс: " + bankBalance + " ₸.",
+        "emerald"
+      );
+    }
+
+    function bankWithdraw(val) {
+      if (isNaN(val) || val <= 0) {
+        bankLogs.push("acc.withdraw(" + val + "); -> ❌ BLOCKED: amount <= 0");
+        if (!game.bankHackBlocked) {
+          game.bankHackBlocked = true; saveGame(); renderGamification(); showToast("+15 XP! 🛡️");
+        }
+        renderBank(currentLang === "kz" ? "🛡️ Қате: теріс соманы шешуге болмайды!" : "🛡️ Отказ: нельзя снять отрицательную сумму!", "rose");
+        return;
+      }
+      if (val > bankBalance) {
+        bankLogs.push("acc.withdraw(" + val + "); -> ❌ BLOCKED: amount > balance");
+        renderBank(currentLang === "kz" ? "⚠️ Шотта қаражат жеткіліксіз (лимиттен асты)!" : "⚠️ Отказ: недостаточно средств на счёте (превышен лимит)!", "amber");
+        return;
+      }
+      bankBalance -= val;
+      bankLogs.push("acc.withdraw(" + val + "); -> ✅ balance = " + bankBalance);
+      if (!game.bankOpDone) {
+        game.bankOpDone = true; saveGame(); renderGamification(); showToast("+15 XP! 🏦");
+      }
+      renderBank(
+        currentLang === "kz"
+          ? "✅ -" + val + " ₸ шешілді. Қалдық: " + bankBalance + " ₸."
+          : "✅ Снято -" + val + " ₸. Остаток: " + bankBalance + " ₸.",
+        "emerald"
+      );
+    }
+
+    /* ===================== SIMULATOR 2: IT COMPANY INHERITANCE (PAIR 16) ===================== */
+    var staff = [
+      { role: "dev", name: "Алихан", salary: 450000, extra: "Java" },
+      { role: "mgr", name: "Айгерим", salary: 500000, extra: "8" }
+    ];
+    var empLogs = [
+      "Developer d1 = new Developer(\"Алихан\", 450000, \"Java\"); // super(name, salary)",
+      "Manager m1 = new Manager(\"Айгерим\", 500000, 8); // super(name, salary)"
+    ];
+
+    function renderStaff() {
+      var wrap = document.getElementById("emp-cards");
+      wrap.innerHTML = "";
+      var isKz = currentLang === "kz";
+      for (var i = 0; i < staff.length; i++) {
+        var s = staff[i];
+        var card = document.createElement("div");
+        card.className = "emp-card";
+        var clsName = s.role === "dev" ? "Developer extends Employee" : "Manager extends Employee";
+        var ownLabel = s.role === "dev"
+          ? (isKz ? "Өз өрісі (language): " : "Своё поле (language): ") + s.extra
+          : (isKz ? "Өз өрісі (teamSize): " : "Своё поле (teamSize): ") + s.extra;
+        card.innerHTML =
+          "<span class='emp-tag'>" + clsName + "</span> " +
+          "<span class='emp-tag own'>super(...)</span>" +
+          "<div style='font-weight:800;font-size:16px;margin:4px 0;'></div>" +
+          "<div class='muted' style='font-size:13.5px;'></div>" +
+          "<div style='font-size:13.5px;font-weight:700;color:var(--emerald);margin-top:4px;'></div>";
+        card.querySelector("div:nth-of-type(1)").textContent = (s.role === "dev" ? "💻 " : "📋 ") + s.name;
+        card.querySelector("div:nth-of-type(2)").textContent = (isKz ? "Мұрагерлік (Employee): salary = " : "Унаследовано (Employee): salary = ") + s.salary + " ₸";
+        card.querySelector("div:nth-of-type(3)").textContent = ownLabel;
+        wrap.appendChild(card);
+      }
+      document.getElementById("emp-console").textContent = empLogs.slice(-9).join("\n");
+    }
+
+    function updateExtraLabel() {
+      var role = document.getElementById("emp-role").value;
+      var lbl = document.getElementById("emp-extra-lbl");
+      var inp = document.getElementById("emp-extra");
+      if (role === "dev") {
+        lbl.textContent = currentLang === "kz" ? "Өз өрісі: Тіл (language):" : "Своё поле: Язык (language):";
+        if (/^\d+$/.test(inp.value)) inp.value = "Java";
+      } else {
+        lbl.textContent = currentLang === "kz" ? "Өз өрісі: Топ өлшемі (teamSize):" : "Своё поле: Размер команды (teamSize):";
+        if (!/^\d+$/.test(inp.value)) inp.value = "6";
+      }
+    }
+
+    /* ===================== QUIZ (10 QUESTIONS, BALANCED 0:3, 1:3, 2:2, 3:2) ===================== */
+    var QUIZ = [
+      {
+        ans: 0,
+        ru: { q: "1. Для чего используется модификатор private перед полем класса (например, private double balance)?", opts: ["Чтобы скрыть поле от прямого изменения извне и защитить данные", "Чтобы ускорить работу цикла for", "Чтобы сделать поле доступным всем классам", "Чтобы удалить переменную из памяти"] },
+        kz: { q: "1. Класс өрісінің алдындағы private модификаторы (мысалы, private double balance) не үшін қолданылады?", opts: ["Өрісті сырттан тікелей өзгертуден жасырып, деректерді қорғау үшін", "for циклін жылдамдату үшін", "Өрісті барлық класқа ашық ету үшін", "Айнымалыны жадтан өшіру үшін"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "2. Как в Java принято называть метод, который возвращает значение закрытого поля balance?", opts: ["setBalance()", "getBalance()", "deleteBalance()", "newBalance()"] },
+        kz: { q: "2. Java-да жабық balance өрісінің мәнін қайтаратын әдісті қалай атау қабылданған?", opts: ["setBalance()", "getBalance()", "deleteBalance()", "newBalance()"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "3. Какая главная задача сеттера (например, setHp(int hp) или withdraw())?", opts: ["Печатать заголовок программы", "Создавать новые классы", "Проверить корректность входного значения перед изменением private-поля", "Отключать конструктор"] },
+        kz: { q: "3. Сеттердің (мысалы, setHp(int hp) немесе withdraw()) басты міндеті не?", opts: ["Бағдарлама тақырыбын басып шығару", "Жаңа кластар құру", "private-өрісті өзгертпес бұрын кіріс мәннің дұрыстығын тексеру", "Конструкторды өшіру"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "4. Что произойдёт, если в main() написать acc.balance = -500;, когда поле balance объявлено как private?", opts: ["Баланс станет -500", "Баланс станет 0", "Программа автоматически поправит знак", "Возникнет ошибка компиляции (нет доступа к private-полю)"] },
+        kz: { q: "4. balance өрісі private болғанда main() ішінде acc.balance = -500; деп жазса не болады?", opts: ["Баланс -500 болады", "Баланс 0 болады", "Бағдарлама таңбаны өзі түзейді", "Компиляция қатесі шығады (private өрісіне қолжетімділік жоқ)"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "5. Какое ключевое слово используется в Java для наследования одного класса от другого?", opts: ["extends", "implements", "import", "private"] },
+        kz: { q: "5. Java-да бір класстың екінші кластан мұрагерлік алуы үшін қай кілт сөз қолданылады?", opts: ["extends", "implements", "import", "private"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "6. В записи class Developer extends Employee какой класс является родительским (базовым)?", opts: ["Developer", "Employee", "Main", "Scanner"] },
+        kz: { q: "6. class Developer extends Employee жазбасында қай класс ата-аналық (базалық) болып табылады?", opts: ["Developer", "Employee", "Main", "Scanner"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "7. Для чего используется вызов super(name, salary); внутри конструктора Developer?", opts: ["Чтобы закрыть программу", "Чтобы создать массив строк", "Чтобы передать параметры в конструктор родительского класса Employee", "Чтобы обнулить зарплату"] },
+        kz: { q: "7. Developer конструкторы ішіндегі super(name, salary); шақыруы не үшін қолданылады?", opts: ["Бағдарламаны жабу үшін", "Жолдар массивін құру үшін", "Параметрлерді ата-аналық Employee класының конструкторына беру үшін", "Жалақыны нөлге түсіру үшін"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "8. На какой строке конструктора дочернего класса обязан стоять вызов super(...)?", opts: ["На самой последней строке", "В любом месте после println", "Внутри цикла for", "Строго на самой первой строке конструктора"] },
+        kz: { q: "8. Еншілес класс конструкторында super(...) шақыруы қай жолда тұруға міндетті?", opts: ["Ең соңғы жолда", "println-нен кейін кез келген жерде", "for циклінің ішінде", "Конструктордың дәл ең бірінші жолында"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "9. Сколько прямых родительских классов можно указать после extends в Java?", opts: ["Только один класс", "Два класса через запятую", "Сколько угодно классов", "Ноль классов"] },
+        kz: { q: "9. Java-да extends сөзінен кейін неше тікелей ата-аналық класс көрсетуге болады?", opts: ["Тек бір класс", "Үтір арқылы екі класс", "Қалағаныңша көп класс", "Нөл класс"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "10. Какая проверка в сеттере setHp(int hp) (СРС Пары 15) правильно защищает диапазон от 0 до 100?", opts: ["if (hp < 0 && hp > 100)", "if (hp >= 0 && hp <= 100)", "if (hp == 50)", "if (hp != 0)"] },
+        kz: { q: "10. setHp(int hp) сеттерінде (15-жұп СӨЖ) 0-ден 100-ге дейінгі диапазонды қай шарт дұрыс қорғайды?", opts: ["if (hp < 0 && hp > 100)", "if (hp >= 0 && hp <= 100)", "if (hp == 50)", "if (hp != 0)"] }
+      }
+    ];
+
+    /* ===================== TOAST & COPY ===================== */
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.classList.remove("show"); }, 2600);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() { showToast(successMsg); })
+          .catch(function() { fallbackCopy(text, successMsg); });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(successMsg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* ===================== THEME & LANGUAGE ===================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      document.getElementById("btn-theme").textContent = currentTheme === "dark" ? "🌙" : "☀️";
+      safeSet("java_lab_theme", currentTheme);
+    }
+
+    function renderList(id, items) {
+      var ul = document.getElementById(id);
+      ul.innerHTML = "";
+      for (var i = 0; i < items.length; i++) {
+        var li = document.createElement("li");
+        li.textContent = items[i];
+        ul.appendChild(li);
+      }
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang === "kz" ? "kk" : "ru";
+      document.getElementById("btn-ru").classList.toggle("active", currentLang === "ru");
+      document.getElementById("btn-kz").classList.toggle("active", currentLang === "kz");
+      safeSet("java_lab_lang", currentLang);
+
+      var dict = I18N[currentLang];
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++) {
+        var key = nodes[i].getAttribute("data-i18n");
+        if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+      }
+
+      document.getElementById("code-lecture-1").textContent = CODES[currentLang].lec1;
+      document.getElementById("code-task-1").textContent = CODES[currentLang].task1;
+      document.getElementById("code-task-2").textContent = CODES[currentLang].task2;
+
+      renderList("task1-list", TASK_LISTS[currentLang].t1);
+      renderList("task2-list", TASK_LISTS[currentLang].t2);
+
+      renderFacts();
+      renderStepper();
+      renderBank(currentLang === "kz" ? "Сейф дайын! Соманы енгізіп, deposit/withdraw немесе Бұзу батырмасын бас." : "Сейф готов! Введи сумму и проверь deposit(), withdraw() или кнопку взлома.", "");
+      updateExtraLabel();
+      renderStaff();
+      renderQuiz();
+      renderGamification();
+      updateReportUI();
+    }
+
+    function switchTab(tabId) {
+      var btns = document.querySelectorAll(".tab-btn");
+      var panels = document.querySelectorAll(".tab-panel");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabId);
+      }
+      for (var j = 0; j < panels.length; j++) {
+        panels[j].classList.toggle("active", panels[j].id === tabId);
+      }
+    }
+
+    /* ===================== QUIZ ===================== */
+    function renderQuiz() {
+      var box = document.getElementById("quiz-container");
+      box.innerHTML = "";
+      for (var i = 0; i < QUIZ.length; i++) {
+        var item = QUIZ[i];
+        var t = item[currentLang];
+        var card = document.createElement("div");
+        card.className = "q-card";
+        if (quizGraded) {
+          card.classList.add(quizAnswers[i] === item.ans ? "correct" : "wrong");
+        }
+
+        var title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = t.q;
+        card.appendChild(title);
+
+        for (var j = 0; j < t.opts.length; j++) {
+          var lbl = document.createElement("label");
+          lbl.className = "q-opt";
+          var rad = document.createElement("input");
+          rad.type = "radio";
+          rad.name = "q_" + i;
+          rad.value = String(j);
+          rad.checked = quizAnswers[i] === j;
+          rad.disabled = quizGraded;
+          (function(qIndex, optIndex) {
+            rad.addEventListener("change", function() { quizAnswers[qIndex] = optIndex; });
+          })(i, j);
+
+          var span = document.createElement("span");
+          span.textContent = t.opts[j];
+          lbl.appendChild(rad);
+          lbl.appendChild(span);
+          card.appendChild(lbl);
+        }
+        box.appendChild(card);
+      }
+
+      var scoreEl = document.getElementById("quiz-score-display");
+      if (quizScore === null) {
+        scoreEl.textContent = "— / 10";
+      } else {
+        var pct = Math.round((quizScore / QUIZ.length) * 100);
+        scoreEl.textContent = quizScore + " / 10 (" + pct + "%)";
+      }
+    }
+
+    function gradeQuiz() {
+      var score = 0;
+      for (var i = 0; i < QUIZ.length; i++) {
+        if (quizAnswers[i] === QUIZ[i].ans) score++;
+      }
+      quizScore = score;
+      quizGraded = true;
+      game.quizXp = score * 10;
+      saveGame();
+      renderQuiz();
+      renderGamification();
+      updateReportUI();
+      showToast(I18N[currentLang].quizDoneToast);
+    }
+
+    function resetQuiz() {
+      quizAnswers = {};
+      quizGraded = false;
+      quizScore = null;
+      game.quizXp = 0;
+      saveGame();
+      renderQuiz();
+      renderGamification();
+      updateReportUI();
+    }
+
+    /* ===================== REPORT WITH FULL COMPLETED QUIZ ===================== */
+    function getQuizRowsData() {
+      var isKz = currentLang === "kz";
+      var rows = [];
+      for (var i = 0; i < QUIZ.length; i++) {
+        var item = QUIZ[i];
+        var t = item[currentLang];
+        var chosenIdx = quizAnswers[i];
+        var chosenText = chosenIdx !== undefined ? t.opts[chosenIdx] : (isKz ? "Жауап таңдалмаған" : "Ответ не выбран");
+        var correctText = t.opts[item.ans];
+        var ok = chosenIdx === item.ans;
+        rows.push({ q: t.q, chosen: chosenText, correct: correctText, ok: ok });
+      }
+      return rows;
+    }
+
+    function updateReportUI() {
+      var valEl = document.getElementById("rep-score-val");
+      var badgeEl = document.getElementById("rep-percent-badge");
+      if (quizScore === null) {
+        valEl.textContent = I18N[currentLang].notTaken;
+        badgeEl.textContent = "0%";
+      } else {
+        var pct = Math.round((quizScore / QUIZ.length) * 100);
+        valEl.textContent = quizScore + " / 10";
+        badgeEl.textContent = pct + "%";
+      }
+
+      var preview = document.getElementById("rep-quiz-preview");
+      preview.innerHTML = "";
+      var isKz = currentLang === "kz";
+
+      if (!quizGraded) {
+        var emptyBox = document.createElement("div");
+        emptyBox.className = "info-box";
+        emptyBox.style.margin = "0";
+        emptyBox.textContent = isKz
+          ? "Тест әлі өтілмеген. 4-қойындыда 10 сұраққа жауап беріп, «Тестті тексеру» бас — сонда барлық жауаптар осы жерге және жүктелетін есепке түседі."
+          : "Тест ещё не пройден. Ответь на 10 вопросов во вкладке 4 и нажми «Проверить тест» — после этого весь пройденный тест появится здесь и в скачиваемом отчёте.";
+        preview.appendChild(emptyBox);
+        return;
+      }
+
+      var rows = getQuizRowsData();
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var div = document.createElement("div");
+        div.className = "rep-q-row " + (r.ok ? "ok" : "bad");
+        var line1 = document.createElement("div");
+        line1.className = "rep-q-title";
+        line1.textContent = r.q;
+        var line2 = document.createElement("div");
+        line2.textContent = (r.ok ? "✅ " : "❌ ") + (isKz ? "Сіздің жауабыңыз: " : "Ваш ответ: ") + r.chosen;
+        div.appendChild(line1);
+        div.appendChild(line2);
+        if (!r.ok) {
+          var line3 = document.createElement("div");
+          line3.style.marginTop = "3px";
+          line3.style.fontWeight = "700";
+          line3.textContent = (isKz ? "Дұрыс жауап: " : "Правильный ответ: ") + r.correct;
+          div.appendChild(line3);
+        }
+        preview.appendChild(div);
+      }
+    }
+
+    function getReportData() {
+      var fio = document.getElementById("rep-fio").value.trim();
+      var group = document.getElementById("rep-group").value.trim();
+      var scoreStr = quizScore === null ? "0 / 10 (0%)" : quizScore + " / 10 (" + Math.round((quizScore / QUIZ.length) * 100) + "%)";
+      var xp = calcXp();
+      var rank = getRankName(xp);
+      var dateStr = new Date().toLocaleDateString(currentLang === "kz" ? "kk-KZ" : "ru-RU");
+      return { fio: fio, group: group, scoreStr: scoreStr, xpStr: xp + " / 250 XP (" + rank + ")", dateStr: dateStr };
+    }
+
+    function buildReportPlainText() {
+      var d = getReportData();
+      var isKz = currentLang === "kz";
+      var lines = isKz
+        ? [
+            "ЗЕРТХАНАЛЫҚ ЖҰМЫС ЕСЕБІ — JAVA ООП (15–16 ЖҰПТАР)",
+            "Тақырып: Инкапсуляция (private/public) және Мұрагерлік (extends/super)",
+            "Аты-жөні: " + (d.fio || "—"),
+            "Топ: " + (d.group || "—"),
+            "Қорытынды тест ұпайы: " + d.scoreStr,
+            "Геймификация: " + d.xpStr,
+            "Күні: " + d.dateStr,
+            "",
+            "--- ӨТІЛГЕН ТЕСТ (10 СҰРАҚ) ---"
+          ]
+        : [
+            "ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ — JAVA ООП (ПАРЫ 15–16)",
+            "Тема: Инкапсуляция (private/public) и Наследование (extends/super)",
+            "ФИО: " + (d.fio || "—"),
+            "Группа: " + (d.group || "—"),
+            "Балл за итоговый тест: " + d.scoreStr,
+            "Геймификация: " + d.xpStr,
+            "Дата: " + d.dateStr,
+            "",
+            "--- ПРОЙДЕННЫЙ ТЕСТ (10 ВОПРОСОВ) ---"
+          ];
+
+      if (!quizGraded) {
+        lines.push(isKz ? "(Тест әлі өтілмеген)" : "(Тест ещё не пройден)");
+      } else {
+        var rows = getQuizRowsData();
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          lines.push(r.q);
+          lines.push("  " + (r.ok ? "[ВЕРНО] " : "[ОШИБКА] ") + r.chosen);
+          if (!r.ok) lines.push("  " + (isKz ? "Дұрыс: " : "Правильно: ") + r.correct);
+        }
+      }
+      return lines.join("\n");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function downloadReportHtml() {
+      var d = getReportData();
+      if (!d.fio || !d.group) showToast(I18N[currentLang].fillFioWarn);
+      var isKz = currentLang === "kz";
+
+      var quizHtml = "";
+      if (!quizGraded) {
+        quizHtml = "<p style='color:#b45309;font-weight:700;'>" + (isKz ? "Тест әлі өтілмеген." : "Тест ещё не пройден.") + "</p>";
+      } else {
+        var rows = getQuizRowsData();
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var bg = r.ok ? "#ecfdf5" : "#fff1f2";
+          var brd = r.ok ? "#059669" : "#e11d48";
+          quizHtml += "<div style='background:" + bg + ";border:1px solid #e2e8f0;border-left:4px solid " + brd + ";border-radius:10px;padding:12px 14px;margin-bottom:10px;'>"
+            + "<div style='font-weight:700;margin-bottom:4px;'>" + escapeHtml(r.q) + "</div>"
+            + "<div>" + (r.ok ? "✅ " : "❌ ") + (isKz ? "Студент жауабы: " : "Ответ студента: ") + escapeHtml(r.chosen) + "</div>"
+            + (r.ok ? "" : "<div style='margin-top:3px;font-weight:700;color:#047857;'>" + (isKz ? "Дұрыс жауап: " : "Правильный ответ: ") + escapeHtml(r.correct) + "</div>")
+            + "</div>";
+        }
+      }
+
+      var html = "<!DOCTYPE html><html lang=\"" + (isKz ? "kk" : "ru") + "\"><head><meta charset=\"UTF-8\">"
+        + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
+        + "<title>" + (isKz ? "Java есебі (15–16)" : "Отчёт Java (15–16)") + "</title>"
+        + "<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:780px;margin:28px auto;padding:20px;color:#111827;background:#f8fafc;line-height:1.5;}"
+        + ".box{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:24px;box-shadow:0 6px 20px rgba(15,23,42,0.06);}"
+        + "h1{margin:0 0 14px;color:#4f46e5;font-size:22px;} h2{margin:22px 0 12px;font-size:18px;color:#1e293b;}"
+        + ".row{padding:9px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}"
+        + ".lbl{font-weight:700;color:#475569;} .val{font-weight:700;color:#0f172a;}</style></head><body><div class=\"box\">"
+        + "<h1>" + (isKz ? "Зертханалық жұмыс есебі (Java ООП • 15–16 жұптар)" : "Отчёт по лабораторной работе (Java ООП • Пары 15–16)") + "</h1>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Тақырып:" : "Тема:") + "</span><span class=\"val\">" + (isKz ? "Инкапсуляция және Мұрагерлік (extends, super)" : "Инкапсуляция и Наследование (extends, super)") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Студент:" : "ФИО:") + "</span><span class=\"val\">" + escapeHtml(d.fio || "—") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Топ:" : "Группа:") + "</span><span class=\"val\">" + escapeHtml(d.group || "—") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Тест ұпайы:" : "Балл за тест:") + "</span><span class=\"val\" style=\"color:#4f46e5;\">" + escapeHtml(d.scoreStr) + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Геймификация:" : "Геймификация:") + "</span><span class=\"val\" style=\"color:#059669;\">" + escapeHtml(d.xpStr) + "</span></div>"
+        + "<div class=\"row\" style=\"border:none;\"><span class=\"lbl\">" + (isKz ? "Күні:" : "Дата:") + "</span><span class=\"val\">" + escapeHtml(d.dateStr) + "</span></div>"
+        + "<h2>" + (isKz ? "Өтілген тест нәтижелері (10 сұрақ)" : "Результаты пройденного теста (10 вопросов)") + "</h2>"
+        + quizHtml
+        + "</div></body></html>";
+
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_15_16_report.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(I18N[currentLang].reportDownloaded);
+    }
+
+    /* ===================== DOWNLOAD CLEAN STANDALONE PAGE ===================== */
+    function downloadCleanPage() {
+      var clone = document.documentElement.cloneNode(true);
+      var unwanted = clone.querySelectorAll("base, [data-bard-client-injected]");
+      for (var u = 0; u < unwanted.length; u++) {
+        unwanted[u].parentNode.removeChild(unwanted[u]);
+      }
+      var scripts = clone.querySelectorAll("script");
+      for (var i = 0; i < scripts.length; i++) {
+        if (scripts[i].id !== "portal-script") {
+          scripts[i].parentNode.removeChild(scripts[i]);
+        }
+      }
+      var links = clone.querySelectorAll("a");
+      for (var l = 0; l < links.length; l++) {
+        links[l].removeAttribute("target");
+        links[l].removeAttribute("rel");
+      }
+      var cleanHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      var blob = new Blob([cleanHtml], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_15_16.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(I18N[currentLang].pageDownloaded);
+    }
+
+    /* ===================== EVENT WIRING ===================== */
+    document.getElementById("back-link").addEventListener("click", function(e) {
+      e.preventDefault();
+      window.location.href = "index.html";
+    });
+    document.getElementById("btn-ru").addEventListener("click", function() { currentLang = "ru"; applyLanguage(); });
+    document.getElementById("btn-kz").addEventListener("click", function() { currentLang = "kz"; applyLanguage(); });
+    document.getElementById("btn-theme").addEventListener("click", function() {
+      currentTheme = currentTheme === "light" ? "dark" : "light"; applyTheme();
+    });
+    document.getElementById("btn-download-page").addEventListener("click", downloadCleanPage);
+
+    var tabButtons = document.querySelectorAll(".tab-btn");
+    for (var t = 0; t < tabButtons.length; t++) {
+      tabButtons[t].addEventListener("click", function() { switchTab(this.getAttribute("data-tab")); });
+    }
+
+    var copyButtons = document.querySelectorAll(".copy-btn");
+    for (var c = 0; c < copyButtons.length; c++) {
+      copyButtons[c].addEventListener("click", function() {
+        var codeEl = document.getElementById(this.getAttribute("data-copy"));
+        if (codeEl) copyText(codeEl.textContent, I18N[currentLang].copiedToast);
+      });
+    }
+
+    // Stepper
+    document.getElementById("st-prev").addEventListener("click", function() { if (stepIdx > 0) { stepIdx--; renderStepper(); } });
+    document.getElementById("st-next").addEventListener("click", function() { if (stepIdx < TRACE_STEPS.length - 1) { stepIdx++; renderStepper(); } });
+    document.getElementById("st-reset").addEventListener("click", function() { stepIdx = 0; renderStepper(); });
+
+    // Bank Simulator (Pair 15)
+    document.getElementById("btn-bank-dep").addEventListener("click", function() {
+      bankDeposit(parseFloat(document.getElementById("bank-amount").value));
+    });
+    document.getElementById("btn-bank-wd").addEventListener("click", function() {
+      bankWithdraw(parseFloat(document.getElementById("bank-amount").value));
+    });
+    document.getElementById("btn-bank-hack").addEventListener("click", function() {
+      document.getElementById("bank-amount").value = "-999999";
+      bankDeposit(-999999);
+    });
+
+    // Staff Inheritance Simulator (Pair 16)
+    document.getElementById("emp-role").addEventListener("change", updateExtraLabel);
+    document.getElementById("btn-emp-add").addEventListener("click", function() {
+      var role = document.getElementById("emp-role").value;
+      var name = document.getElementById("emp-name").value.trim() || "Студент";
+      var sal = parseInt(document.getElementById("emp-sal").value, 10) || 400000;
+      var extra = document.getElementById("emp-extra").value.trim() || (role === "dev" ? "Java" : "5");
+      staff.push({ role: role, name: name, salary: sal, extra: extra });
+      var cls = role === "dev" ? "Developer" : "Manager";
+      empLogs.push("new " + cls + "(\"" + name + "\", " + sal + ", " + (role === "dev" ? "\"" + extra + "\"" : extra) + "); // super(\"" + name + "\", " + sal + ")");
+      if (!game.inhDone) {
+        game.inhDone = true; saveGame(); renderGamification(); showToast("+40 XP! 🧬");
+      }
+      renderStaff();
+    });
+    document.getElementById("btn-emp-work").addEventListener("click", function() {
+      for (var i = 0; i < staff.length; i++) {
+        var s = staff[i];
+        empLogs.push(s.name + ".work() -> " + (s.role === "dev" ? "💻 " + s.extra : "📋 team=" + s.extra) + " (" + s.salary + " ₸)");
+      }
+      if (!game.inhDone) {
+        game.inhDone = true; saveGame(); renderGamification(); showToast("+40 XP! 🧬");
+      }
+      renderStaff();
+    });
+
+    // Quiz
+    document.getElementById("btn-grade-quiz").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-grade-quiz-bottom").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-reset-quiz").addEventListener("click", resetQuiz);
+    document.getElementById("btn-go-report").addEventListener("click", function() { switchTab("tab-5"); });
+
+    // Report
+    document.getElementById("btn-copy-report").addEventListener("click", function() {
+      var d = getReportData();
+      if (!d.fio || !d.group) showToast(I18N[currentLang].fillFioWarn);
+      copyText(buildReportPlainText(), I18N[currentLang].reportCopied);
+    });
+    document.getElementById("btn-dl-report").addEventListener("click", downloadReportHtml);
+    document.getElementById("btn-print-report").addEventListener("click", function() { window.print(); });
+
+    /* ===================== INIT ===================== */
+    applyTheme();
+    applyLanguage();
+  })();
+  </script>
+
+</body></html>

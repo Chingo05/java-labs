@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Java Lab 13–14 — Классы, объекты, конструкторы и this</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --border: #dbe2f0;
+      --text: #161b2e;
+      --text-muted: #52607a;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --code-border: #1f2937;
+      --shadow: 0 8px 24px rgba(22, 27, 46, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1b2440;
+      --border: #273356;
+      --text: #eef2ff;
+      --text-muted: #9aa7c7;
+      --indigo: #6366f1;
+      --indigo-hover: #818cf8;
+      --violet: #a78bfa;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+      --code-bg: #070b14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-link, .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .badge-link:hover, .hdr-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+    .badge-link:active, .hdr-btn:active { transform: scale(0.98); }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+    }
+
+    .badge-pill.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .lang-btn {
+      min-height: 42px;
+      min-width: 44px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active { background: var(--indigo); color: #ffffff; }
+
+    .hdr-btn.download-btn {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .hdr-btn.download-btn:hover { opacity: 0.93; color: #ffffff; }
+
+    /* Hero */
+    .hero-wrap {
+      max-width: 1120px;
+      margin: 18px auto 0;
+      padding: 0 18px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 { margin: 0 0 8px; font-size: clamp(21px, 3vw, 29px); line-height: 1.25; }
+    .hero p { margin: 0 0 14px; color: rgba(255, 255, 255, 0.92); max-width: 840px; font-size: 15.5px; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Gamification Bar */
+    .xp-wrap {
+      max-width: 1120px;
+      margin: 14px auto 0;
+      padding: 0 18px;
+    }
+
+    .xp-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .xp-left {
+      flex: 1 1 280px;
+      min-width: 240px;
+    }
+
+    .xp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .xp-rank { color: var(--indigo); }
+    .xp-pts { color: var(--emerald); font-family: monospace; font-size: 14.5px; }
+
+    .xp-bar-bg {
+      height: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), var(--violet), var(--emerald));
+      transition: width 0.35s ease;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ach-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px dashed var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      opacity: 0.65;
+      transition: all 0.25s;
+    }
+
+    .ach-badge.unlocked {
+      opacity: 1;
+      border-style: solid;
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: var(--emerald);
+    }
+
+    /* Tabs */
+    .tabs-bar-wrap {
+      max-width: 1120px;
+      margin: 14px auto 0;
+      padding: 0 18px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 6px;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { border-color: var(--indigo); color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Main */
+    .main-wrap {
+      max-width: 1120px;
+      margin: 14px auto 48px;
+      padding: 0 18px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card h3 { margin: 18px 0 8px; font-size: 16.5px; }
+    .muted { color: var(--text-muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    .info-box {
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+      border-left: 4px solid var(--indigo);
+      background: var(--surface-2);
+      margin: 14px 0;
+    }
+
+    .info-box.emerald { border-left-color: var(--emerald); background: var(--emerald-bg); }
+    .info-box.amber { border-left-color: var(--amber); background: var(--amber-bg); }
+    .info-box.rose { border-left-color: var(--rose); background: var(--rose-bg); }
+    .info-box strong { display: block; margin-bottom: 4px; }
+
+    /* Interactive Fact Cards */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .fact-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: transform 0.16s, border-color 0.2s, background 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fact-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--indigo);
+    }
+
+    .fact-card.claimed {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .fact-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fact-emoji { font-size: 24px; }
+
+    .fact-xp {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .fact-card.claimed .fact-xp {
+      background: var(--emerald);
+    }
+
+    .fact-title { font-weight: 800; font-size: 15px; line-height: 1.3; }
+    .fact-body { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+
+    /* Code blocks */
+    .code-wrap {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+      margin: 14px 0;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: var(--indigo); border-color: var(--indigo); }
+
+    pre.code-body {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .btn-primary { background: var(--indigo); color: #ffffff; }
+    .btn-primary:hover { background: var(--indigo-hover); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { opacity: 0.92; }
+    .btn-violet { background: var(--violet); color: #ffffff; }
+    .btn-violet:hover { opacity: 0.92; }
+    .btn-rose { background: var(--rose); color: #ffffff; }
+    .btn-rose:hover { opacity: 0.92; }
+    .btn-amber { background: var(--amber); color: #ffffff; }
+    .btn-amber:hover { opacity: 0.92; }
+    .btn-outline { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px; /* Prevents iPhone Safari zoom */
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--indigo); }
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-weight: 700; font-size: 14.5px; margin-bottom: 6px; }
+
+    /* Stepper */
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .trace-code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-sm);
+      padding: 12px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+
+    .trace-line {
+      padding: 3px 14px;
+      white-space: pre;
+      border-left: 3px solid transparent;
+    }
+
+    .trace-line.active {
+      background: rgba(99, 102, 241, 0.28);
+      border-left-color: #34d399;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .var-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .var-name { font-size: 12px; font-family: monospace; color: var(--text-muted); }
+    .var-val { font-size: 17px; font-weight: 800; color: var(--indigo); word-break: break-word; }
+
+    .console-box {
+      background: #090d16;
+      color: #34d399;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      min-height: 110px;
+      max-height: 230px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      border: 1px solid #1e293b;
+    }
+
+    /* Car / Hero Object Cards */
+    .obj-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .obj-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .bar-wrap {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin: 6px 0 10px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--indigo), var(--emerald));
+      transition: width 0.25s;
+    }
+
+    .bar-fill.rose { background: linear-gradient(90deg, var(--amber), var(--rose)); }
+
+    /* Quiz */
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--surface);
+    }
+
+    .q-card.correct { border-color: var(--emerald); background: var(--emerald-bg); }
+    .q-card.wrong { border-color: var(--rose); background: var(--rose-bg); }
+    .q-title { font-weight: 700; margin-bottom: 10px; font-size: 15.5px; }
+
+    .q-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 14.5px;
+    }
+
+    .q-opt:hover { border-color: var(--indigo); }
+    .q-opt input[type="radio"] {
+      width: 18px; height: 18px; margin-top: 2px; accent-color: var(--indigo); flex: 0 0 auto;
+    }
+
+    .score-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(16,185,129,0.12));
+      border: 1px solid var(--indigo);
+      margin-bottom: 16px;
+    }
+
+    .score-big { font-size: 26px; font-weight: 800; color: var(--indigo); }
+
+    /* Report Quiz Review Table */
+    .rep-quiz-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rep-q-row {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--emerald);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: var(--surface-2);
+      font-size: 14px;
+    }
+
+    .rep-q-row.bad {
+      border-left-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .rep-q-row.ok {
+      border-left-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .rep-q-title { font-weight: 700; margin-bottom: 4px; }
+
+    .checklist { list-style: none; padding: 0; margin: 10px 0; }
+    .checklist li { padding: 7px 0 7px 26px; position: relative; }
+    .checklist li::before { content: "✓"; position: absolute; left: 0; color: var(--emerald); font-weight: 900; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 200;
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile <= 768px */
+    @media (max-width: 768px) {
+      .site-header { position: static; }
+      .header-inner { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 14px; }
+      .header-left, .header-right { width: 100%; justify-content: space-between; }
+      .grid-2, .grid-3, .facts-grid, .stepper-grid { grid-template-columns: 1fr; }
+      .hero { padding: 18px 16px; }
+      .card { padding: 16px; }
+      .tabs-bar-wrap, .hero-wrap, .xp-wrap, .main-wrap { padding: 0 12px; }
+    }
+
+    @media print {
+      .site-header, .tabs-bar-wrap, .xp-wrap, .no-print, .toast { display: none !important; }
+      body { background: #ffffff; color: #000000; }
+      .tab-panel { display: none !important; }
+      #tab-5 { display: block !important; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="badge-link" id="back-link">
+          <span data-i18n="backMenu">← Все лабы</span>
+        </a>
+        <span class="badge-pill" data-i18n="badgePair">Пары 13–14 • Java ООП</span>
+        <span class="badge-pill emerald" data-i18n="badgeLevel">Базовый уровень</span>
+      </div>
+      <div class="header-right">
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="btn-ru">RU</button>
+          <button type="button" class="lang-btn" id="btn-kz">KZ</button>
+        </div>
+        <button type="button" class="hdr-btn" id="btn-theme" title="Тема">☀️</button>
+        <button type="button" class="hdr-btn download-btn" id="btn-download-page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span data-i18n="downloadHtml">Скачать .html</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero-wrap">
+    <section class="hero">
+      <h1 data-i18n="heroTitle">Пары 13–14: ООП без боли — Классы, объекты, конструкторы и this</h1>
+      <p data-i18n="heroDesc">Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main). Разберёмся, чем класс отличается от объекта (чертёж и реальная машина), научимся собирать RPG-героев в одну строчку через конструктор и this, заработаем XP и пройдём тест на 10 вопросов.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">🚗 class Car &amp; new Car()</span>
+        <span class="hero-tag">🍔 Конструктор + this</span>
+        <span class="hero-tag">⚔️ Фабрика RPG-героев</span>
+        <span class="hero-tag">🎮 Геймификация XP</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Gamification Progress Bar -->
+  <div class="xp-wrap">
+    <div class="xp-panel">
+      <div class="xp-left">
+        <div class="xp-top">
+          <span class="xp-rank" id="xp-rank-txt">Уровень 2 • Инженер классов</span>
+          <span class="xp-pts" id="xp-pts-txt">100 / 250 XP</span>
+        </div>
+        <div class="xp-bar-bg">
+          <div class="xp-bar-fill" id="xp-bar-fill" style="width: 40%;"></div>
+        </div>
+      </div>
+      <div class="badges-row">
+        <span class="ach-badge" id="ach-facts" data-i18n="achFacts">💡 Знаток фактов</span>
+        <span class="ach-badge unlocked" id="ach-car" data-i18n="achCar">🚗 Гараж мечты</span>
+        <span class="ach-badge unlocked" id="ach-hero" data-i18n="achHero">⚔️ Дуэль героев</span>
+        <span class="ach-badge" id="ach-quiz" data-i18n="achQuiz">🏆 Тест пройден</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs-bar-wrap">
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab-1" data-i18n="tab1">1. Полная лекция</button>
+      <button type="button" class="tab-btn" data-tab="tab-2" data-i18n="tab2">2. Пара 13</button>
+      <button type="button" class="tab-btn" data-tab="tab-3" data-i18n="tab3">3. Пара 14</button>
+      <button type="button" class="tab-btn" data-tab="tab-4" data-i18n="tab4">4. Итоговый тест (10)</button>
+      <button type="button" class="tab-btn" data-tab="tab-5" data-i18n="tab5">5. Отчет и Сдача</button>
+    </nav>
+  </div>
+
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: FULL LECTURE + FACT CARDS ==================== -->
+    <section id="tab-1" class="tab-panel active">
+      <div class="card">
+        <h2 data-i18n="lecTitle">ООП без боли: классы, объекты, конструкторы и this</h2>
+        <p data-i18n="lecIntro">Объектно-ориентированное программирование (ООП) позволяет описывать реальные вещи из жизни прямо в коде: машины, смартфоны, игровых героев и товары. В одном файле Main.java можно описать простой класс и сразу создать из него сколько угодно объектов.</p>
+
+        <div class="grid-2">
+          <div class="info-box emerald">
+            <strong data-i18n="an1Title">Аналогия 1 (Пара 13): Чертёж машины и реальные авто на парковке</strong>
+            <span data-i18n="an1Text">Класс Car — это бумажный чертёж на заводе (в нём описано, что у машины есть марка, скорость и топливо). А объекты new Car() — это конкретная красная Toyota и чёрная BMW на парковке: у каждой своя скорость и свой бак бензина!</span>
+          </div>
+          <div class="info-box">
+            <strong data-i18n="an2Title">Аналогия 2 (Пара 14): Заказ бургера по комбо-набору</strong>
+            <span data-i18n="an2Text">Вместо того чтобы писать 4 отдельных строки и заполнять поля вручную для каждого героя, конструктор собирает готовый объект в одну строчку: new Hero("Артур", 100, 25). А слово this указывает: «запиши это именно в поле этого объекта».</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERESTING FACT CARDS (GAMIFIED) -->
+      <div class="card">
+        <h2 data-i18n="factsTitle">💡 Интересные факты про Java и ООП (нажимай на карточки за +10 XP!)</h2>
+        <p class="muted" data-i18n="factsSub">Кликни по каждой карточке, чтобы прочитать факт и получить XP в шкалу прогресса. Собери все 6 карточек для ачивки «Знаток фактов»!</p>
+        <div class="facts-grid" id="facts-grid"><div class="fact-card"><div class="fact-top"><span class="fact-emoji">🎮</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Minecraft целиком на классах Java</div><div class="fact-body">Каждый блок, зомби, крипер и игрок в Minecraft Java Edition — это отдельный объект, созданный через new из своего класса!</div></div><div class="fact-card"><div class="fact-top"><span class="fact-emoji">☕</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Почему Java назвали в честь кофе?</div><div class="fact-body">Изначально язык назывался Oak («Дуб»), но имя оказалось занято. В 1995 году авторы назвали его Java в честь любимого сорта кофе с острова Ява.</div></div><div class="fact-card"><div class="fact-top"><span class="fact-emoji">📱</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Более 3 миллиардов устройств</div><div class="fact-body">На Java и ООП работают миллиарды Android-смартфонов, банковских приложений, банкоматов и систем авиабронирования по всему миру.</div></div><div class="fact-card claimed"><div class="fact-top"><span class="fact-emoji">🏗️</span><span class="fact-xp">✓ +10 XP</span></div><div class="fact-title">Один чертёж — миллион объектов</div><div class="fact-body">Класс в памяти описывается один раз, а объектов через new можно создать хоть 10 000 — каждый получит свою независимую копию полей.</div></div><div class="fact-card"><div class="fact-top"><span class="fact-emoji">🍔</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Конструктор по умолчанию</div><div class="fact-body">Если ты не написал свой конструктор, Java незаметно создаёт пустой конструктор сама. Но стоит написать свой — пустой исчезает!</div></div><div class="fact-card"><div class="fact-top"><span class="fact-emoji">🎯</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Слово this — это «я сам»</div><div class="fact-body">Внутри объекта слово this означает ссылку на самого себя. Когда Артур бьёт Дракона, this.name — это «Артур», а enemy.name — «Дракон».</div></div></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="lecCodeTitle">Базовый пример кода (IntelliJ IDEA, public class Main)</h2>
+        <p class="muted" data-i18n="lecCodeDesc">Класс Car с полями, конструктором (this) и методом drive(). Всё в одном файле Main.java.</p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java</span>
+            <button type="button" class="copy-btn" data-copy="code-lecture-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-lecture-1">public class Main {
+    public static void main(String[] args) {
+        // Создаём 2 реальных объекта из одного класса Car
+        Car car1 = new Car("Toyota", 180, 60);
+        Car car2 = new Car("BMW", 250, 40);
+
+        car1.drive();
+        car2.drive();
+    }
+}
+
+class Car {
+    String brand;
+    int speed;
+    int fuel;
+
+    // Конструктор с ключевым словом this
+    Car(String brand, int speed, int fuel) {
+        this.brand = brand;
+        this.speed = speed;
+        this.fuel = fuel;
+    }
+
+    void drive() {
+        fuel -= 15;
+        System.out.println(brand + " едет " + speed + " км/ч. Топливо: " + fuel + "%");
+    }
+}</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="mistakesTitle">Частые ошибки новичков в ООП</h2>
+        <div class="grid-2">
+          <div class="info-box rose">
+            <strong data-i18n="m1Title">Ошибка 1: Забыли слово new при создании объекта</strong>
+            <span data-i18n="m1Text">Запись Car car1; только объявляет пустую коробку (null). Чтобы создать сам объект, обязательно нужно написать Car car1 = new Car();.</span>
+          </div>
+          <div class="info-box rose">
+            <strong data-i18n="m2Title">Ошибка 2: Указали void у конструктора</strong>
+            <span data-i18n="m2Text">Конструктор НИКОГДА не имеет типа возврата — даже void! Правильно: Hero(String name), а не void Hero(String name).</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m3Title">Ошибка 3: Забыли this при одинаковых именах</strong>
+            <span data-i18n="m3Text">Если написать name = name; без this, поле объекта останется пустым! Пишите this.name = name;.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m4Title">Ошибка 4: Два public-класса в одном файле</strong>
+            <span data-i18n="m4Text">В файле Main.java слово public может быть только у public class Main. Классы class Car и class Hero рядом пишем без public (или в отдельных файлах).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="stepperTitle">Интерактивный степпер: как new и this собирают объект</h2>
+        <p class="muted" data-i18n="stepperDesc">Нажимай «Шаг вперёд», чтобы увидеть, как конструктор заполняет поля this.name, this.hp и this.attack за одну строчку (+20 XP в конце).</p>
+        <div class="stepper-grid">
+          <div class="trace-code" id="trace-code"><div class="trace-line active">1  Hero h1 = new Hero("Артур", 100, 25);</div><div class="trace-line">2  // Вызов конструктора:</div><div class="trace-line">3  Hero(String name, int hp, int attack) {</div><div class="trace-line">4      this.name = name;</div><div class="trace-line">5      this.hp = hp;</div><div class="trace-line">6      this.attack = attack;</div><div class="trace-line">7  } // Готовый объект вернулся в h1!</div></div>
+          <div>
+            <div class="var-grid">
+              <div class="var-box"><div class="var-name">this.name</div><div class="var-val" id="st-name">null</div></div>
+              <div class="var-box"><div class="var-name">this.hp</div><div class="var-val" id="st-hp">0</div></div>
+              <div class="var-box"><div class="var-name">this.attack</div><div class="var-val" id="st-atk">0</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stStageLbl">Этап</div><div class="var-val" id="st-stage">Вызов new</div></div>
+            </div>
+            <div class="info-box" id="st-explain" style="margin-top:0;">Команда new Hero(...) выделяет память под пустой объект и вызывает конструктор.</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline" id="st-prev" data-i18n="stepPrev" disabled="">← Назад</button>
+              <button type="button" class="btn btn-primary" id="st-next" data-i18n="stepNext">Шаг вперёд →</button>
+              <button type="button" class="btn btn-outline" id="st-reset" data-i18n="stepReset">Сброс</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PAIR 13 (GARAGE SIMULATOR) ==================== -->
+    <section id="tab-2" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim1Title">Тренажёр Пары 13: «Автопарк / Гараж мечты» (класс Car)</h2>
+        <p class="muted" data-i18n="sim1Desc">Два разных объекта созданы из одного чертежа class Car. Запусти тестовый заезд (drive()) и заправку (refuel()) — убедись, что у каждой машины своё независимое топливо! (+30 XP)</p>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="obj-card">
+            <div class="obj-head">
+              <span>🚗 car1: Toyota Camry</span>
+              <span class="badge-pill" id="c1-spd">180 км/ч</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;">
+              <span data-i18n="fuelLbl">Топливо (fuel):</span>
+              <span id="c1-fuel-txt">60%</span>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill" id="c1-fuel-bar" style="width:60%;"></div></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="c1-drive">car1.drive()</button>
+              <button type="button" class="btn btn-emerald" id="c1-refuel">car1.refuel()</button>
+            </div>
+          </div>
+
+          <div class="obj-card">
+            <div class="obj-head">
+              <span>🏎️ car2: BMW M5</span>
+              <span class="badge-pill" id="c2-spd">250 км/ч</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;">
+              <span data-i18n="fuelLbl">Топливо (fuel):</span>
+              <span id="c2-fuel-txt">40%</span>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill" id="c2-fuel-bar" style="width:40%;"></div></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-violet" id="c2-drive">car2.drive()</button>
+              <button type="button" class="btn btn-emerald" id="c2-refuel">car2.refuel()</button>
+            </div>
+          </div>
+        </div>
+
+        <h3 data-i18n="consoleLogTitle">Лог объектов в консоли IntelliJ IDEA:</h3>
+        <div class="console-box" id="car-console">Car car1 = new Car("Toyota Camry", 180, 60);
+Car car2 = new Car("BMW M5", 250, 40);</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task1Title">Практическое задание (Пара 13 — индивидуально)</h2>
+        <p data-i18n="task1Intro">Создай в IntelliJ IDEA (Main.java) класс Car и проверь 2 объекта в public class Main:</p>
+        <ul class="checklist" id="task1-list"><li>Создай класс Car с 3 полями: String brand, int speed и int fuel.</li><li>Добавь два метода: drive() (уменьшает топливо на 20 и выводит сообщение) и refuel() (восстанавливает топливо до 100%).</li><li>В main() создай минимум 2 объекта (new Car()) с разными марками и проведи тестовый заезд.</li><li>Выполни СРС: создай класс Smartphone (brand, battery, memory) с методами call() (-5% заряда) и charge() (до 100%).</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 13 (Гараж мечты)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-1" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-1">public class Main {
+    public static void main(String[] args) {
+        Car car1 = new Car();
+        car1.brand = "Toyota";
+        car1.speed = 180;
+        car1.fuel = 60;
+
+        Car car2 = new Car();
+        car2.brand = "BMW";
+        car2.speed = 250;
+        car2.fuel = 40;
+
+        car1.drive();
+        car2.drive();
+        car2.refuel();
+    }
+}
+
+class Car {
+    String brand;
+    int speed;
+    int fuel;
+
+    void drive() {
+        if (fuel &gt;= 20) {
+            fuel -= 20;
+            System.out.println("🚗 " + brand + " мчит со скоростью " + speed + " км/ч! Осталось топлива: " + fuel + "%");
+        } else {
+            System.out.println("⛽ У " + brand + " мало топлива! Нужна заправка.");
+        }
+    }
+
+    void refuel() {
+        fuel = 100;
+        System.out.println("⛽ " + brand + " заправлена до 100%!");
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs1Title">СРС (Пара 13): Класс Smartphone</strong>
+          <span data-i18n="srs1Text">Создай класс Smartphone с полями brand, battery и memory, а также методами call() (тратит 5% заряда) и charge() (заряжает до 100%). Протестируй в main().</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PAIR 14 (RPG HERO FACTORY) ==================== -->
+    <section id="tab-3" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim2Title">Тренажёр Пары 14: «Фабрика RPG-героев» (конструктор + this)</h2>
+        <p class="muted" data-i18n="sim2Desc">Собери двух героев конструктором new Hero(name, hp, attack) и проведи 3 раунда дуэли с методами attack(Hero enemy) и heal()! (+40 XP за дуэль)</p>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="obj-card">
+            <div class="obj-head">
+              <span id="h1-title">🛡️ Артур</span>
+              <span class="badge-pill" id="h1-atk-b">ATK: 25</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;">
+              <span>HP:</span>
+              <span id="h1-hp-txt">100 / 100</span>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill" id="h1-hp-bar" style="width:100%;"></div></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-h1-atk">h1.attack(h2)</button>
+              <button type="button" class="btn btn-emerald" id="btn-h1-heal">h1.heal()</button>
+            </div>
+          </div>
+
+          <div class="obj-card">
+            <div class="obj-head">
+              <span id="h2-title">🐉 Дракон</span>
+              <span class="badge-pill" id="h2-atk-b">ATK: 20</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;">
+              <span>HP:</span>
+              <span id="h2-hp-txt">100 / 100</span>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill rose" id="h2-hp-bar" style="width:100%;"></div></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-rose" id="btn-h2-atk">h2.attack(h1)</button>
+              <button type="button" class="btn btn-emerald" id="btn-h2-heal">h2.heal()</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button type="button" class="btn btn-violet" id="btn-auto-duel" data-i18n="autoDuelBtn">⚔️ Запустить 3 раунда дуэли</button>
+          <button type="button" class="btn btn-outline" id="btn-reset-duel" data-i18n="resetDuelBtn">Сбросить героев</button>
+        </div>
+
+        <h3 data-i18n="duelLogTitle">Лог дуэли (вызовы конструктора и методов):</h3>
+        <div class="console-box" id="hero-console">Hero h1 = new Hero("Артур", 100, 25);
+Hero h2 = new Hero("Дракон", 100, 20);</div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task2Title">Практическое задание (Пара 14 — индивидуально)</h2>
+        <p data-i18n="task2Intro">Напиши в IntelliJ IDEA (Main.java) класс Hero с конструктором, this и дуэлью из 3 раундов:</p>
+        <ul class="checklist" id="task2-list"><li>Создай класс Hero с полями name, hp, attack и конструктором Hero(String name, int hp, int attack), используя this.</li><li>Добавь метод attack(Hero enemy), который отнимает this.attack от enemy.hp, и метод heal() (+20 HP).</li><li>В main() создай двух героев в две строчки через new Hero(...) и проведи 3 раунда дуэли в цикле for.</li><li>Выполни СРС: создай класс Product (name, price, qty) с конструктором и методом вывода карточки со стоимостью всей партии.</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Пара 14 (Фабрика RPG-героев)</span>
+            <button type="button" class="copy-btn" data-copy="code-task-2" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-2">public class Main {
+    public static void main(String[] args) {
+        // Сборка героев в одну строчку через конструктор
+        Hero h1 = new Hero("Артур", 100, 25);
+        Hero h2 = new Hero("Дракон", 100, 20);
+
+        for (int round = 1; round &lt;= 3; round++) {
+            System.out.println("=== РАУНД " + round + " ===");
+            h1.attack(h2);
+            h2.attack(h1);
+        }
+        h1.heal();
+    }
+}
+
+class Hero {
+    String name;
+    int hp;
+    int attack;
+
+    Hero(String name, int hp, int attack) {
+        this.name = name;
+        this.hp = hp;
+        this.attack = attack;
+    }
+
+    void attack(Hero enemy) {
+        enemy.hp -= this.attack;
+        if (enemy.hp &lt; 0) enemy.hp = 0;
+        System.out.println("⚔️ " + this.name + " бьёт " + enemy.name + " (-" + this.attack + " HP). У " + enemy.name + ": " + enemy.hp + " HP");
+    }
+
+    void heal() {
+        this.hp += 20;
+        if (this.hp &gt; 100) this.hp = 100;
+        System.out.println("💚 " + this.name + " восстановил здоровье! HP: " + this.hp);
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs2Title">СРС (Пара 14): Класс Product</strong>
+          <span data-i18n="srs2Text">Создай класс Product (название name, цена price, количество qty) с конструктором и методом printCard(), который выводит карточку товара и общую стоимость всей партии (price * qty).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 10-QUESTION QUIZ ==================== -->
+    <section id="tab-4" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="quizTitle">Итоговый тест (10 вопросов • +10 XP за каждый верный ответ)</h2>
+        <p class="muted" data-i18n="quizDesc">Выбери по одному верному ответу в каждом из 10 вопросов и нажми «Проверить тест». Балл и полный разбор твоих ответов автоматически попадут во вкладку «5. Отчет и Сдача» и в скачиваемый файл отчёта!</p>
+
+        <div class="score-banner">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="quizScoreLbl">Результат теста:</div>
+            <div class="score-big" id="quiz-score-display">— / 10</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-grade-quiz" data-i18n="gradeQuizBtn">Проверить тест</button>
+            <button type="button" class="btn btn-outline" id="btn-reset-quiz" data-i18n="resetQuizBtn">Сбросить</button>
+          </div>
+        </div>
+
+        <div id="quiz-container"><div class="q-card"><div class="q-title">1. Чем класс (class Car) отличается от объекта (new Car())?</div><label class="q-opt"><input type="radio" name="q_0" value="0"><span>Класс — это чертёж, а объект — конкретная машина, созданная по этому чертежу</span></label><label class="q-opt"><input type="radio" name="q_0" value="1"><span>Класс — это переменная int, а объект — цикл for</span></label><label class="q-opt"><input type="radio" name="q_0" value="2"><span>Ничем не отличаются, это синонимы</span></label><label class="q-opt"><input type="radio" name="q_0" value="3"><span>Объект пишется раньше класса</span></label></div><div class="q-card"><div class="q-title">2. Какое ключевое слово обязательно используется для создания нового объекта в Java?</div><label class="q-opt"><input type="radio" name="q_1" value="0"><span>make</span></label><label class="q-opt"><input type="radio" name="q_1" value="1"><span>new</span></label><label class="q-opt"><input type="radio" name="q_1" value="2"><span>create</span></label><label class="q-opt"><input type="radio" name="q_1" value="3"><span>build</span></label></div><div class="q-card"><div class="q-title">3. Что описывают поля класса (например, String brand, int fuel)?</div><label class="q-opt"><input type="radio" name="q_2" value="0"><span>Только циклы программы</span></label><label class="q-opt"><input type="radio" name="q_2" value="1"><span>Ошибки компилятора</span></label><label class="q-opt"><input type="radio" name="q_2" value="2"><span>Характеристики (данные), которые есть у каждого объекта</span></label><label class="q-opt"><input type="radio" name="q_2" value="3"><span>Названия файлов проекта</span></label></div><div class="q-card"><div class="q-title">4. Если создать два объекта car1 и car2 и вызвать car1.drive(), изменится ли топливо у car2?</div><label class="q-opt"><input type="radio" name="q_3" value="0"><span>Да, у обеих машин сразу станет 0%</span></label><label class="q-opt"><input type="radio" name="q_3" value="1"><span>Да, у car2 тоже убавится топливо</span></label><label class="q-opt"><input type="radio" name="q_3" value="2"><span>Программа выдаст ошибку</span></label><label class="q-opt"><input type="radio" name="q_3" value="3"><span>Нет, у каждого объекта свои независимые поля</span></label></div><div class="q-card"><div class="q-title">5. Зачем нужен конструктор в классе Hero?</div><label class="q-opt"><input type="radio" name="q_4" value="0"><span>Чтобы сразу заполнить поля объекта в одну строчку при вызове new Hero(...)</span></label><label class="q-opt"><input type="radio" name="q_4" value="1"><span>Чтобы удалить объект из памяти</span></label><label class="q-opt"><input type="radio" name="q_4" value="2"><span>Чтобы остановить цикл while</span></label><label class="q-opt"><input type="radio" name="q_4" value="3"><span>Чтобы перевести код на другой язык</span></label></div><div class="q-card"><div class="q-title">6. Как должно называться имя конструктора класса Hero?</div><label class="q-opt"><input type="radio" name="q_5" value="0"><span>void Hero()</span></label><label class="q-opt"><input type="radio" name="q_5" value="1"><span>Точно так же, как имя класса — Hero(...), без типа возврата</span></label><label class="q-opt"><input type="radio" name="q_5" value="2"><span>constructor()</span></label><label class="q-opt"><input type="radio" name="q_5" value="3"><span>public static main()</span></label></div><div class="q-card"><div class="q-title">7. Для чего используется ключевое слово this внутри конструктора this.name = name;?</div><label class="q-opt"><input type="radio" name="q_6" value="0"><span>Чтобы создать новый массив</span></label><label class="q-opt"><input type="radio" name="q_6" value="1"><span>Чтобы вывести текст в консоль</span></label><label class="q-opt"><input type="radio" name="q_6" value="2"><span>Чтобы указать именно на поле текущего объекта, а не на параметр</span></label><label class="q-opt"><input type="radio" name="q_6" value="3"><span>Чтобы завершить программу</span></label></div><div class="q-card"><div class="q-title">8. Что произойдёт, если в конструкторе написать void Hero(String name)?</div><label class="q-opt"><input type="radio" name="q_7" value="0"><span>Объект создастся быстрее</span></label><label class="q-opt"><input type="radio" name="q_7" value="1"><span>Java автоматически заполнит поля</span></label><label class="q-opt"><input type="radio" name="q_7" value="2"><span>Увеличится скорость работы</span></label><label class="q-opt"><input type="radio" name="q_7" value="3"><span>Это перестанет быть конструктором (станет обычным методом)</span></label></div><div class="q-card"><div class="q-title">9. Что передаётся в метод h1.attack(h2) в задаче «Фабрика RPG-героев»?</div><label class="q-opt"><input type="radio" name="q_8" value="0"><span>Объект противника h2 типа Hero</span></label><label class="q-opt"><input type="radio" name="q_8" value="1"><span>Только строка с датой</span></label><label class="q-opt"><input type="radio" name="q_8" value="2"><span>Массив оценок</span></label><label class="q-opt"><input type="radio" name="q_8" value="3"><span>Ничего не передаётся</span></label></div><div class="q-card"><div class="q-title">10. Как в классе Product (СРС Пары 14) посчитать стоимость всей партии товара?</div><label class="q-opt"><input type="radio" name="q_9" value="0"><span>price + qty</span></label><label class="q-opt"><input type="radio" name="q_9" value="1"><span>price * qty</span></label><label class="q-opt"><input type="radio" name="q_9" value="2"><span>price - qty</span></label><label class="q-opt"><input type="radio" name="q_9" value="3"><span>price / qty</span></label></div></div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button type="button" class="btn btn-emerald" id="btn-grade-quiz-bottom" data-i18n="gradeQuizBtn">Проверить тест</button>
+          <button type="button" class="btn btn-outline" id="btn-go-report" data-i18n="goReportBtn">Перейти к отчёту →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: REPORT WITH FULL QUIZ RESULTS ==================== -->
+    <section id="tab-5" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="repTitle">Отчёт по лабораторной работе (Пары 13–14)</h2>
+        <p class="muted" data-i18n="repDesc">Введи ФИО и группу. Балл, уровень XP и полный список твоих ответов на тест из 10 вопросов автоматически включаются в скачиваемый отчёт и печать.</p>
+
+        <div class="grid-2">
+          <div class="form-row">
+            <label for="rep-fio" data-i18n="repFioLbl">ФИО студента:</label>
+            <input type="text" id="rep-fio" placeholder="Иванов Иван Иванович">
+          </div>
+          <div class="form-row">
+            <label for="rep-group" data-i18n="repGroupLbl">Группа:</label>
+            <input type="text" id="rep-group" placeholder="ИС-21">
+          </div>
+        </div>
+
+        <div class="score-banner" style="margin-top:6px;">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="repScoreLbl">Балл за итоговый тест и ранг:</div>
+            <div class="score-big" id="rep-score-val">Не пройден (0 / 10)</div>
+            <div class="muted" style="font-size:13.5px;font-weight:600;margin-top:2px;" id="rep-xp-summary">100 / 250 XP • Уровень 2 • Инженер классов</div>
+          </div>
+          <span class="badge-pill emerald" id="rep-percent-badge">0%</span>
+        </div>
+
+        <div class="btn-row no-print" style="margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="btn-copy-report" data-i18n="repCopyBtn">📋 Скопировать текст (iOS / Android)</button>
+          <button type="button" class="btn btn-emerald" id="btn-dl-report" data-i18n="repDlBtn">⬇ Скачать отчёт с тестом (.html)</button>
+          <button type="button" class="btn btn-violet" id="btn-print-report" data-i18n="repPrintBtn">🖨 Печать / PDF</button>
+        </div>
+
+        <h3 style="margin-top:20px;" data-i18n="repQuizPreviewTitle">📋 Пройденный тест в отчёте (10 вопросов):</h3>
+        <div id="rep-quiz-preview" class="rep-quiz-list"><div class="info-box" style="margin: 0px;">Тест ещё не пройден. Ответь на 10 вопросов во вкладке 4 и нажми «Проверить тест» — после этого весь пройденный тест появится здесь и в скачиваемом отчёте.</div></div>
+
+        <div class="info-box amber no-print" style="margin-top:18px;">
+          <strong data-i18n="iosTitle">Памятка для iPhone Safari (сдача отчёта)</strong>
+          <span data-i18n="iosText">1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скачать отчёт с тестом (.html)» или «Скопировать текст» и отправь преподавателю; для PDF нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="portal-script">
+  (function() {
+    "use strict";
+
+    function safeGet(key, fallback) {
+      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    var currentLang = safeGet("java_lab_lang", "ru");
+    if (currentLang !== "ru" && currentLang !== "kz") currentLang = "ru";
+    var currentTheme = safeGet("java_lab_theme", "light");
+    if (currentTheme !== "light" && currentTheme !== "dark") currentTheme = "light";
+
+    /* ===================== GAMIFICATION STATE ===================== */
+    var game = {
+      factsClaimed: {},
+      stepperDone: false,
+      carDriven: false,
+      carRefueled: false,
+      duelDone: false,
+      quizXp: 0
+    };
+
+    try {
+      var savedGame = JSON.parse(safeGet("java_lab_13_14_xp", "null"));
+      if (savedGame && typeof savedGame === "object") {
+        game.factsClaimed = savedGame.factsClaimed || {};
+        game.stepperDone = !!savedGame.stepperDone;
+        game.carDriven = !!savedGame.carDriven;
+        game.carRefueled = !!savedGame.carRefueled;
+        game.duelDone = !!savedGame.duelDone;
+        game.quizXp = Number(savedGame.quizXp) || 0;
+      }
+    } catch (e) {}
+
+    function saveGame() {
+      try { safeSet("java_lab_13_14_xp", JSON.stringify(game)); } catch (e) {}
+    }
+
+    function calcXp() {
+      var factsCount = Object.keys(game.factsClaimed).length;
+      var xp = factsCount * 10; // up to 60
+      if (game.stepperDone) xp += 20;
+      if (game.carDriven) xp += 15;
+      if (game.carRefueled) xp += 15;
+      if (game.duelDone) xp += 40;
+      xp += game.quizXp; // up to 100
+      return Math.min(250, xp);
+    }
+
+    function getRankName(xp) {
+      var isKz = currentLang === "kz";
+      if (xp >= 200) return isKz ? "4-деңгей • Java ООП шебері" : "Уровень 4 • Мастер Java ООП";
+      if (xp >= 130) return isKz ? "3-деңгей • Объектілер сәулетшісі" : "Уровень 3 • Архитектор объектов";
+      if (xp >= 60) return isKz ? "2-деңгей • Кластар инженері" : "Уровень 2 • Инженер классов";
+      return isKz ? "1-деңгей • ООП тағылымгері" : "Уровень 1 • Стажёр ООП";
+    }
+
+    function renderGamification() {
+      var xp = calcXp();
+      var pct = Math.min(100, Math.round((xp / 250) * 100));
+      var rank = getRankName(xp);
+      document.getElementById("xp-rank-txt").textContent = rank;
+      document.getElementById("xp-pts-txt").textContent = xp + " / 250 XP";
+      document.getElementById("xp-bar-fill").style.width = pct + "%";
+
+      document.getElementById("ach-facts").classList.toggle("unlocked", Object.keys(game.factsClaimed).length >= 6);
+      document.getElementById("ach-car").classList.toggle("unlocked", game.carDriven && game.carRefueled);
+      document.getElementById("ach-hero").classList.toggle("unlocked", game.duelDone);
+      document.getElementById("ach-quiz").classList.toggle("unlocked", quizGraded);
+
+      document.getElementById("rep-xp-summary").textContent = xp + " / 250 XP • " + rank;
+    }
+
+    var quizAnswers = {};
+    var quizGraded = false;
+    var quizScore = null;
+
+    /* ===================== I18N ===================== */
+    var I18N = {
+      ru: {
+        backMenu: "← Все лабы",
+        badgePair: "Пары 13–14 • Java ООП",
+        badgeLevel: "Базовый уровень",
+        downloadHtml: "Скачать .html",
+        heroTitle: "Пары 13–14: ООП без боли — Классы, объекты, конструкторы и this",
+        heroDesc: "Индивидуальная лабораторная работа в IntelliJ IDEA (public class Main). Разберёмся, чем класс отличается от объекта (чертёж и реальная машина), научимся собирать RPG-героев в одну строчку через конструктор и this, заработаем XP и пройдём тест на 10 вопросов.",
+        achFacts: "💡 Знаток фактов",
+        achCar: "🚗 Гараж мечты",
+        achHero: "⚔️ Дуэль героев",
+        achQuiz: "🏆 Тест пройден",
+        tab1: "1. Полная лекция",
+        tab2: "2. Пара 13",
+        tab3: "3. Пара 14",
+        tab4: "4. Итоговый тест (10)",
+        tab5: "5. Отчет и Сдача",
+        lecTitle: "ООП без боли: классы, объекты, конструкторы и this",
+        lecIntro: "Объектно-ориентированное программирование (ООП) позволяет описывать реальные вещи из жизни прямо в коде: машины, смартфоны, игровых героев и товары. В одном файле Main.java можно описать простой класс и сразу создать из него сколько угодно объектов.",
+        an1Title: "Аналогия 1 (Пара 13): Чертёж машины и реальные авто на парковке",
+        an1Text: "Класс Car — это бумажный чертёж на заводе (в нём описано, что у машины есть марка, скорость и топливо). А объекты new Car() — это конкретная красная Toyota и чёрная BMW на парковке: у каждой своя скорость и свой бак бензина!",
+        an2Title: "Аналогия 2 (Пара 14): Заказ бургера по комбо-набору",
+        an2Text: "Вместо того чтобы писать 4 отдельных строки и заполнять поля вручную для каждого героя, конструктор собирает готовый объект в одну строчку: new Hero(\"Артур\", 100, 25). А слово this указывает: «запиши это именно в поле этого объекта».",
+        factsTitle: "💡 Интересные факты про Java и ООП (нажимай на карточки за +10 XP!)",
+        factsSub: "Кликни по каждой карточке, чтобы прочитать факт и получить XP в шкалу прогресса. Собери все 6 карточек для ачивки «Знаток фактов»!",
+        lecCodeTitle: "Базовый пример кода (IntelliJ IDEA, public class Main)",
+        lecCodeDesc: "Класс Car с полями, конструктором (this) и методом drive(). Всё в одном файле Main.java.",
+        copyBtn: "Копировать",
+        copiedToast: "Скопировано в буфер обмена!",
+        mistakesTitle: "Частые ошибки новичков в ООП",
+        m1Title: "Ошибка 1: Забыли слово new при создании объекта",
+        m1Text: "Запись Car car1; только объявляет пустую коробку (null). Чтобы создать сам объект, обязательно нужно написать Car car1 = new Car();.",
+        m2Title: "Ошибка 2: Указали void у конструктора",
+        m2Text: "Конструктор НИКОГДА не имеет типа возврата — даже void! Правильно: Hero(String name), а не void Hero(String name).",
+        m3Title: "Ошибка 3: Забыли this при одинаковых именах",
+        m3Text: "Если написать name = name; без this, поле объекта останется пустым! Пишите this.name = name;.",
+        m4Title: "Ошибка 4: Два public-класса в одном файле",
+        m4Text: "В файле Main.java слово public может быть только у public class Main. Классы class Car и class Hero рядом пишем без public (или в отдельных файлах).",
+        stepperTitle: "Интерактивный степпер: как new и this собирают объект",
+        stepperDesc: "Нажимай «Шаг вперёд», чтобы увидеть, как конструктор заполняет поля this.name, this.hp и this.attack за одну строчку (+20 XP в конце).",
+        stStageLbl: "Этап",
+        stepPrev: "← Назад",
+        stepNext: "Шаг вперёд →",
+        stepReset: "Сброс",
+        sim1Title: "Тренажёр Пары 13: «Автопарк / Гараж мечты» (класс Car)",
+        sim1Desc: "Два разных объекта созданы из одного чертежа class Car. Запусти тестовый заезд (drive()) и заправку (refuel()) — убедись, что у каждой машины своё независимое топливо! (+30 XP)",
+        fuelLbl: "Топливо (fuel):",
+        consoleLogTitle: "Лог объектов в консоли IntelliJ IDEA:",
+        task1Title: "Практическое задание (Пара 13 — индивидуально)",
+        task1Intro: "Создай в IntelliJ IDEA (Main.java) класс Car и проверь 2 объекта в public class Main:",
+        srs1Title: "СРС (Пара 13): Класс Smartphone",
+        srs1Text: "Создай класс Smartphone с полями brand, battery и memory, а также методами call() (тратит 5% заряда) и charge() (заряжает до 100%). Протестируй в main().",
+        sim2Title: "Тренажёр Пары 14: «Фабрика RPG-героев» (конструктор + this)",
+        sim2Desc: "Собери двух героев конструктором new Hero(name, hp, attack) и проведи 3 раунда дуэли с методами attack(Hero enemy) и heal()! (+40 XP за дуэль)",
+        autoDuelBtn: "⚔️ Запустить 3 раунда дуэли",
+        resetDuelBtn: "Сбросить героев",
+        duelLogTitle: "Лог дуэли (вызовы конструктора и методов):",
+        task2Title: "Практическое задание (Пара 14 — индивидуально)",
+        task2Intro: "Напиши в IntelliJ IDEA (Main.java) класс Hero с конструктором, this и дуэлью из 3 раундов:",
+        srs2Title: "СРС (Пара 14): Класс Product",
+        srs2Text: "Создай класс Product (название name, цена price, количество qty) с конструктором и методом printCard(), который выводит карточку товара и общую стоимость всей партии (price * qty).",
+        quizTitle: "Итоговый тест (10 вопросов • +10 XP за каждый верный ответ)",
+        quizDesc: "Выбери по одному верному ответу в каждом из 10 вопросов и нажми «Проверить тест». Балл и полный разбор твоих ответов автоматически попадут во вкладку «5. Отчет и Сдача» и в скачиваемый файл отчёта!",
+        quizScoreLbl: "Результат теста:",
+        gradeQuizBtn: "Проверить тест",
+        resetQuizBtn: "Сбросить",
+        goReportBtn: "Перейти к отчёту →",
+        repTitle: "Отчёт по лабораторной работе (Пары 13–14)",
+        repDesc: "Введи ФИО и группу. Балл, уровень XP и полный список твоих ответов на тест из 10 вопросов автоматически включаются в скачиваемый отчёт и печать.",
+        repFioLbl: "ФИО студента:",
+        repGroupLbl: "Группа:",
+        repScoreLbl: "Балл за итоговый тест и ранг:",
+        repCopyBtn: "📋 Скопировать текст (iOS / Android)",
+        repDlBtn: "⬇ Скачать отчёт с тестом (.html)",
+        repPrintBtn: "🖨 Печать / PDF",
+        repQuizPreviewTitle: "📋 Пройденный тест в отчёте (10 вопросов):",
+        iosTitle: "Памятка для iPhone Safari (сдача отчёта)",
+        iosText: "1) Пройди тест во вкладке 4. 2) Введи ФИО и группу. 3) Нажми «Скачать отчёт с тестом (.html)» или «Скопировать текст» и отправь преподавателю; для PDF нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».",
+        notTaken: "Не пройден (0 / 10)",
+        pageDownloaded: "Файл java_lab_13_14.html скачан!",
+        reportDownloaded: "Отчёт с пройденным тестом (.html) скачан!",
+        reportCopied: "Отчёт с результатами теста скопирован!",
+        quizDoneToast: "Тест проверен! Балл и все 10 ответов добавлены в отчёт.",
+        fillFioWarn: "Введите ФИО и группу перед скачиванием или копированием."
+      },
+      kz: {
+        backMenu: "← Барлық лабтар",
+        badgePair: "13–14 жұптар • Java ООП",
+        badgeLevel: "Базалық деңгей",
+        downloadHtml: ".html жүктеу",
+        heroTitle: "13–14 жұптар: ООП оңай — Кластар, объектілер, конструкторлар және this",
+        heroDesc: "IntelliJ IDEA (public class Main) ортасындағы жеке зертханалық жұмыс. Класстың объектіден айырмашылығын (сызба мен нақты көлік) түсініп, конструктор мен this арқылы RPG-кейіпкерлерді бір жолда жинап, XP жинаймыз және 10 сұрақтық тест тапсырамыз.",
+        achFacts: "💡 Фактілер білгірі",
+        achCar: "🚗 Арман гаражы",
+        achHero: "⚔️ Кейіпкерлер дуэлі",
+        achQuiz: "🏆 Тест өтілді",
+        tab1: "1. Толық дәріс",
+        tab2: "2. 13-жұп",
+        tab3: "3. 14-жұп",
+        tab4: "4. Қорытынды тест (10)",
+        tab5: "5. Есеп және тапсыру",
+        lecTitle: "ООП оңай: кластар, объектілер, конструкторлар және this",
+        lecIntro: "Объектіге бағытталған бағдарламалау (ООП) өмірдегі нақты заттарды кодта сипаттауға мүмкіндік береді: көліктер, смартфондар, ойын кейіпкерлері және тауарлар. Бір Main.java файлында қарапайым класс жазып, одан қалағаныңша объект жасауға болады.",
+        an1Title: "1-аналогия (13-жұп): Көлік сызбасы және тұрақтағы нақты көліктер",
+        an1Text: "Car класы — зауыттағы қағаз сызба (онда көліктің маркасы, жылдамдығы және жанармайы бары жазылған). Ал new Car() объектілері — тұрақтағы нақты қызыл Toyota мен қара BMW: әрқайсысының өз жылдамдығы мен бензині бар!",
+        an2Title: "2-аналогия (14-жұп): Комбо-жиынтықпен бургерге тапсырыс беру",
+        an2Text: "Әр кейіпкер үшін 4 бөлек жол жазып, өрістерді қолмен толтырғанша, конструктор дайын объектіні бір жолда жинайды: new Hero(\"Артур\", 100, 25). Ал this сөзі: «мұны дәл осы объектінің өрісіне жаз» дегенді білдіреді.",
+        factsTitle: "💡 Java және ООП туралы қызықты фактілер (карточканы басып +10 XP ал!)",
+        factsSub: "Фактіні оқып, прогресс шкаласына XP алу үшін әр карточканы бас. «Фактілер білгірі» белгісі үшін барлық 6 карточканы жина!",
+        lecCodeTitle: "Базалық код үлгісі (IntelliJ IDEA, public class Main)",
+        lecCodeDesc: "Өрістері, конструкторы (this) және drive() әдісі бар Car класы. Бәрі бір Main.java файлында.",
+        copyBtn: "Көшіру",
+        copiedToast: "Алмасу буферіне көшірілді!",
+        mistakesTitle: "Жаңадан бастаушылардың ООП-тағы жиі қателері",
+        m1Title: "1-қате: Объект жасағанда new сөзін ұмыту",
+        m1Text: "Car car1; жазуы тек бос қорапты (null) жариялайды. Нақты объект жасау үшін міндетті түрде Car car1 = new Car(); деп жазу керек.",
+        m2Title: "2-қате: Конструкторға void жазып қою",
+        m2Text: "Конструкторда ЕШҚАШАН қайтару типі болмайды — тіпті void та! Дұрысы: Hero(String name), ал void Hero(String name) қате.",
+        m3Title: "3-қате: Бірдей атауларда this сөзін ұмыту",
+        m3Text: "this жазбай name = name; десек, объектінің өрісі бос қалады! Әрқашан this.name = name; деп жазыңыз.",
+        m4Title: "4-қате: Бір файлда екі public класс жазу",
+        m4Text: "Main.java файлында public сөзі тек public class Main-де болады. Қасындағы class Car және class Hero кластарын public сөзінсіз жазамыз.",
+        stepperTitle: "Интерактивті степпер: new және this объектіні қалай жинайды",
+        stepperDesc: "Конструктор бір жолда this.name, this.hp және this.attack өрістерін қалай толтыратынын көру үшін «Алға қадам» бас (соңында +20 XP).",
+        stStageLbl: "Кезең",
+        stepPrev: "← Артқа",
+        stepNext: "Алға қадам →",
+        stepReset: "Қалпына келтіру",
+        sim1Title: "13-жұп тренажёрі: «Автопарк / Арман гаражы» (Car класы)",
+        sim1Desc: "Бір class Car сызбасынан екі түрлі объект жасалды. Тестілік жүріс (drive()) пен жанармай құюды (refuel()) іске қос — әр көліктің өз тәуелсіз жанармайы барын көр! (+30 XP)",
+        fuelLbl: "Жанармай (fuel):",
+        consoleLogTitle: "IntelliJ IDEA консоліндегі объектілер логы:",
+        task1Title: "Практикалық тапсырма (13-жұп — жеке)",
+        task1Intro: "IntelliJ IDEA-да (Main.java) Car класын құрып, public class Main ішінде 2 объектіні тексер:",
+        srs1Title: "СӨЖ (13-жұп): Smartphone класы",
+        srs1Text: "brand, battery және memory өрістері, сондай-ақ call() (5% заряд жұмсайды) және charge() (100%-ға дейін зарядтайды) әдістері бар Smartphone класын құр.",
+        sim2Title: "14-жұп тренажёрі: «RPG-кейіпкерлер фабрикасы» (конструктор + this)",
+        sim2Desc: "new Hero(name, hp, attack) конструкторымен екі кейіпкер жинап, attack(Hero enemy) және heal() әдістерімен 3 раунд дуэль өткіз! (дуэль үшін +40 XP)",
+        autoDuelBtn: "⚔️ 3 раундтық дуэльді бастау",
+        resetDuelBtn: "Кейіпкерлерді қалпына келтіру",
+        duelLogTitle: "Дуэль логы (конструктор мен әдістерді шақыру):",
+        task2Title: "Практикалық тапсырма (14-жұп — жеке)",
+        task2Intro: "IntelliJ IDEA-да (Main.java) конструкторы, this сөзі және 3 раундтық дуэлі бар Hero класын жаз:",
+        srs2Title: "СӨЖ (14-жұп): Product класы",
+        srs2Text: "name, price, qty өрістері, конструкторы және тауар карточкасы мен барлық партия құнын (price * qty) шығаратын printCard() әдісі бар Product класын құр.",
+        quizTitle: "Қорытынды тест (10 сұрақ • әр дұрыс жауапқа +10 XP)",
+        quizDesc: "10 сұрақтың әрқайсысынан бір дұрыс жауап таңдап, «Тестті тексеру» бас. Ұпай мен барлық жауаптарыңның толық талдауы «5. Есеп және тапсыру» қойындысына және жүктелетін есепке автоматты түрде түседі!",
+        quizScoreLbl: "Тест нәтижесі:",
+        gradeQuizBtn: "Тестті тексеру",
+        resetQuizBtn: "Тазалау",
+        goReportBtn: "Есепке өту →",
+        repTitle: "Зертханалық жұмыс бойынша есеп (13–14 жұптар)",
+        repDesc: "Аты-жөнің мен тобыңды жаз. Ұпай, XP деңгейі және 10 сұрақтық тест жауаптарыңның толық тізімі жүктелетін есепке автоматты түрде қосылады.",
+        repFioLbl: "Студенттің Аты-жөні:",
+        repGroupLbl: "Топ:",
+        repScoreLbl: "Қорытынды тест ұпайы және дәреже:",
+        repCopyBtn: "📋 Мәтінді көшіру (iOS / Android)",
+        repDlBtn: "⬇ Тестпен бірге есепті жүктеу (.html)",
+        repPrintBtn: "🖨 Басып шығару / PDF",
+        repQuizPreviewTitle: "📋 Есептегі өтілген тест (10 сұрақ):",
+        iosTitle: "iPhone Safari нұсқаулығы (есепті тапсыру)",
+        iosText: "1) 4-қойындыда тестті өт. 2) Аты-жөнің мен тобыңды жаз. 3) «Тестпен бірге есепті жүктеу (.html)» немесе «Мәтінді көшіру» басып оқытушыға жібер; PDF үшін «Басып шығару / PDF» → превьюді екі саусақпен үлкейт → «Бөлісу» → «Файлдарға сақтау».",
+        notTaken: "Өтілмеген (0 / 10)",
+        pageDownloaded: "java_lab_13_14.html файлы жүктелді!",
+        reportDownloaded: "Өтілген тесті бар есеп (.html) жүктелді!",
+        reportCopied: "Тест нәтижелерімен есеп көшірілді!",
+        quizDoneToast: "Тест тексерілді! Ұпай мен 10 жауап есепке қосылды.",
+        fillFioWarn: "Жүктеу немесе көшіру алдында Аты-жөніңіз бен тобыңызды жазыңыз."
+      }
+    };
+
+    /* ===================== INTERESTING FACT CARDS ===================== */
+    var FACTS = [
+      {
+        id: "f1", emoji: "🎮",
+        ru: { t: "Minecraft целиком на классах Java", b: "Каждый блок, зомби, крипер и игрок в Minecraft Java Edition — это отдельный объект, созданный через new из своего класса!" },
+        kz: { t: "Minecraft толығымен Java кластарында", b: "Minecraft Java Edition ойынындағы әр блок, зомби, крипер және ойыншы — өз класынан new арқылы жасалған жеке объект!" }
+      },
+      {
+        id: "f2", emoji: "☕",
+        ru: { t: "Почему Java назвали в честь кофе?", b: "Изначально язык назывался Oak («Дуб»), но имя оказалось занято. В 1995 году авторы назвали его Java в честь любимого сорта кофе с острова Ява." },
+        kz: { t: "Java неге кофе құрметіне аталған?", b: "Басында тіл Oak («Емен») деп аталған, бірақ ол атау бос болмады. 1995 жылы авторлар оны Ява аралындағы сүйікті кофесінің құрметіне Java деп атады." }
+      },
+      {
+        id: "f3", emoji: "📱",
+        ru: { t: "Более 3 миллиардов устройств", b: "На Java и ООП работают миллиарды Android-смартфонов, банковских приложений, банкоматов и систем авиабронирования по всему миру." },
+        kz: { t: "3 миллиардтан астам құрылғы", b: "Java мен ООП негізінде бүкіл әлемде миллиардтаған Android-смартфондар, банк қосымшалары және банкоматтар жұмыс істейді." }
+      },
+      {
+        id: "f4", emoji: "🏗️",
+        ru: { t: "Один чертёж — миллион объектов", b: "Класс в памяти описывается один раз, а объектов через new можно создать хоть 10 000 — каждый получит свою независимую копию полей." },
+        kz: { t: "Бір сызба — миллион объект", b: "Класс жадта бір рет сипатталады, ал new арқылы 10 000 объект жасауға болады — әрқайсысы өрістердің тәуелсіз көшірмесін алады." }
+      },
+      {
+        id: "f5", emoji: "🍔",
+        ru: { t: "Конструктор по умолчанию", b: "Если ты не написал свой конструктор, Java незаметно создаёт пустой конструктор сама. Но стоит написать свой — пустой исчезает!" },
+        kz: { t: "Әдепкі конструктор", b: "Егер өз конструкторыңды жазбасаң, Java бос конструкторды өзі қосады. Бірақ өз конструкторыңды жазсаң — бос конструктор жойылады!" }
+      },
+      {
+        id: "f6", emoji: "🎯",
+        ru: { t: "Слово this — это «я сам»", b: "Внутри объекта слово this означает ссылку на самого себя. Когда Артур бьёт Дракона, this.name — это «Артур», а enemy.name — «Дракон»." },
+        kz: { t: "this сөзі — бұл «мен өзім»", b: "Объект ішіндегі this өзіне сілтемені білдіреді. Артур Айдаһарды ұрғанда this.name — «Артур», ал enemy.name — «Айдаһар»." }
+      }
+    ];
+
+    function renderFacts() {
+      var grid = document.getElementById("facts-grid");
+      grid.innerHTML = "";
+      for (var i = 0; i < FACTS.length; i++) {
+        var f = FACTS[i];
+        var claimed = !!game.factsClaimed[f.id];
+        var t = f[currentLang];
+        var card = document.createElement("div");
+        card.className = "fact-card" + (claimed ? " claimed" : "");
+        card.innerHTML =
+          "<div class='fact-top'><span class='fact-emoji'>" + f.emoji + "</span>" +
+          "<span class='fact-xp'>" + (claimed ? "✓ +10 XP" : "+10 XP") + "</span></div>" +
+          "<div class='fact-title'></div><div class='fact-body'></div>";
+        card.querySelector(".fact-title").textContent = t.t;
+        card.querySelector(".fact-body").textContent = t.b;
+        (function(factId) {
+          card.addEventListener("click", function() {
+            if (!game.factsClaimed[factId]) {
+              game.factsClaimed[factId] = true;
+              saveGame();
+              renderFacts();
+              renderGamification();
+              showToast(currentLang === "kz" ? "+10 XP! Факт ашылды!" : "+10 XP! Факт открыт!");
+            }
+          });
+        })(f.id);
+        grid.appendChild(card);
+      }
+    }
+
+    /* ===================== CODE SAMPLES ===================== */
+    var CODES = {
+      ru: {
+        lec1:
+`public class Main {
+    public static void main(String[] args) {
+        // Создаём 2 реальных объекта из одного класса Car
+        Car car1 = new Car("Toyota", 180, 60);
+        Car car2 = new Car("BMW", 250, 40);
+
+        car1.drive();
+        car2.drive();
+    }
+}
+
+class Car {
+    String brand;
+    int speed;
+    int fuel;
+
+    // Конструктор с ключевым словом this
+    Car(String brand, int speed, int fuel) {
+        this.brand = brand;
+        this.speed = speed;
+        this.fuel = fuel;
+    }
+
+    void drive() {
+        fuel -= 15;
+        System.out.println(brand + " едет " + speed + " км/ч. Топливо: " + fuel + "%");
+    }
+}`,
+        task1:
+`public class Main {
+    public static void main(String[] args) {
+        Car car1 = new Car();
+        car1.brand = "Toyota";
+        car1.speed = 180;
+        car1.fuel = 60;
+
+        Car car2 = new Car();
+        car2.brand = "BMW";
+        car2.speed = 250;
+        car2.fuel = 40;
+
+        car1.drive();
+        car2.drive();
+        car2.refuel();
+    }
+}
+
+class Car {
+    String brand;
+    int speed;
+    int fuel;
+
+    void drive() {
+        if (fuel >= 20) {
+            fuel -= 20;
+            System.out.println("🚗 " + brand + " мчит со скоростью " + speed + " км/ч! Осталось топлива: " + fuel + "%");
+        } else {
+            System.out.println("⛽ У " + brand + " мало топлива! Нужна заправка.");
+        }
+    }
+
+    void refuel() {
+        fuel = 100;
+        System.out.println("⛽ " + brand + " заправлена до 100%!");
+    }
+}`,
+        task2:
+`public class Main {
+    public static void main(String[] args) {
+        // Сборка героев в одну строчку через конструктор
+        Hero h1 = new Hero("Артур", 100, 25);
+        Hero h2 = new Hero("Дракон", 100, 20);
+
+        for (int round = 1; round <= 3; round++) {
+            System.out.println("=== РАУНД " + round + " ===");
+            h1.attack(h2);
+            h2.attack(h1);
+        }
+        h1.heal();
+    }
+}
+
+class Hero {
+    String name;
+    int hp;
+    int attack;
+
+    Hero(String name, int hp, int attack) {
+        this.name = name;
+        this.hp = hp;
+        this.attack = attack;
+    }
+
+    void attack(Hero enemy) {
+        enemy.hp -= this.attack;
+        if (enemy.hp < 0) enemy.hp = 0;
+        System.out.println("⚔️ " + this.name + " бьёт " + enemy.name + " (-" + this.attack + " HP). У " + enemy.name + ": " + enemy.hp + " HP");
+    }
+
+    void heal() {
+        this.hp += 20;
+        if (this.hp > 100) this.hp = 100;
+        System.out.println("💚 " + this.name + " восстановил здоровье! HP: " + this.hp);
+    }
+}`
+      },
+      kz: {
+        lec1:
+`public class Main {
+    public static void main(String[] args) {
+        // Бір Car класынан 2 нақты объект жасаймыз
+        Car car1 = new Car("Toyota", 180, 60);
+        Car car2 = new Car("BMW", 250, 40);
+
+        car1.drive();
+        car2.drive();
+    }
+}
+
+class Car {
+    String brand;
+    int speed;
+    int fuel;
+
+    // this кілт сөзі бар конструктор
+    Car(String brand, int speed, int fuel) {
+        this.brand = brand;
+        this.speed = speed;
+        this.fuel = fuel;
+    }
+
+    void drive() {
+        fuel -= 15;
+        System.out.println(brand + " " + speed + " км/сағ жүріп келеді. Жанармай: " + fuel + "%");
+    }
+}`,
+        task1:
+`public class Main {
+    public static void main(String[] args) {
+        Car car1 = new Car();
+        car1.brand = "Toyota";
+        car1.speed = 180;
+        car1.fuel = 60;
+
+        Car car2 = new Car();
+        car2.brand = "BMW";
+        car2.speed = 250;
+        car2.fuel = 40;
+
+        car1.drive();
+        car2.drive();
+        car2.refuel();
+    }
+}
+
+class Car {
+    String brand;
+    int speed;
+    int fuel;
+
+    void drive() {
+        if (fuel >= 20) {
+            fuel -= 20;
+            System.out.println("🚗 " + brand + " " + speed + " км/сағ жылдамдықпен жүрді! Қалған жанармай: " + fuel + "%");
+        } else {
+            System.out.println("⛽ " + brand + " жанармайы аз! Құю керек.");
+        }
+    }
+
+    void refuel() {
+        fuel = 100;
+        System.out.println("⛽ " + brand + " 100%-ға дейін толтырылды!");
+    }
+}`,
+        task2:
+`public class Main {
+    public static void main(String[] args) {
+        // Конструктор арқылы кейіпкерлерді бір жолда жинау
+        Hero h1 = new Hero("Артур", 100, 25);
+        Hero h2 = new Hero("Айдаһар", 100, 20);
+
+        for (int round = 1; round <= 3; round++) {
+            System.out.println("=== " + round + "-РАУНД ===");
+            h1.attack(h2);
+            h2.attack(h1);
+        }
+        h1.heal();
+    }
+}
+
+class Hero {
+    String name;
+    int hp;
+    int attack;
+
+    Hero(String name, int hp, int attack) {
+        this.name = name;
+        this.hp = hp;
+        this.attack = attack;
+    }
+
+    void attack(Hero enemy) {
+        enemy.hp -= this.attack;
+        if (enemy.hp < 0) enemy.hp = 0;
+        System.out.println("⚔️ " + this.name + " -> " + enemy.name + " (-" + this.attack + " HP). Қалды: " + enemy.hp + " HP");
+    }
+
+    void heal() {
+        this.hp += 20;
+        if (this.hp > 100) this.hp = 100;
+        System.out.println("💚 " + this.name + " емделді! HP: " + this.hp);
+    }
+}`
+      }
+    };
+
+    var TASK_LISTS = {
+      ru: {
+        t1: [
+          "Создай класс Car с 3 полями: String brand, int speed и int fuel.",
+          "Добавь два метода: drive() (уменьшает топливо на 20 и выводит сообщение) и refuel() (восстанавливает топливо до 100%).",
+          "В main() создай минимум 2 объекта (new Car()) с разными марками и проведи тестовый заезд.",
+          "Выполни СРС: создай класс Smartphone (brand, battery, memory) с методами call() (-5% заряда) и charge() (до 100%)."
+        ],
+        t2: [
+          "Создай класс Hero с полями name, hp, attack и конструктором Hero(String name, int hp, int attack), используя this.",
+          "Добавь метод attack(Hero enemy), который отнимает this.attack от enemy.hp, и метод heal() (+20 HP).",
+          "В main() создай двух героев в две строчки через new Hero(...) и проведи 3 раунда дуэли в цикле for.",
+          "Выполни СРС: создай класс Product (name, price, qty) с конструктором и методом вывода карточки со стоимостью всей партии."
+        ]
+      },
+      kz: {
+        t1: [
+          "String brand, int speed және int fuel деген 3 өрісі бар Car класын құр.",
+          "Екі әдіс қос: drive() (жанармайды 20-ға азайтып хабарлама шығарады) және refuel() (жанармайды 100%-ға толтырады).",
+          "main() ішінде әртүрлі маркалы кемінде 2 объект (new Car()) жасап, тестілік жүріс өткіз.",
+          "СӨЖ орында: call() (-5% заряд) және charge() (100%-ға дейін) әдістері бар Smartphone класын жаса."
+        ],
+        t2: [
+          "name, hp, attack өрістері және this қолданатын Hero(String name, int hp, int attack) конструкторы бар Hero класын құр.",
+          "enemy.hp мәнінен this.attack азайтатын attack(Hero enemy) әдісін және heal() (+20 HP) әдісін қос.",
+          "main() ішінде new Hero(...) арқылы екі кейіпкер жасап, for циклінде 3 раундтық дуэль өткіз.",
+          "СӨЖ орында: конструкторы және бүкіл партия бағасын шығаратын әдісі бар Product (name, price, qty) класын құр."
+        ]
+      }
+    };
+
+    /* ===================== STEPPER ===================== */
+    var TRACE_LINES = [
+      "1  Hero h1 = new Hero(\"Артур\", 100, 25);",
+      "2  // Вызов конструктора:",
+      "3  Hero(String name, int hp, int attack) {",
+      "4      this.name = name;",
+      "5      this.hp = hp;",
+      "6      this.attack = attack;",
+      "7  } // Готовый объект вернулся в h1!"
+    ];
+
+    var TRACE_STEPS = [
+      { line: 0, name: "null", hp: "0", atk: "0", stRu: "Вызов new", stKz: "new шақыру",
+        ru: "Команда new Hero(...) выделяет память под пустой объект и вызывает конструктор.",
+        kz: "new Hero(...) командасы бос объектіге жад бөліп, конструкторды шақырады." },
+      { line: 3, name: "\"Артур\"", hp: "0", atk: "0", stRu: "this.name", stKz: "this.name",
+        ru: "this.name = name; — имя \"Артур\" записано в поле нового объекта.",
+        kz: "this.name = name; — «Артур» аты жаңа объектінің өрісіне жазылды." },
+      { line: 4, name: "\"Артур\"", hp: "100", atk: "0", stRu: "this.hp", stKz: "this.hp",
+        ru: "this.hp = hp; — здоровье 100 записано в поле объекта.",
+        kz: "this.hp = hp; — 100 денсаулық өріске жазылды." },
+      { line: 5, name: "\"Артур\"", hp: "100", atk: "25", stRu: "this.attack", stKz: "this.attack",
+        ru: "this.attack = attack; — сила атаки 25 записана в поле объекта.",
+        kz: "this.attack = attack; — 25 шабуыл күші өріске жазылды." },
+      { line: 6, name: "\"Артур\"", hp: "100", atk: "25", stRu: "Готово!", stKz: "Дайын!",
+        ru: "Готово! Объект h1 полностью собран в одну строчку. (+20 XP за степпер!)",
+        kz: "Дайын! h1 объектісі бір жолда толық жиналды. (Степпер үшін +20 XP!)" }
+    ];
+    var stepIdx = 0;
+
+    function renderStepper() {
+      var st = TRACE_STEPS[stepIdx];
+      var codeEl = document.getElementById("trace-code");
+      codeEl.innerHTML = "";
+      for (var i = 0; i < TRACE_LINES.length; i++) {
+        var d = document.createElement("div");
+        d.className = "trace-line" + (i === st.line ? " active" : "");
+        d.textContent = TRACE_LINES[i];
+        codeEl.appendChild(d);
+      }
+      document.getElementById("st-name").textContent = st.name;
+      document.getElementById("st-hp").textContent = st.hp;
+      document.getElementById("st-atk").textContent = st.atk;
+      document.getElementById("st-stage").textContent = currentLang === "kz" ? st.stKz : st.stRu;
+      document.getElementById("st-explain").textContent = currentLang === "kz" ? st.kz : st.ru;
+      document.getElementById("st-prev").disabled = stepIdx === 0;
+      document.getElementById("st-next").disabled = stepIdx === TRACE_STEPS.length - 1;
+      if (stepIdx === TRACE_STEPS.length - 1 && !game.stepperDone) {
+        game.stepperDone = true;
+        saveGame();
+        renderGamification();
+        showToast("+20 XP!");
+      }
+    }
+
+    /* ===================== SIMULATOR 1: CARS (PAIR 13) ===================== */
+    var cars = {
+      c1: { brand: "Toyota Camry", speed: 180, fuel: 60 },
+      c2: { brand: "BMW M5", speed: 250, fuel: 40 }
+    };
+    var carLogs = ["Car car1 = new Car(\"Toyota Camry\", 180, 60);", "Car car2 = new Car(\"BMW M5\", 250, 40);"];
+
+    function renderCars() {
+      document.getElementById("c1-fuel-txt").textContent = cars.c1.fuel + "%";
+      document.getElementById("c1-fuel-bar").style.width = cars.c1.fuel + "%";
+      document.getElementById("c2-fuel-txt").textContent = cars.c2.fuel + "%";
+      document.getElementById("c2-fuel-bar").style.width = cars.c2.fuel + "%";
+      document.getElementById("car-console").textContent = carLogs.slice(-8).join("\n");
+    }
+
+    function driveCar(key) {
+      var c = cars[key];
+      if (c.fuel >= 20) {
+        c.fuel -= 20;
+        carLogs.push(key + ".drive(); -> 🚗 " + c.brand + " (" + c.speed + " км/ч) | fuel = " + c.fuel + "%");
+      } else {
+        carLogs.push(key + ".drive(); -> ⛽ " + (currentLang === "kz" ? c.brand + ": жанармай бітті! refuel() шақыр." : c.brand + ": бензин кончился! Вызови refuel()."));
+      }
+      if (!game.carDriven) {
+        game.carDriven = true;
+        saveGame();
+        renderGamification();
+        showToast("+15 XP! (drive)");
+      }
+      renderCars();
+    }
+
+    function refuelCar(key) {
+      var c = cars[key];
+      c.fuel = 100;
+      carLogs.push(key + ".refuel(); -> ⛽ " + c.brand + " = 100%");
+      if (!game.carRefueled) {
+        game.carRefueled = true;
+        saveGame();
+        renderGamification();
+        showToast("+15 XP! (refuel)");
+      }
+      renderCars();
+    }
+
+    /* ===================== SIMULATOR 2: RPG HEROES (PAIR 14) ===================== */
+    var heroes = {
+      h1: { nameRu: "Артур", nameKz: "Артур", hp: 100, atk: 25 },
+      h2: { nameRu: "Дракон", nameKz: "Айдаһар", hp: 100, atk: 20 }
+    };
+    var heroLogs = ["Hero h1 = new Hero(\"Артур\", 100, 25);", "Hero h2 = new Hero(\"Дракон\", 100, 20);"];
+
+    function getHeroName(h) { return currentLang === "kz" ? h.nameKz : h.nameRu; }
+
+    function renderHeroes() {
+      document.getElementById("h1-title").textContent = "🛡️ " + getHeroName(heroes.h1);
+      document.getElementById("h2-title").textContent = "🐉 " + getHeroName(heroes.h2);
+      document.getElementById("h1-hp-txt").textContent = heroes.h1.hp + " / 100";
+      document.getElementById("h1-hp-bar").style.width = heroes.h1.hp + "%";
+      document.getElementById("h2-hp-txt").textContent = heroes.h2.hp + " / 100";
+      document.getElementById("h2-hp-bar").style.width = heroes.h2.hp + "%";
+      document.getElementById("hero-console").textContent = heroLogs.slice(-10).join("\n");
+    }
+
+    function heroAttack(attackerKey, defenderKey) {
+      var a = heroes[attackerKey], d = heroes[defenderKey];
+      d.hp = Math.max(0, d.hp - a.atk);
+      heroLogs.push(attackerKey + ".attack(" + defenderKey + "); -> ⚔️ " + getHeroName(a) + " -" + a.atk + " HP -> " + getHeroName(d) + " (" + d.hp + " HP)");
+      if (!game.duelDone) {
+        game.duelDone = true;
+        saveGame();
+        renderGamification();
+        showToast("+40 XP! ⚔️");
+      }
+      renderHeroes();
+    }
+
+    function heroHeal(key) {
+      var h = heroes[key];
+      h.hp = Math.min(100, h.hp + 20);
+      heroLogs.push(key + ".heal(); -> 💚 " + getHeroName(h) + " +20 HP (" + h.hp + " HP)");
+      renderHeroes();
+    }
+
+    function runAutoDuel() {
+      heroes.h1.hp = 100;
+      heroes.h2.hp = 100;
+      heroLogs = [
+        "Hero h1 = new Hero(\"" + getHeroName(heroes.h1) + "\", 100, 25);",
+        "Hero h2 = new Hero(\"" + getHeroName(heroes.h2) + "\", 100, 20);"
+      ];
+      for (var r = 1; r <= 3; r++) {
+        heroLogs.push("=== " + (currentLang === "kz" ? r + "-РАУНД" : "РАУНД " + r) + " ===");
+        heroes.h2.hp = Math.max(0, heroes.h2.hp - heroes.h1.atk);
+        heroLogs.push("h1.attack(h2) -> " + getHeroName(heroes.h2) + ": " + heroes.h2.hp + " HP");
+        heroes.h1.hp = Math.max(0, heroes.h1.hp - heroes.h2.atk);
+        heroLogs.push("h2.attack(h1) -> " + getHeroName(heroes.h1) + ": " + heroes.h1.hp + " HP");
+      }
+      if (!game.duelDone) {
+        game.duelDone = true;
+        saveGame();
+        renderGamification();
+        showToast("+40 XP! ⚔️");
+      }
+      renderHeroes();
+    }
+
+    /* ===================== QUIZ (10 QUESTIONS, BALANCED 0:3, 1:3, 2:2, 3:2) ===================== */
+    var QUIZ = [
+      {
+        ans: 0,
+        ru: { q: "1. Чем класс (class Car) отличается от объекта (new Car())?", opts: ["Класс — это чертёж, а объект — конкретная машина, созданная по этому чертежу", "Класс — это переменная int, а объект — цикл for", "Ничем не отличаются, это синонимы", "Объект пишется раньше класса"] },
+        kz: { q: "1. Класс (class Car) пен объектінің (new Car()) айырмашылығы неде?", opts: ["Класс — бұл сызба, ал объект — сол сызба бойынша жасалған нақты көлік", "Класс — int айнымалысы, ал объект — for циклі", "Еш айырмашылығы жоқ, синонимдер", "Объект кластан бұрын жазылады"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "2. Какое ключевое слово обязательно используется для создания нового объекта в Java?", opts: ["make", "new", "create", "build"] },
+        kz: { q: "2. Java-да жаңа объект жасау үшін қай кілт сөз міндетті түрде қолданылады?", opts: ["make", "new", "create", "build"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "3. Что описывают поля класса (например, String brand, int fuel)?", opts: ["Только циклы программы", "Ошибки компилятора", "Характеристики (данные), которые есть у каждого объекта", "Названия файлов проекта"] },
+        kz: { q: "3. Класс өрістері (мысалы, String brand, int fuel) нені сипаттайды?", opts: ["Тек бағдарлама циклдерін", "Компилятор қателерін", "Әр объектіде болатын сипаттамаларды (деректерді)", "Жоба файлдарының атауларын"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "4. Если создать два объекта car1 и car2 и вызвать car1.drive(), изменится ли топливо у car2?", opts: ["Да, у обеих машин сразу станет 0%", "Да, у car2 тоже убавится топливо", "Программа выдаст ошибку", "Нет, у каждого объекта свои независимые поля"] },
+        kz: { q: "4. car1 және car2 объектілерін жасап, car1.drive() шақырсақ, car2 жанармайы өзгере ме?", opts: ["Иә, екі көлікте де бірден 0% болады", "Иә, car2 жанармайы да азаяды", "Бағдарлама қате береді", "Жоқ, әр объектінің өз тәуелсіз өрістері бар"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "5. Зачем нужен конструктор в классе Hero?", opts: ["Чтобы сразу заполнить поля объекта в одну строчку при вызове new Hero(...)", "Чтобы удалить объект из памяти", "Чтобы остановить цикл while", "Чтобы перевести код на другой язык"] },
+        kz: { q: "5. Hero класында конструктор не үшін керек?", opts: ["new Hero(...) шақырғанда объектінің өрістерін бір жолда бірден толтыру үшін", "Объектіні жадтан өшіру үшін", "while циклін тоқтату үшін", "Кодты басқа тілге аудару үшін"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "6. Как должно называться имя конструктора класса Hero?", opts: ["void Hero()", "Точно так же, как имя класса — Hero(...), без типа возврата", "constructor()", "public static main()"] },
+        kz: { q: "6. Hero класы конструкторының атауы қалай жазылуы керек?", opts: ["void Hero()", "Класс атауымен дәл бірдей — Hero(...), қайтару типінсіз", "constructor()", "public static main()"] }
+      },
+      {
+        ans: 2,
+        ru: { q: "7. Для чего используется ключевое слово this внутри конструктора this.name = name;?", opts: ["Чтобы создать новый массив", "Чтобы вывести текст в консоль", "Чтобы указать именно на поле текущего объекта, а не на параметр", "Чтобы завершить программу"] },
+        kz: { q: "7. Конструктор ішіндегі this.name = name; жолында this кілт сөзі не үшін қолданылады?", opts: ["Жаңа массив құру үшін", "Консольге мәтін шығару үшін", "Параметрге емес, дәл ағымдағы объектінің өрісіне сілтеу үшін", "Бағдарламаны аяқтау үшін"] }
+      },
+      {
+        ans: 3,
+        ru: { q: "8. Что произойдёт, если в конструкторе написать void Hero(String name)?", opts: ["Объект создастся быстрее", "Java автоматически заполнит поля", "Увеличится скорость работы", "Это перестанет быть конструктором (станет обычным методом)"] },
+        kz: { q: "8. Конструкторда void Hero(String name) деп жазып қойса не болады?", opts: ["Объект тезірек жасалады", "Java өрістерді автоматты толтырады", "Жұмыс жылдамдығы артады", "Ол конструктор болмай қалады (қарапайым әдіске айналады)"] }
+      },
+      {
+        ans: 0,
+        ru: { q: "9. Что передаётся в метод h1.attack(h2) в задаче «Фабрика RPG-героев»?", opts: ["Объект противника h2 типа Hero", "Только строка с датой", "Массив оценок", "Ничего не передаётся"] },
+        kz: { q: "9. «RPG-кейіпкерлер фабрикасы» есебінде h1.attack(h2) әдісіне не беріледі?", opts: ["Hero типті қарсылас h2 объектісі", "Тек күн жазылған жол", "Бағалар массиві", "Ештеңе берілмейді"] }
+      },
+      {
+        ans: 1,
+        ru: { q: "10. Как в классе Product (СРС Пары 14) посчитать стоимость всей партии товара?", opts: ["price + qty", "price * qty", "price - qty", "price / qty"] },
+        kz: { q: "10. Product класында (14-жұп СӨЖ) бүкіл тауар партиясының құнын қалай есептейді?", opts: ["price + qty", "price * qty", "price - qty", "price / qty"] }
+      }
+    ];
+
+    /* ===================== TOAST & COPY ===================== */
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.classList.remove("show"); }, 2600);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() { showToast(successMsg); })
+          .catch(function() { fallbackCopy(text, successMsg); });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(successMsg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* ===================== THEME & LANGUAGE ===================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      document.getElementById("btn-theme").textContent = currentTheme === "dark" ? "🌙" : "☀️";
+      safeSet("java_lab_theme", currentTheme);
+    }
+
+    function renderList(id, items) {
+      var ul = document.getElementById(id);
+      ul.innerHTML = "";
+      for (var i = 0; i < items.length; i++) {
+        var li = document.createElement("li");
+        li.textContent = items[i];
+        ul.appendChild(li);
+      }
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang === "kz" ? "kk" : "ru";
+      document.getElementById("btn-ru").classList.toggle("active", currentLang === "ru");
+      document.getElementById("btn-kz").classList.toggle("active", currentLang === "kz");
+      safeSet("java_lab_lang", currentLang);
+
+      var dict = I18N[currentLang];
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++) {
+        var key = nodes[i].getAttribute("data-i18n");
+        if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+      }
+
+      document.getElementById("code-lecture-1").textContent = CODES[currentLang].lec1;
+      document.getElementById("code-task-1").textContent = CODES[currentLang].task1;
+      document.getElementById("code-task-2").textContent = CODES[currentLang].task2;
+
+      renderList("task1-list", TASK_LISTS[currentLang].t1);
+      renderList("task2-list", TASK_LISTS[currentLang].t2);
+
+      renderFacts();
+      renderStepper();
+      renderCars();
+      renderHeroes();
+      renderQuiz();
+      renderGamification();
+      updateReportUI();
+    }
+
+    function switchTab(tabId) {
+      var btns = document.querySelectorAll(".tab-btn");
+      var panels = document.querySelectorAll(".tab-panel");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabId);
+      }
+      for (var j = 0; j < panels.length; j++) {
+        panels[j].classList.toggle("active", panels[j].id === tabId);
+      }
+    }
+
+    /* ===================== QUIZ ===================== */
+    function renderQuiz() {
+      var box = document.getElementById("quiz-container");
+      box.innerHTML = "";
+      for (var i = 0; i < QUIZ.length; i++) {
+        var item = QUIZ[i];
+        var t = item[currentLang];
+        var card = document.createElement("div");
+        card.className = "q-card";
+        if (quizGraded) {
+          card.classList.add(quizAnswers[i] === item.ans ? "correct" : "wrong");
+        }
+
+        var title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = t.q;
+        card.appendChild(title);
+
+        for (var j = 0; j < t.opts.length; j++) {
+          var lbl = document.createElement("label");
+          lbl.className = "q-opt";
+          var rad = document.createElement("input");
+          rad.type = "radio";
+          rad.name = "q_" + i;
+          rad.value = String(j);
+          rad.checked = quizAnswers[i] === j;
+          rad.disabled = quizGraded;
+          (function(qIndex, optIndex) {
+            rad.addEventListener("change", function() { quizAnswers[qIndex] = optIndex; });
+          })(i, j);
+
+          var span = document.createElement("span");
+          span.textContent = t.opts[j];
+          lbl.appendChild(rad);
+          lbl.appendChild(span);
+          card.appendChild(lbl);
+        }
+        box.appendChild(card);
+      }
+
+      var scoreEl = document.getElementById("quiz-score-display");
+      if (quizScore === null) {
+        scoreEl.textContent = "— / 10";
+      } else {
+        var pct = Math.round((quizScore / QUIZ.length) * 100);
+        scoreEl.textContent = quizScore + " / 10 (" + pct + "%)";
+      }
+    }
+
+    function gradeQuiz() {
+      var score = 0;
+      for (var i = 0; i < QUIZ.length; i++) {
+        if (quizAnswers[i] === QUIZ[i].ans) score++;
+      }
+      quizScore = score;
+      quizGraded = true;
+      game.quizXp = score * 10;
+      saveGame();
+      renderQuiz();
+      renderGamification();
+      updateReportUI();
+      showToast(I18N[currentLang].quizDoneToast);
+    }
+
+    function resetQuiz() {
+      quizAnswers = {};
+      quizGraded = false;
+      quizScore = null;
+      game.quizXp = 0;
+      saveGame();
+      renderQuiz();
+      renderGamification();
+      updateReportUI();
+    }
+
+    /* ===================== REPORT WITH FULL COMPLETED QUIZ ===================== */
+    function getQuizRowsData() {
+      var isKz = currentLang === "kz";
+      var rows = [];
+      for (var i = 0; i < QUIZ.length; i++) {
+        var item = QUIZ[i];
+        var t = item[currentLang];
+        var chosenIdx = quizAnswers[i];
+        var chosenText = chosenIdx !== undefined ? t.opts[chosenIdx] : (isKz ? "Жауап таңдалмаған" : "Ответ не выбран");
+        var correctText = t.opts[item.ans];
+        var ok = chosenIdx === item.ans;
+        rows.push({ q: t.q, chosen: chosenText, correct: correctText, ok: ok });
+      }
+      return rows;
+    }
+
+    function updateReportUI() {
+      var valEl = document.getElementById("rep-score-val");
+      var badgeEl = document.getElementById("rep-percent-badge");
+      if (quizScore === null) {
+        valEl.textContent = I18N[currentLang].notTaken;
+        badgeEl.textContent = "0%";
+      } else {
+        var pct = Math.round((quizScore / QUIZ.length) * 100);
+        valEl.textContent = quizScore + " / 10";
+        badgeEl.textContent = pct + "%";
+      }
+
+      var preview = document.getElementById("rep-quiz-preview");
+      preview.innerHTML = "";
+      var isKz = currentLang === "kz";
+
+      if (!quizGraded) {
+        var emptyBox = document.createElement("div");
+        emptyBox.className = "info-box";
+        emptyBox.style.margin = "0";
+        emptyBox.textContent = isKz
+          ? "Тест әлі өтілмеген. 4-қойындыда 10 сұраққа жауап беріп, «Тестті тексеру» бас — сонда барлық жауаптар осы жерге және жүктелетін есепке түседі."
+          : "Тест ещё не пройден. Ответь на 10 вопросов во вкладке 4 и нажми «Проверить тест» — после этого весь пройденный тест появится здесь и в скачиваемом отчёте.";
+        preview.appendChild(emptyBox);
+        return;
+      }
+
+      var rows = getQuizRowsData();
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var div = document.createElement("div");
+        div.className = "rep-q-row " + (r.ok ? "ok" : "bad");
+        var line1 = document.createElement("div");
+        line1.className = "rep-q-title";
+        line1.textContent = r.q;
+        var line2 = document.createElement("div");
+        line2.textContent = (r.ok ? "✅ " : "❌ ") + (isKz ? "Сіздің жауабыңыз: " : "Ваш ответ: ") + r.chosen;
+        div.appendChild(line1);
+        div.appendChild(line2);
+        if (!r.ok) {
+          var line3 = document.createElement("div");
+          line3.style.marginTop = "3px";
+          line3.style.fontWeight = "700";
+          line3.textContent = (isKz ? "Дұрыс жауап: " : "Правильный ответ: ") + r.correct;
+          div.appendChild(line3);
+        }
+        preview.appendChild(div);
+      }
+    }
+
+    function getReportData() {
+      var fio = document.getElementById("rep-fio").value.trim();
+      var group = document.getElementById("rep-group").value.trim();
+      var scoreStr = quizScore === null ? "0 / 10 (0%)" : quizScore + " / 10 (" + Math.round((quizScore / QUIZ.length) * 100) + "%)";
+      var xp = calcXp();
+      var rank = getRankName(xp);
+      var dateStr = new Date().toLocaleDateString(currentLang === "kz" ? "kk-KZ" : "ru-RU");
+      return { fio: fio, group: group, scoreStr: scoreStr, xpStr: xp + " / 250 XP (" + rank + ")", dateStr: dateStr };
+    }
+
+    function buildReportPlainText() {
+      var d = getReportData();
+      var isKz = currentLang === "kz";
+      var lines = isKz
+        ? [
+            "ЗЕРТХАНАЛЫҚ ЖҰМЫС ЕСЕБІ — JAVA ООП (13–14 ЖҰПТАР)",
+            "Тақырып: Кластар, объектілер, конструкторлар және this",
+            "Аты-жөні: " + (d.fio || "—"),
+            "Топ: " + (d.group || "—"),
+            "Қорытынды тест ұпайы: " + d.scoreStr,
+            "Геймификация: " + d.xpStr,
+            "Күні: " + d.dateStr,
+            "",
+            "--- ӨТІЛГЕН ТЕСТ (10 СҰРАҚ) ---"
+          ]
+        : [
+            "ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ — JAVA ООП (ПАРЫ 13–14)",
+            "Тема: Классы, объекты, конструкторы и this",
+            "ФИО: " + (d.fio || "—"),
+            "Группа: " + (d.group || "—"),
+            "Балл за итоговый тест: " + d.scoreStr,
+            "Геймификация: " + d.xpStr,
+            "Дата: " + d.dateStr,
+            "",
+            "--- ПРОЙДЕННЫЙ ТЕСТ (10 ВОПРОСОВ) ---"
+          ];
+
+      if (!quizGraded) {
+        lines.push(isKz ? "(Тест әлі өтілмеген)" : "(Тест ещё не пройден)");
+      } else {
+        var rows = getQuizRowsData();
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          lines.push(r.q);
+          lines.push("  " + (r.ok ? "[ВЕРНО] " : "[ОШИБКА] ") + r.chosen);
+          if (!r.ok) lines.push("  " + (isKz ? "Дұрыс: " : "Правильно: ") + r.correct);
+        }
+      }
+      return lines.join("\n");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function downloadReportHtml() {
+      var d = getReportData();
+      if (!d.fio || !d.group) showToast(I18N[currentLang].fillFioWarn);
+      var isKz = currentLang === "kz";
+
+      var quizHtml = "";
+      if (!quizGraded) {
+        quizHtml = "<p style='color:#b45309;font-weight:700;'>" + (isKz ? "Тест әлі өтілмеген." : "Тест ещё не пройден.") + "</p>";
+      } else {
+        var rows = getQuizRowsData();
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var bg = r.ok ? "#ecfdf5" : "#fff1f2";
+          var brd = r.ok ? "#059669" : "#e11d48";
+          quizHtml += "<div style='background:" + bg + ";border:1px solid #e2e8f0;border-left:4px solid " + brd + ";border-radius:10px;padding:12px 14px;margin-bottom:10px;'>"
+            + "<div style='font-weight:700;margin-bottom:4px;'>" + escapeHtml(r.q) + "</div>"
+            + "<div>" + (r.ok ? "✅ " : "❌ ") + (isKz ? "Студент жауабы: " : "Ответ студента: ") + escapeHtml(r.chosen) + "</div>"
+            + (r.ok ? "" : "<div style='margin-top:3px;font-weight:700;color:#047857;'>" + (isKz ? "Дұрыс жауап: " : "Правильный ответ: ") + escapeHtml(r.correct) + "</div>")
+            + "</div>";
+        }
+      }
+
+      var html = "<!DOCTYPE html><html lang=\"" + (isKz ? "kk" : "ru") + "\"><head><meta charset=\"UTF-8\">"
+        + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
+        + "<title>" + (isKz ? "Java есебі (13–14)" : "Отчёт Java (13–14)") + "</title>"
+        + "<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:780px;margin:28px auto;padding:20px;color:#111827;background:#f8fafc;line-height:1.5;}"
+        + ".box{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:24px;box-shadow:0 6px 20px rgba(15,23,42,0.06);}"
+        + "h1{margin:0 0 14px;color:#4f46e5;font-size:22px;} h2{margin:22px 0 12px;font-size:18px;color:#1e293b;}"
+        + ".row{padding:9px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}"
+        + ".lbl{font-weight:700;color:#475569;} .val{font-weight:700;color:#0f172a;}</style></head><body><div class=\"box\">"
+        + "<h1>" + (isKz ? "Зертханалық жұмыс есебі (Java ООП • 13–14 жұптар)" : "Отчёт по лабораторной работе (Java ООП • Пары 13–14)") + "</h1>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Тақырып:" : "Тема:") + "</span><span class=\"val\">" + (isKz ? "Кластар, объектілер, конструкторлар және this" : "Классы, объекты, конструкторы и this") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Студент:" : "ФИО:") + "</span><span class=\"val\">" + escapeHtml(d.fio || "—") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Топ:" : "Группа:") + "</span><span class=\"val\">" + escapeHtml(d.group || "—") + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Тест ұпайы:" : "Балл за тест:") + "</span><span class=\"val\" style=\"color:#4f46e5;\">" + escapeHtml(d.scoreStr) + "</span></div>"
+        + "<div class=\"row\"><span class=\"lbl\">" + (isKz ? "Геймификация:" : "Геймификация:") + "</span><span class=\"val\" style=\"color:#059669;\">" + escapeHtml(d.xpStr) + "</span></div>"
+        + "<div class=\"row\" style=\"border:none;\"><span class=\"lbl\">" + (isKz ? "Күні:" : "Дата:") + "</span><span class=\"val\">" + escapeHtml(d.dateStr) + "</span></div>"
+        + "<h2>" + (isKz ? "Өтілген тест нәтижелері (10 сұрақ)" : "Результаты пройденного теста (10 вопросов)") + "</h2>"
+        + quizHtml
+        + "</div></body></html>";
+
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_13_14_report.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(I18N[currentLang].reportDownloaded);
+    }
+
+    /* ===================== DOWNLOAD CLEAN STANDALONE PAGE ===================== */
+    function downloadCleanPage() {
+      var clone = document.documentElement.cloneNode(true);
+      var unwanted = clone.querySelectorAll("base, [data-bard-client-injected]");
+      for (var u = 0; u < unwanted.length; u++) {
+        unwanted[u].parentNode.removeChild(unwanted[u]);
+      }
+      var scripts = clone.querySelectorAll("script");
+      for (var i = 0; i < scripts.length; i++) {
+        if (scripts[i].id !== "portal-script") {
+          scripts[i].parentNode.removeChild(scripts[i]);
+        }
+      }
+      var links = clone.querySelectorAll("a");
+      for (var l = 0; l < links.length; l++) {
+        links[l].removeAttribute("target");
+        links[l].removeAttribute("rel");
+      }
+      var cleanHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      var blob = new Blob([cleanHtml], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_13_14.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(I18N[currentLang].pageDownloaded);
+    }
+
+    /* ===================== EVENT WIRING ===================== */
+    document.getElementById("back-link").addEventListener("click", function(e) {
+      e.preventDefault();
+      window.location.href = "index.html";
+    });
+    document.getElementById("btn-ru").addEventListener("click", function() { currentLang = "ru"; applyLanguage(); });
+    document.getElementById("btn-kz").addEventListener("click", function() { currentLang = "kz"; applyLanguage(); });
+    document.getElementById("btn-theme").addEventListener("click", function() {
+      currentTheme = currentTheme === "light" ? "dark" : "light"; applyTheme();
+    });
+    document.getElementById("btn-download-page").addEventListener("click", downloadCleanPage);
+
+    var tabButtons = document.querySelectorAll(".tab-btn");
+    for (var t = 0; t < tabButtons.length; t++) {
+      tabButtons[t].addEventListener("click", function() { switchTab(this.getAttribute("data-tab")); });
+    }
+
+    var copyButtons = document.querySelectorAll(".copy-btn");
+    for (var c = 0; c < copyButtons.length; c++) {
+      copyButtons[c].addEventListener("click", function() {
+        var codeEl = document.getElementById(this.getAttribute("data-copy"));
+        if (codeEl) copyText(codeEl.textContent, I18N[currentLang].copiedToast);
+      });
+    }
+
+    // Stepper
+    document.getElementById("st-prev").addEventListener("click", function() { if (stepIdx > 0) { stepIdx--; renderStepper(); } });
+    document.getElementById("st-next").addEventListener("click", function() { if (stepIdx < TRACE_STEPS.length - 1) { stepIdx++; renderStepper(); } });
+    document.getElementById("st-reset").addEventListener("click", function() { stepIdx = 0; renderStepper(); });
+
+    // Cars (Pair 13)
+    document.getElementById("c1-drive").addEventListener("click", function() { driveCar("c1"); });
+    document.getElementById("c1-refuel").addEventListener("click", function() { refuelCar("c1"); });
+    document.getElementById("c2-drive").addEventListener("click", function() { driveCar("c2"); });
+    document.getElementById("c2-refuel").addEventListener("click", function() { refuelCar("c2"); });
+
+    // Heroes (Pair 14)
+    document.getElementById("btn-h1-atk").addEventListener("click", function() { heroAttack("h1", "h2"); });
+    document.getElementById("btn-h1-heal").addEventListener("click", function() { heroHeal("h1"); });
+    document.getElementById("btn-h2-atk").addEventListener("click", function() { heroAttack("h2", "h1"); });
+    document.getElementById("btn-h2-heal").addEventListener("click", function() { heroHeal("h2"); });
+    document.getElementById("btn-auto-duel").addEventListener("click", runAutoDuel);
+    document.getElementById("btn-reset-duel").addEventListener("click", function() {
+      heroes.h1.hp = 100; heroes.h2.hp = 100;
+      heroLogs = ["Hero h1 = new Hero(\"" + getHeroName(heroes.h1) + "\", 100, 25);", "Hero h2 = new Hero(\"" + getHeroName(heroes.h2) + "\", 100, 20);"];
+      renderHeroes();
+    });
+
+    // Quiz
+    document.getElementById("btn-grade-quiz").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-grade-quiz-bottom").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-reset-quiz").addEventListener("click", resetQuiz);
+    document.getElementById("btn-go-report").addEventListener("click", function() { switchTab("tab-5"); });
+
+    // Report
+    document.getElementById("btn-copy-report").addEventListener("click", function() {
+      var d = getReportData();
+      if (!d.fio || !d.group) showToast(I18N[currentLang].fillFioWarn);
+      copyText(buildReportPlainText(), I18N[currentLang].reportCopied);
+    });
+    document.getElementById("btn-dl-report").addEventListener("click", downloadReportHtml);
+    document.getElementById("btn-print-report").addEventListener("click", function() { window.print(); });
+
+    /* ===================== INIT ===================== */
+    applyTheme();
+    applyLanguage();
+  })();
+  </script>
+
+</body></html>
