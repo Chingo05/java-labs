@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Java Lab 22–23–24 — Мини-проект (Java Swing), Bug Hunt и Финальная защита</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --border: #dbe2f0;
+      --text: #161b2e;
+      --text-muted: #52607a;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --code-border: #1f2937;
+      --shadow: 0 8px 24px rgba(22, 27, 46, 0.07);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1b2440;
+      --border: #273356;
+      --text: #eef2ff;
+      --text-muted: #9aa7c7;
+      --indigo: #6366f1;
+      --indigo-hover: #818cf8;
+      --violet: #a78bfa;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+      --code-bg: #070b14;
+      --code-text: #e2e8f0;
+      --code-border: #1e293b;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-link, .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      white-space: nowrap;
+    }
+    .badge-link:hover, .hdr-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+    .badge-link:active, .hdr-btn:active { transform: scale(0.98); }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+    }
+    .badge-pill.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .lang-btn {
+      min-height: 42px;
+      min-width: 44px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--indigo); color: #ffffff; }
+
+    .hdr-btn.download-btn {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .hdr-btn.download-btn:hover { opacity: 0.93; color: #ffffff; }
+
+    /* Hero */
+    .hero-wrap { max-width: 1140px; margin: 18px auto 0; padding: 0 18px; }
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(21px, 3vw, 29px); line-height: 1.25; }
+    .hero p { margin: 0 0 14px; color: rgba(255, 255, 255, 0.92); max-width: 880px; font-size: 15.5px; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Gamification Bar */
+    .xp-wrap { max-width: 1140px; margin: 14px auto 0; padding: 0 18px; }
+    .xp-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .xp-left { flex: 1 1 260px; min-width: 220px; }
+    .xp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .xp-rank { color: var(--indigo); }
+    .xp-pts { color: var(--emerald); font-family: monospace; font-size: 14.5px; }
+    .xp-bar-bg {
+      height: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), var(--violet), var(--emerald));
+      transition: width 0.35s ease;
+    }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .ach-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px dashed var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      opacity: 0.65;
+      transition: all 0.25s ease;
+    }
+    .ach-badge.unlocked {
+      border-style: solid;
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      opacity: 1;
+    }
+
+    /* Tabs */
+    .tabs-wrap { max-width: 1140px; margin: 14px auto 0; padding: 0 18px; }
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .tabs-nav::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+    .tab-btn.active {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Main Content */
+    .main-wrap { max-width: 1140px; margin: 14px auto 44px; padding: 0 18px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 20px; color: var(--text); }
+    .card h3 { margin: 16px 0 8px; font-size: 16.5px; color: var(--text); }
+    .muted { color: var(--text-muted); font-size: 14.5px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    .info-box {
+      padding: 15px 16px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--indigo);
+      background: var(--surface-2);
+      margin: 12px 0;
+    }
+    .info-box.emerald { border-left-color: var(--emerald); background: var(--emerald-bg); }
+    .info-box.amber { border-left-color: var(--amber); background: var(--amber-bg); }
+    .info-box.rose { border-left-color: var(--rose); background: var(--rose-bg); }
+    .info-box strong { display: block; margin-bottom: 4px; }
+
+    /* Interactive Fact Cards */
+    .fact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+    .fact-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      cursor: pointer;
+      transition: transform 0.16s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fact-card:hover { transform: translateY(-2px); border-color: var(--indigo); }
+    .fact-card.opened { border-color: var(--emerald); background: var(--emerald-bg); }
+    .fact-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fact-icon { font-size: 22px; }
+    .fact-xp {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--indigo);
+      color: #ffffff;
+    }
+    .fact-card.opened .fact-xp { background: var(--emerald); }
+    .fact-title { font-weight: 700; font-size: 14.5px; color: var(--text); }
+    .fact-hint { font-size: 13px; color: var(--text-muted); }
+    .fact-body { display: none; font-size: 13.5px; color: var(--text); line-height: 1.5; border-top: 1px dashed var(--border); padding-top: 8px; }
+    .fact-card.opened .fact-body { display: block; }
+    .fact-card.opened .fact-hint { display: none; }
+
+    /* Code Block */
+    .code-wrap {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+      margin: 12px 0;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1f2937;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      gap: 8px;
+    }
+    .copy-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #374151;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--indigo); border-color: var(--indigo); }
+    .code-body {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--code-text);
+      white-space: pre;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(79, 70, 229, 0.11);
+      color: var(--indigo);
+    }
+
+    /* Buttons & Inputs */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--indigo); color: #ffffff; }
+    .btn-primary:hover { background: var(--indigo-hover); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { opacity: 0.92; }
+    .btn-violet { background: var(--violet); color: #ffffff; }
+    .btn-violet:hover { opacity: 0.92; }
+    .btn-rose { background: var(--rose); color: #ffffff; }
+    .btn-rose:hover { opacity: 0.92; }
+    .btn-outline { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-row label { font-size: 14px; font-weight: 700; color: var(--text); }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+    }
+
+    /* Stepper */
+    .stepper-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    .trace-code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+    .trace-line { padding: 3px 8px; border-radius: 6px; white-space: pre; }
+    .trace-line.active { background: rgba(99, 102, 241, 0.35); color: #ffffff; font-weight: 700; }
+    .var-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .var-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .var-name { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .var-val { font-size: 15px; font-weight: 800; color: var(--indigo); font-family: monospace; margin-top: 2px; word-break: break-word; }
+
+    /* Simulated Java Swing Window */
+    .swing-window {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .swing-titlebar {
+      background: linear-gradient(90deg, #334155, #475569);
+      color: #ffffff;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .swing-dots { display: flex; gap: 6px; }
+    .swing-dot { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+    .swing-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    .swing-dialog {
+      display: none;
+      margin-top: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--indigo);
+      background: var(--surface-2);
+    }
+    .swing-dialog.open { display: block; }
+
+    /* Bug Hunt Cards */
+    .bug-card {
+      padding: 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 12px;
+    }
+    .bug-card.fixed { border-color: var(--emerald); background: var(--emerald-bg); }
+
+    /* Pitch Timer */
+    .timer-display {
+      font-size: 38px;
+      font-weight: 900;
+      font-family: monospace;
+      color: var(--indigo);
+      line-height: 1.1;
+    }
+
+    .theme-pick {
+      padding: 13px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s;
+    }
+    .theme-pick.active { border-color: var(--indigo); background: rgba(79,70,229,0.12); }
+
+    .checklist { list-style: none; padding: 0; margin: 10px 0; }
+    .checklist li {
+      position: relative;
+      padding: 7px 0 7px 26px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 14.5px;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      color: var(--emerald);
+      font-weight: 900;
+    }
+
+    /* Quiz */
+    .quiz-item {
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 12px;
+    }
+    .quiz-q { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+    .quiz-opts { display: grid; gap: 8px; }
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 14.5px;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt input { width: 18px; height: 18px; accent-color: var(--indigo); flex: 0 0 auto; }
+    .quiz-opt.is-correct { border-color: var(--emerald); background: var(--emerald-bg); font-weight: 700; }
+    .quiz-opt.is-wrong { border-color: var(--rose); background: var(--rose-bg); }
+    .quiz-fb { margin-top: 8px; font-size: 13.5px; font-weight: 700; }
+
+    .score-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .score-big { font-size: 24px; font-weight: 900; color: var(--indigo); }
+
+    .rep-quiz-list { display: grid; gap: 10px; margin-top: 12px; }
+    .rep-q-row {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 14px;
+    }
+    .rep-q-row.ok { border-left: 4px solid var(--emerald); background: var(--emerald-bg); }
+    .rep-q-row.bad { border-left: 4px solid var(--rose); background: var(--rose-bg); }
+    .rep-q-row.empty { border-left: 4px solid var(--amber); background: var(--amber-bg); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.22s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      .site-header { position: static; }
+      .header-inner { flex-direction: column; align-items: stretch; padding: 10px 12px; gap: 8px; }
+      .header-left, .header-right { width: 100%; justify-content: space-between; }
+      .badge-link, .hdr-btn, .lang-btn { min-height: 44px; }
+      .hero-wrap, .xp-wrap, .tabs-wrap, .main-wrap { padding: 0 12px; }
+      .hero { padding: 18px 16px; }
+      .card { padding: 16px; }
+      .grid-2, .grid-3, .fact-grid, .stepper-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .site-header, .tabs-wrap, .no-print, .toast { display: none !important; }
+      .tab-panel { display: none !important; }
+      #tab-6 { display: block !important; }
+      body { background: #ffffff; color: #000000; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" id="back-link" class="badge-link" data-i18n="backLabs">← Все лабы</a>
+        <span class="badge-pill" data-i18n="labBadge">Пары 22–23–24 • Финал ПМ-1</span>
+        <span class="badge-pill emerald" data-i18n="levelBadge">Базовый уровень</span>
+      </div>
+      <div class="header-right">
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="btn-lang-ru">RU</button>
+          <button type="button" class="lang-btn" id="btn-lang-kz">KZ</button>
+        </div>
+        <button type="button" class="hdr-btn" id="btn-theme" title="Тема">☀️</button>
+        <button type="button" class="hdr-btn download-btn" id="btn-download-html" data-i18n="downloadHtml">⬇ Скачать .html</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero-wrap">
+    <section class="hero">
+      <h1 data-i18n="heroTitle">Пары 22–23–24: Мини-проект (Java Swing), Отладка (Bug Hunt) и Финальная защита</h1>
+      <p data-i18n="heroDesc">Финальный Раздел 6 модуля ПМ-1 в IntelliJ IDEA (public class Main). Соберём окно Java Swing за 15 строк, выберем тему мини-проекта, поймаем баги в Bug Hunt, потренируем питч и Live Patch, откроем 6 фактов за XP и сдадим итоговый тест из 10 вопросов.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">🪟 JFrame &amp; JButton</span>
+        <span class="hero-tag">🐛 Bug Hunt</span>
+        <span class="hero-tag">🎤 Питч и Live Patch</span>
+        <span class="hero-tag" data-i18n="heroTagXp">🏆 Финал ПМ-1</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="xp-wrap">
+    <div class="xp-panel">
+      <div class="xp-left">
+        <div class="xp-top">
+          <span class="xp-rank" id="xp-rank-txt">Уровень 1 • Старт проекта</span>
+          <span class="xp-pts" id="xp-pts-txt">45 / 250 XP</span>
+        </div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar-fill" style="width: 18%;"></div></div>
+      </div>
+      <div class="badges-row">
+        <span class="ach-badge" id="ach-facts" data-i18n="achFacts">💡 Знаток фактов</span>
+        <span class="ach-badge" id="ach-swing" data-i18n="achSwing">🪟 Мастер Swing</span>
+        <span class="ach-badge unlocked" id="ach-bugs" data-i18n="achBugs">🐛 Охотник за багами</span>
+        <span class="ach-badge" id="ach-pitch" data-i18n="achPitch">🎤 Готов к защите</span>
+        <span class="ach-badge" id="ach-quiz" data-i18n="achQuiz">🏆 Финалист ПМ-1</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <nav class="tabs-nav" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab-1" data-i18n="tab1">1. Полная лекция</button>
+      <button type="button" class="tab-btn" data-tab="tab-2" data-i18n="tab2">2. Пара 22 (Swing)</button>
+      <button type="button" class="tab-btn" data-tab="tab-3" data-i18n="tab3">3. Пара 23 (Bug Hunt)</button>
+      <button type="button" class="tab-btn" data-tab="tab-4" data-i18n="tab4">4. Пара 24 (Защита)</button>
+      <button type="button" class="tab-btn" data-tab="tab-5" data-i18n="tab5">5. Итоговый тест (10)</button>
+      <button type="button" class="tab-btn" data-tab="tab-6" data-i18n="tab6">6. Отчет и Сдача</button>
+    </nav>
+  </div>
+
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: LECTURE + 6 FACTS + STEPPER ==================== -->
+    <section id="tab-1" class="tab-panel active">
+      <div class="card">
+        <h2 data-i18n="lecTitle">Финальный этап ПМ-1: от идеи и окна Swing до защиты проекта</h2>
+        <p data-i18n="lecIntro">За три финальные пары ты превратишь свои знания по переменным, массивам, ООП, <code>try-catch</code> и файлам в готовый мини-проект для портфолио — с оконным интерфейсом <code>Java Swing</code> или удобным консольным меню.</p>
+
+        <div class="grid-3">
+          <div class="info-box">
+            <strong data-i18n="an1Title">Пара 22: Окно Java Swing за 15 строк</strong>
+            <span data-i18n="an1Text"><code>JFrame</code> — это сама рамка окна, <code>JTextField</code> — поле ввода текста, <code>JButton</code> — кнопка, а <code>JOptionPane.showMessageDialog()</code> — всплывающее окно с результатом.</span>
+          </div>
+          <div class="info-box rose">
+            <strong data-i18n="an2Title">Пара 23: Охота за багами (Bug Hunt)</strong>
+            <span data-i18n="an2Text">Перед защитой проект проверяют как «тестировщики-вредители»: вводят буквы вместо чисел, пустую строку, 0 или -9999, чтобы найти слабые места и поставить заплатки через <code>try-catch</code> и <code>if</code>.</span>
+          </div>
+          <div class="info-box emerald">
+            <strong data-i18n="an3Title">Пара 24: Защита и Live Patch</strong>
+            <span data-i18n="an3Text">На защите ты за 3–5 минут показываешь работу программы, объясняешь 1 свою строчку кода и вносишь маленькую правку в реальном времени («Live Patch») по заданию преподавателя.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="factsTitle">Интересные факты о Swing, багах и IT-карьере (нажми на карточки — по +10 XP)</h2>
+        <p class="muted" data-i18n="factsSub">Открой все 6 карточек, чтобы получить +60 XP и разблокировать достижение «Знаток фактов».</p>
+        <div class="fact-grid" id="fact-grid"><div class="fact-card"><div class="fact-head"><span class="fact-icon">🪟</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Сам IntelliJ IDEA написан на Java Swing!</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Среда разработки IntelliJ IDEA, в которой ты пишешь код весь семестр, сама построена на базе Java Swing! Так что ты учишь реальный инструмент.</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">🐞</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Откуда взялось слово «баг» (Bug)?</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">В 1947 году инженеры Гарварда нашли в реле огромного компьютера настоящую моль (bug), которая мешала контактам. С тех пор ошибки в коде называют багами!</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">⚡</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Что такое Live Patch в IT?</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Live Patch — это быстрая правка в работающей программе прямо на месте. На защите это лучший способ доказать, что ты сам написал и понимаешь свой код.</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">📦</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">GitHub — резюме программиста</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Работодатели в IT часто смотрят не только диплом, но и профиль на GitHub. Сохрани свой мини-проект туда — это твой первый реальный кейс в портфолио!</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">⏱️</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Правило «Лифтового питча»</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Хороший разработчик умеет за 60 секунд (пока едет лифт) объяснить суть проекта: какую проблему он решает, какие классы внутри и как защищён ввод.</div></div><div class="fact-card"><div class="fact-head"><span class="fact-icon">🚀</span><span class="fact-xp">+10 XP</span></div><div class="fact-title">Java в банках и Android</div><div class="fact-hint">Нажми, чтобы открыть факт (+10 XP)</div><div class="fact-body">Знания из ПМ-1 (ООП, try-catch, ArrayList, файлы) — это фундамент, на котором строятся банковские системы Казахстана (Spring Boot) и Android-приложения.</div></div></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="codeLecTitle">Живой пример: окно Java Swing за 15 строк (Main.java)</h2>
+        <p class="muted" data-i18n="codeLecDesc">Этот код работает прямо в IntelliJ IDEA без установки библиотек — библиотека <code>javax.swing.*</code> уже встроена в Java!</p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Первое окно на Java Swing</span>
+            <button type="button" class="copy-btn" data-copy="code-lec" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-lec">import javax.swing.*;
+import java.awt.*;
+
+public class Main {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Мой мини-проект");
+        frame.setSize(340, 160);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLayout(new FlowLayout());
+
+        JTextField nameField = new JTextField(15);
+        JButton btn = new JButton("Поприветствовать");
+        btn.addActionListener(e -&gt; {
+            JOptionPane.showMessageDialog(frame, "Привет, " + nameField.getText() + "!");
+        });
+
+        frame.add(nameField);
+        frame.add(btn);
+        frame.setVisible(true); // Обязательно!
+    }
+}</pre>
+        </div>
+
+        <h3 data-i18n="mistakesTitle">Частые ошибки перед защитой</h3>
+        <div class="grid-2">
+          <div class="info-box rose">
+            <strong data-i18n="m1Title">Ошибка 1: Забыть frame.setVisible(true)</strong>
+            <span data-i18n="m1Text">Если забыть строчку <code>frame.setVisible(true);</code>, программа запустится, но окно на экране не появится!</span>
+          </div>
+          <div class="info-box rose">
+            <strong data-i18n="m2Title">Ошибка 2: Непонятные имена a1, x2, temp</strong>
+            <span data-i18n="m2Text">На защите тяжело объяснить, что хранит переменная <code>x2</code>. Называй понятно: <code>balance</code>, <code>userName</code>, <code>totalPrice</code>.</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m3Title">Ошибка 3: Нет защиты от пустого поля</strong>
+            <span data-i18n="m3Text">Если в <code>JTextField</code> ничего не ввели, <code>Integer.parseInt("")</code> вызовет ошибку <code>NumberFormatException</code>. Обязательно оборачивай в <code>try-catch</code>!</span>
+          </div>
+          <div class="info-box amber">
+            <strong data-i18n="m4Title">Ошибка 4: Не тренировать показ заранее</strong>
+            <span data-i18n="m4Text">Всегда прогони программу 1–2 раза перед защитой и проверь, что все кнопки и файлы работают.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="stepperTitle">Интерактивный степпер: как создаётся и открывается окно JFrame</h2>
+        <p class="muted" data-i18n="stepperDesc">Нажимай «Шаг вперёд», чтобы шаг за шагом собрать окно Java Swing (+20 XP в конце).</p>
+        <div class="stepper-grid">
+          <div class="trace-code" id="trace-code"><div class="trace-line active">1. JFrame frame = new JFrame("Окно");</div><div class="trace-line">2. frame.setSize(340, 160);</div><div class="trace-line">3. JButton btn = new JButton("Нажми!");</div><div class="trace-line">4. btn.addActionListener(e -&gt; JOptionPane.showMessageDialog(frame, "Привет!"));</div><div class="trace-line">5. frame.add(btn);</div><div class="trace-line">6. frame.setVisible(true);</div></div>
+          <div>
+            <div class="var-grid">
+              <div class="var-box"><div class="var-name" data-i18n="stCompLbl">Компонент</div><div class="var-val" id="st-comp">JFrame</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stVisLbl">Видимость</div><div class="var-val" id="st-vis">false</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stEvLbl">Событие</div><div class="var-val" id="st-ev">Нет</div></div>
+              <div class="var-box"><div class="var-name" data-i18n="stResLbl">Статус</div><div class="var-val" id="st-res">Создано</div></div>
+            </div>
+            <div class="info-box" id="st-explain" style="margin-top:0;">Создаём пустое окно JFrame в памяти. Пока оно невидимо на экране.</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline" id="st-prev" data-i18n="stepPrev" disabled="">← Назад</button>
+              <button type="button" class="btn btn-primary" id="st-next" data-i18n="stepNext">Шаг вперёд →</button>
+              <button type="button" class="btn btn-outline" id="st-reset" data-i18n="stepReset">Сброс</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PAIR 22 (SWING BUILDER & PROJECT PICKER) ==================== -->
+    <section id="tab-2" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim1Title">Тренажёр Пары 22: Живой конструктор окна Java Swing + Выбор мини-проекта</h2>
+        <p class="muted" data-i18n="sim1Desc">Настрой заголовок окна <code>JFrame</code> и кнопку <code>JButton</code>, введи текст в <code>JTextField</code> и нажми кнопку в окне — сработает <code>JOptionPane.showMessageDialog()</code>! (+20 XP)</p>
+
+        <div class="grid-2" style="align-items:start;">
+          <div>
+            <div class="form-row">
+              <label for="sw-title-in" data-i18n="swTitleLbl">Заголовок JFrame:</label>
+              <input type="text" id="sw-title-in" value="Kaspi / Halyk Simulator">
+            </div>
+            <div class="form-row">
+              <label for="sw-btn-in" data-i18n="swBtnLbl">Текст кнопки JButton:</label>
+              <input type="text" id="sw-btn-in" value="Поприветствовать">
+            </div>
+            <div class="info-box emerald" style="margin-top:8px;">
+              <strong data-i18n="swTipTitle">Подсказка:</strong>
+              <span data-i18n="swTipText">Изменяй поля слева — окно Swing справа обновится мгновенно. Нажми кнопку внутри окна, чтобы увидеть всплывающее окно <code>JOptionPane</code>!</span>
+            </div>
+          </div>
+
+          <div class="swing-window">
+            <div class="swing-titlebar">
+              <span id="sw-win-title">☕ Kaspi / Halyk Simulator</span>
+              <div class="swing-dots"><span class="swing-dot"></span><span class="swing-dot"></span><span class="swing-dot"></span></div>
+            </div>
+            <div class="swing-body">
+              <label for="sw-field" style="font-size:13px;font-weight:700;" data-i18n="swFieldLbl">JTextField (поле ввода пользователя):</label>
+              <input type="text" id="sw-field" value="Алихан">
+              <button type="button" class="btn btn-primary" id="sw-run-btn">Поприветствовать</button>
+              <div class="swing-dialog" id="sw-dialog">
+                <div style="font-weight:800;font-size:13.5px;color:var(--indigo);margin-bottom:4px;">💬 JOptionPane.showMessageDialog()</div>
+                <div id="sw-dialog-txt" style="font-size:14.5px;margin-bottom:10px;"></div>
+                <button type="button" class="btn btn-outline" id="sw-dialog-ok" style="min-height:36px;padding:0 14px;">OK</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:20px;" data-i18n="projPickTitle">Выбери тему своего мини-проекта (4 варианта из силлабуса):</h3>
+        <div class="grid-2" id="proj-grid"><button type="button" class="theme-pick active"><div style="font-weight:800;font-size:14.5px;color:var(--text);">🏧 1. Банкомат Kaspi/Halyk Simulator</div></button><button type="button" class="theme-pick"><div style="font-weight:800;font-size:14.5px;color:var(--text);">☕ 2. Касса кофейни с чеком</div></button><button type="button" class="theme-pick"><div style="font-weight:800;font-size:14.5px;color:var(--text);">⚔️ 3. RPG-Битва героев</div></button><button type="button" class="theme-pick"><div style="font-weight:800;font-size:14.5px;color:var(--text);">📚 4. Трекер учебных задач</div></button></div>
+        <div class="info-box" id="proj-plan-box" style="margin-top:12px;"><strong>🏧 1. Банкомат Kaspi/Halyk Simulator</strong><span>Классы: BankAccount (private balance), Main (меню или Swing). Фишки: пополнение, снятие, запрет минуса и try-catch.</span></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task1Title">Практическое задание и СРС (Пара 22)</h2>
+        <ul class="checklist" id="task1-list"><li>Выбери 1 из 4 тем мини-проекта: Банкомат, Касса кофейни, RPG-Битва или Трекер задач.</li><li>Выбери формат интерфейса: окно Java Swing (JFrame + JButton) или удобное консольное меню.</li><li>Создай каркас программы в IntelliJ IDEA (Main.java) и проверь запуск.</li></ul>
+        <div class="info-box amber">
+          <strong data-i18n="srs1Title">СРС (Пара 22): Индивидуальный модуль и тестовые данные</strong>
+          <span data-i18n="srs1Text">Допиши основной класс/метод своего мини-проекта и подготовь 3–5 примеров тестовых данных (в том числе ошибочных), чтобы проверить работу программы.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PAIR 23 (BUG HUNT) ==================== -->
+    <section id="tab-3" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim2Title">Тренажёр Пары 23: «Охота за багами (Bug Hunt)»</h2>
+        <p class="muted" data-i18n="sim2Desc">Найди и исправь все 3 типичных бага в коде мини-проекта! Когда все 3 заплатки будут поставлены, ты получишь +25 XP и достижение «Охотник за багами».</p>
+
+        <div id="bug-list"><div class="bug-card fixed"><div style="font-weight:800;margin-bottom:8px;">✅ Баг #1: Падение при вводе букв в поле суммы</div><pre class="code-body" style="border-radius:8px;margin-bottom:10px;">try { int amount = Integer.parseInt(amountField.getText()); } catch (NumberFormatException e) { ... } // ✅ Защищено!</pre><span class="badge-pill emerald">Баг исправлен ✓</span></div><div class="bug-card fixed"><div style="font-weight:800;margin-bottom:8px;">✅ Баг #2: Окно Swing не появляется на экране</div><pre class="code-body" style="border-radius:8px;margin-bottom:10px;">JFrame frame = new JFrame("App"); frame.setSize(300, 200); frame.setVisible(true); // ✅ Окно открыто!</pre><span class="badge-pill emerald">Баг исправлен ✓</span></div><div class="bug-card fixed"><div style="font-weight:800;margin-bottom:8px;">✅ Баг #3: Файл receipt.txt сохраняется пустым</div><pre class="code-body" style="border-radius:8px;margin-bottom:10px;">FileWriter w = new FileWriter("receipt.txt"); w.write("Чек"); w.close(); // ✅ Файл записан!</pre><span class="badge-pill emerald">Баг исправлен ✓</span></div></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task2Title">Практическое задание и СРС (Пара 23 — подготовка к защите)</h2>
+        <ul class="checklist" id="task2-list"><li>Протестируй программу «вредными» данными: буквы вместо цифр, пустая строка, 0, отрицательная сумма.</li><li>Оберни ввод чисел в try-catch (InputMismatchException или NumberFormatException).</li><li>Проверь, что имена переменных и методов понятные (balance, price, addTask).</li></ul>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Main.java — Чистый защищённый мини-калькулятор Swing</span>
+            <button type="button" class="copy-btn" data-copy="code-task-2" data-i18n="copyBtn">Копировать</button>
+          </div>
+          <pre class="code-body" id="code-task-2">import javax.swing.*;
+import java.awt.*;
+
+public class Main {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Kaspi Mini ATM");
+        frame.setSize(360, 180);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLayout(new FlowLayout());
+
+        int[] balance = { 50000 }; // стартовый баланс
+        JTextField amountField = new JTextField(12);
+        JButton withdrawBtn = new JButton("Снять деньги");
+
+        withdrawBtn.addActionListener(e -&gt; {
+            try {
+                int amount = Integer.parseInt(amountField.getText().trim());
+                if (amount &lt;= 0 || amount &gt; balance[0]) {
+                    JOptionPane.showMessageDialog(frame, "❌ Неверная сумма!");
+                } else {
+                    balance[0] -= amount;
+                    JOptionPane.showMessageDialog(frame, "✅ Выдано! Остаток: " + balance[0] + " ₸");
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(frame, "❌ Введите только целое число!");
+            }
+        });
+
+        frame.add(new JLabel("Сумма (₸):"));
+        frame.add(amountField);
+        frame.add(withdrawBtn);
+        frame.setVisible(true);
+    }
+}</pre>
+        </div>
+
+        <div class="info-box amber">
+          <strong data-i18n="srs2Title">СРС (Пара 23): Комментарии и 1-минутное объяснение</strong>
+          <span data-i18n="srs2Text">Оформи аккуратные комментарии <code>// ...</code> в ключевых местах кода и потренируйся за 1 минуту чётко объяснять логику своей программы.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PAIR 24 (DEFENSE, PITCH TIMER & LIVE PATCH) ==================== -->
+    <section id="tab-4" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="sim3Title">Тренажёр Пары 24: Питч-таймер и генератор «Live Patch»</h2>
+        <p class="muted" data-i18n="sim3Desc">Потренируйся защищать свой проект: запусти 60-секундный таймер речи и вытяни случайное мини-задание «Live Patch» от преподавателя! (+25 XP за генерацию Live Patch)</p>
+
+        <div class="grid-2">
+          <div class="info-box" style="margin:0;">
+            <strong data-i18n="timerTitle">⏱ Тренажёр 1-минутного питча:</strong>
+            <div class="timer-display" id="pitch-timer">01:00</div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-primary" id="btn-timer-start" data-i18n="timerStart">▶ Старт</button>
+              <button type="button" class="btn btn-outline" id="btn-timer-reset" data-i18n="timerReset">🔄 Сброс</button>
+            </div>
+          </div>
+
+          <div class="info-box emerald" style="margin:0;">
+            <strong data-i18n="patchTitle">⚡ Случайное задание «Live Patch»:</strong>
+            <p id="patch-text" style="margin:8px 0 12px;font-weight:700;font-size:15px;">Live Patch #1: Добавь скидку 10% в итоговую сумму чека и выведи новую цену.</p>
+            <button type="button" class="btn btn-emerald" id="btn-patch-gen" data-i18n="patchBtn">🎲 Получить Live Patch (+25 XP)</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top:18px;" data-i18n="roadmapTitle">Куда расти дальше после модуля ПМ-1 (Java):</h3>
+        <div class="grid-3">
+          <div class="info-box">
+            <strong>🗄️ Базы данных (SQL / JDBC)</strong>
+            <span data-i18n="rm1">Вместо текстовых файлов <code>.txt</code> хранить тысячи пользователей и заказов в PostgreSQL или MySQL.</span>
+          </div>
+          <div class="info-box emerald">
+            <strong>📱 Android-разработка</strong>
+            <span data-i18n="rm2">Создавать реальные мобильные приложения для смартфонов на Java и Kotlin в Android Studio.</span>
+          </div>
+          <div class="info-box amber">
+            <strong>🌐 Веб-бэкенд (Spring Boot)</strong>
+            <span data-i18n="rm3">Писать серверную часть банков (как Kaspi), интернет-магазинов и крупных порталов.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="task3Title">План финальной защиты и СРС (Пара 24)</h2>
+        <ul class="checklist" id="task3-list"><li>Запусти свой проект и покажи основной сценарий работы (1–2 минуты).</li><li>Покажи, как программа защищена от неправильного ввода.</li><li>Ответь на 1 вопрос преподавателя по любой строчке своего кода и выполни мини-задание Live Patch.</li></ul>
+        <div class="info-box amber">
+          <strong data-i18n="srs3Title">СРС (Пара 24): Сохранение в личное портфолио</strong>
+          <span data-i18n="srs3Text">Загрузи готовый код своего мини-проекта на GitHub (или в облачную папку группы), чтобы он стал твоим первым проектом в портфолио разработчика.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 10-QUESTION QUIZ ==================== -->
+    <section id="tab-5" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="quizTitle">Финальный тест по Разделу 6 (10 вопросов • +10 XP за верный ответ)</h2>
+        <p class="muted" data-i18n="quizDesc">Выбери по одному верному ответу в каждом из 10 вопросов (Java Swing, Bug Hunt, защита и итоги ПМ-1) и нажми «Проверить тест». Балл и полный разбор твоих ответов автоматически попадут во вкладку «6. Отчет и Сдача» и в скачиваемый файл отчёта!</p>
+
+        <div class="score-banner">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="quizScoreLbl">Результат теста:</div>
+            <div class="score-big" id="quiz-score-display">— / 10</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-grade-quiz" data-i18n="gradeQuizBtn">Проверить тест</button>
+            <button type="button" class="btn btn-outline" id="btn-reset-quiz" data-i18n="resetQuizBtn">Сбросить</button>
+          </div>
+        </div>
+
+        <div id="quiz-container"><div class="quiz-item"><div class="quiz-q">1. Какой класс в Java Swing создаёт главное окно приложения?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_0" value="0"><span>JFrame</span></label><label class="quiz-opt"><input type="radio" name="q_0" value="1"><span>Scanner</span></label><label class="quiz-opt"><input type="radio" name="q_0" value="2"><span>ArrayList</span></label><label class="quiz-opt"><input type="radio" name="q_0" value="3"><span>FileWriter</span></label></div></div><div class="quiz-item"><div class="quiz-q">2. Какой метод выводит простое всплывающее окно с сообщением в Java Swing?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_1" value="0"><span>System.out.println()</span></label><label class="quiz-opt"><input type="radio" name="q_1" value="1"><span>JOptionPane.showMessageDialog()</span></label><label class="quiz-opt"><input type="radio" name="q_1" value="2"><span>tasks.clear()</span></label><label class="quiz-opt"><input type="radio" name="q_1" value="3"><span>writer.close()</span></label></div></div><div class="quiz-item"><div class="quiz-q">3. Какой компонент Java Swing используется для создания кнопки?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_2" value="0"><span>JTextField</span></label><label class="quiz-opt"><input type="radio" name="q_2" value="1"><span>JLabel</span></label><label class="quiz-opt"><input type="radio" name="q_2" value="2"><span>JButton</span></label><label class="quiz-opt"><input type="radio" name="q_2" value="3"><span>JFrame</span></label></div></div><div class="quiz-item"><div class="quiz-q">4. Что произойдёт, если в программе Swing забыть написать frame.setVisible(true)?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_3" value="0"><span>Компьютер перезагрузится</span></label><label class="quiz-opt"><input type="radio" name="q_3" value="1"><span>Код не скомпилируется</span></label><label class="quiz-opt"><input type="radio" name="q_3" value="2"><span>Кнопки станут красными</span></label><label class="quiz-opt"><input type="radio" name="q_3" value="3"><span>Окно создастся в памяти, но не отобразится на экране</span></label></div></div><div class="quiz-item"><div class="quiz-q">5. Какая главная цель этапа «Bug Hunt» (Пара 23)?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_4" value="0"><span>Найти ошибки и уязвимости на неправильном вводе и исправить их до защиты</span></label><label class="quiz-opt"><input type="radio" name="q_4" value="1"><span>Удалить весь код и начать заново</span></label><label class="quiz-opt"><input type="radio" name="q_4" value="2"><span>Убрать все комментарии из программы</span></label><label class="quiz-opt"><input type="radio" name="q_4" value="3"><span>Переименовать все переменные в x1, x2, x3</span></label></div></div><div class="quiz-item"><div class="quiz-q">6. Какое исключение нужно перехватить при переводе текста из JTextField в число через Integer.parseInt()?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_5" value="0"><span>IOException</span></label><label class="quiz-opt"><input type="radio" name="q_5" value="1"><span>NumberFormatException</span></label><label class="quiz-opt"><input type="radio" name="q_5" value="2"><span>ArrayIndexOutOfBoundsException</span></label><label class="quiz-opt"><input type="radio" name="q_5" value="3"><span>ArithmeticException</span></label></div></div><div class="quiz-item"><div class="quiz-q">7. Что означает задание «Live Patch» на финальной защите (Пара 24)?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_6" value="0"><span>Переустановить Windows на ноутбуке</span></label><label class="quiz-opt"><input type="radio" name="q_6" value="1"><span>Прочитать длинную лекцию из учебника</span></label><label class="quiz-opt"><input type="radio" name="q_6" value="2"><span>Внести небольшое изменение в свой код в реальном времени по просьбе преподавателя</span></label><label class="quiz-opt"><input type="radio" name="q_6" value="3"><span>Отправить пустой файл отчёта</span></label></div></div><div class="quiz-item"><div class="quiz-q">8. Какой компонент Swing нужен, чтобы пользователь мог ввести текст с клавиатуры?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_7" value="0"><span>JButton</span></label><label class="quiz-opt"><input type="radio" name="q_7" value="1"><span>JOptionPane</span></label><label class="quiz-opt"><input type="radio" name="q_7" value="2"><span>FileWriter</span></label><label class="quiz-opt"><input type="radio" name="q_7" value="3"><span>JTextField</span></label></div></div><div class="quiz-item"><div class="quiz-q">9. Куда рекомендуется сохранить готовый мини-проект после защиты (СРС Пары 24)?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_8" value="0"><span>В личное портфолио на GitHub (или облачную папку группы)</span></label><label class="quiz-opt"><input type="radio" name="q_8" value="1"><span>В Корзину компьютера</span></label><label class="quiz-opt"><input type="radio" name="q_8" value="2"><span>Никуда — сразу удалить проект</span></label><label class="quiz-opt"><input type="radio" name="q_8" value="3"><span>Только на бумажном стикере</span></label></div></div><div class="quiz-item"><div class="quiz-q">10. В какие популярные направления можно расти дальше после базы Java (ПМ-1)?</div><div class="quiz-opts"><label class="quiz-opt"><input type="radio" name="q_9" value="0"><span>Только рисование в Paint</span></label><label class="quiz-opt"><input type="radio" name="q_9" value="1"><span>Базы данных (SQL), Android-разработка и веб-бэкенд (Spring Boot)</span></label><label class="quiz-opt"><input type="radio" name="q_9" value="2"><span>Java больше нигде не используется</span></label><label class="quiz-opt"><input type="radio" name="q_9" value="3"><span>Только набор текста в Блокноте</span></label></div></div></div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button type="button" class="btn btn-emerald" id="btn-grade-quiz-bottom" data-i18n="gradeQuizBtn">Проверить тест</button>
+          <button type="button" class="btn btn-outline" id="btn-go-report" data-i18n="goReportBtn">Перейти к отчёту →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: REPORT WITH FULL QUIZ RESULTS ==================== -->
+    <section id="tab-6" class="tab-panel">
+      <div class="card">
+        <h2 data-i18n="repTitle">Финальный отчёт по лабораторной работе (Пары 22–23–24)</h2>
+        <p class="muted" data-i18n="repDesc">Введи ФИО и группу. Балл, уровень XP и полный список твоих ответов на тест из 10 вопросов автоматически включаются в скачиваемый отчёт и печать.</p>
+
+        <div class="grid-2">
+          <div class="form-row">
+            <label for="rep-fio" data-i18n="repFioLbl">ФИО студента:</label>
+            <input type="text" id="rep-fio" placeholder="Иванов Иван Иванович">
+          </div>
+          <div class="form-row">
+            <label for="rep-group" data-i18n="repGroupLbl">Группа:</label>
+            <input type="text" id="rep-group" placeholder="ИС-21">
+          </div>
+        </div>
+
+        <div class="score-banner" style="margin-top:6px;">
+          <div>
+            <div class="muted" style="font-size:13px;font-weight:700;" data-i18n="repScoreLbl">Балл за итоговый тест и ранг:</div>
+            <div class="score-big" id="rep-score-val">Не пройден (0 / 10)</div>
+            <div class="muted" style="font-size:13.5px;font-weight:600;margin-top:2px;" id="rep-xp-summary">45 / 250 XP • Уровень 1 • Старт проекта</div>
+          </div>
+          <span class="badge-pill emerald" id="rep-percent-badge">0%</span>
+        </div>
+
+        <div class="btn-row no-print" style="margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="btn-copy-report" data-i18n="repCopyBtn">📋 Скопировать текст (iOS / Android)</button>
+          <button type="button" class="btn btn-emerald" id="btn-dl-report" data-i18n="repDlBtn">⬇ Скачать отчёт с тестом (.html)</button>
+          <button type="button" class="btn btn-violet" id="btn-print-report" data-i18n="repPrintBtn">🖨 Печать / PDF</button>
+        </div>
+
+        <h3 style="margin-top:20px;" data-i18n="repQuizPreviewTitle">📋 Пройденный тест в отчёте (10 вопросов):</h3>
+        <div id="rep-quiz-preview" class="rep-quiz-list"><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">1. Какой класс в Java Swing создаёт главное окно приложения?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>JFrame</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">2. Какой метод выводит простое всплывающее окно с сообщением в Java Swing?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>JOptionPane.showMessageDialog()</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">3. Какой компонент Java Swing используется для создания кнопки?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>JButton</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">4. Что произойдёт, если в программе Swing забыть написать frame.setVisible(true)?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Окно создастся в памяти, но не отобразится на экране</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">5. Какая главная цель этапа «Bug Hunt» (Пара 23)?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Найти ошибки и уязвимости на неправильном вводе и исправить их до защиты</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">6. Какое исключение нужно перехватить при переводе текста из JTextField в число через Integer.parseInt()?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>NumberFormatException</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">7. Что означает задание «Live Patch» на финальной защите (Пара 24)?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Внести небольшое изменение в свой код в реальном времени по просьбе преподавателя</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">8. Какой компонент Swing нужен, чтобы пользователь мог ввести текст с клавиатуры?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>JTextField</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">9. Куда рекомендуется сохранить готовый мини-проект после защиты (СРС Пары 24)?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>В личное портфолио на GitHub (или облачную папку группы)</div></div><div class="rep-q-row empty"><div style="font-weight:700;margin-bottom:4px;">10. В какие популярные направления можно расти дальше после базы Java (ПМ-1)?</div><div><strong>Ответ студента: </strong>Ответ не выбран — <strong>⚠ Нет ответа</strong></div><div style="margin-top:3px;color:var(--emerald);"><strong>Правильный ответ: </strong>Базы данных (SQL), Android-разработка и веб-бэкенд (Spring Boot)</div></div></div>
+
+        <div class="info-box amber no-print" style="margin-top:18px;">
+          <strong data-i18n="iosTitle">Памятка для iPhone Safari (сдача отчёта)</strong>
+          <span data-i18n="iosText">1) Пройди тест во вкладке 5. 2) Введи ФИО и группу. 3) Нажми «Скачать отчёт с тестом (.html)» или «Скопировать текст» и отправь преподавателю; для PDF нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="portal-script">
+  (function() {
+    "use strict";
+
+    function safeGet(key, fallback) {
+      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    var currentLang = safeGet("java_lab_lang", "ru");
+    if (currentLang !== "ru" && currentLang !== "kz") currentLang = "ru";
+    var currentTheme = safeGet("java_lab_theme", "light");
+    if (currentTheme !== "light" && currentTheme !== "dark") currentTheme = "light";
+
+    /* ===================== GAMIFICATION STATE (250 XP) ===================== */
+    var game = {
+      factsClaimed: {},
+      stepperDone: false,
+      swingDone: false,
+      bugsFixed: {},
+      patchDone: false,
+      quizXp: 0
+    };
+
+    try {
+      var savedGame = JSON.parse(safeGet("java_lab_22_23_24_xp", "null"));
+      if (savedGame && typeof savedGame === "object") {
+        game.factsClaimed = savedGame.factsClaimed || {};
+        game.stepperDone = !!savedGame.stepperDone;
+        game.swingDone = !!savedGame.swingDone;
+        game.bugsFixed = savedGame.bugsFixed || {};
+        game.patchDone = !!savedGame.patchDone;
+        game.quizXp = Number(savedGame.quizXp) || 0;
+      }
+    } catch (e) {}
+
+    function saveGame() {
+      safeSet("java_lab_22_23_24_xp", JSON.stringify(game));
+    }
+
+    function allBugsFixed() {
+      return Object.keys(game.bugsFixed).length >= 3;
+    }
+
+    function calcXp() {
+      var factCount = Object.keys(game.factsClaimed).length;
+      var xp = factCount * 10
+        + (game.stepperDone ? 20 : 0)
+        + (game.swingDone ? 20 : 0)
+        + (allBugsFixed() ? 25 : 0)
+        + (game.patchDone ? 25 : 0)
+        + game.quizXp;
+      return Math.min(250, xp);
+    }
+
+    function getRankName(xp, lang) {
+      if (lang === "kz") {
+        if (xp >= 210) return "4-деңгей • ПМ-1 түлегі (Java Junior)";
+        if (xp >= 140) return "3-деңгей • Қорғауға дайын әзірлеуші";
+        if (xp >= 70) return "2-деңгей • Swing және Bug Hunt шебері";
+        return "1-деңгей • Жобаның басталуы";
+      }
+      if (xp >= 210) return "Уровень 4 • Выпускник ПМ-1 (Java Junior)";
+      if (xp >= 140) return "Уровень 3 • Готов к защите проекта";
+      if (xp >= 70) return "Уровень 2 • Мастер Swing и Bug Hunt";
+      return "Уровень 1 • Старт проекта";
+    }
+
+    function updateGamificationUI() {
+      var xp = calcXp();
+      var rank = getRankName(xp, currentLang);
+      document.getElementById("xp-rank-txt").textContent = rank;
+      document.getElementById("xp-pts-txt").textContent = xp + " / 250 XP";
+      document.getElementById("xp-bar-fill").style.width = Math.round((xp / 250) * 100) + "%";
+
+      document.getElementById("ach-facts").classList.toggle("unlocked", Object.keys(game.factsClaimed).length >= 6);
+      document.getElementById("ach-swing").classList.toggle("unlocked", game.swingDone);
+      document.getElementById("ach-bugs").classList.toggle("unlocked", allBugsFixed());
+      document.getElementById("ach-pitch").classList.toggle("unlocked", game.patchDone);
+      document.getElementById("ach-quiz").classList.toggle("unlocked", game.quizXp >= 60);
+
+      var repXp = document.getElementById("rep-xp-summary");
+      if (repXp) repXp.textContent = xp + " / 250 XP • " + rank;
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { t.classList.remove("show"); }, 2500);
+    }
+
+    /* ===================== TRANSLATIONS ===================== */
+    var I18N = {
+      ru: {
+        backLabs: "← Все лабы",
+        labBadge: "Пары 22–23–24 • Финал ПМ-1",
+        levelBadge: "Базовый уровень",
+        downloadHtml: "⬇ Скачать .html",
+        heroTitle: "Пары 22–23–24: Мини-проект (Java Swing), Отладка (Bug Hunt) и Финальная защита",
+        heroDesc: "Финальный Раздел 6 модуля ПМ-1 в IntelliJ IDEA (public class Main). Соберём окно Java Swing за 15 строк, выберем тему мини-проекта, поймаем баги в Bug Hunt, потренируем питч и Live Patch, откроем 6 фактов за XP и сдадим итоговый тест из 10 вопросов.",
+        heroTagXp: "🏆 Финал ПМ-1",
+        achFacts: "💡 Знаток фактов",
+        achSwing: "🪟 Мастер Swing",
+        achBugs: "🐛 Охотник за багами",
+        achPitch: "🎤 Готов к защите",
+        achQuiz: "🏆 Финалист ПМ-1",
+        tab1: "1. Полная лекция",
+        tab2: "2. Пара 22 (Swing)",
+        tab3: "3. Пара 23 (Bug Hunt)",
+        tab4: "4. Пара 24 (Защита)",
+        tab5: "5. Итоговый тест (10)",
+        tab6: "6. Отчет и Сдача",
+        lecTitle: "Финальный этап ПМ-1: от идеи и окна Swing до защиты проекта",
+        lecIntro: "За три финальные пары ты превратишь свои знания по переменным, массивам, ООП, <code>try-catch</code> и файлам в готовый мини-проект для портфолио — с оконным интерфейсом <code>Java Swing</code> или удобным консольным меню.",
+        an1Title: "Пара 22: Окно Java Swing за 15 строк",
+        an1Text: "<code>JFrame</code> — это сама рамка окна, <code>JTextField</code> — поле ввода текста, <code>JButton</code> — кнопка, а <code>JOptionPane.showMessageDialog()</code> — всплывающее окно с результатом.",
+        an2Title: "Пара 23: Охота за багами (Bug Hunt)",
+        an2Text: "Перед защитой проект проверяют как «тестировщики-вредители»: вводят буквы вместо чисел, пустую строку, 0 или -9999, чтобы найти слабые места и поставить заплатки через <code>try-catch</code> и <code>if</code>.",
+        an3Title: "Пара 24: Защита и Live Patch",
+        an3Text: "На защите ты за 3–5 минут показываешь работу программы, объясняешь 1 свою строчку кода и вносишь маленькую правку в реальном времени («Live Patch») по заданию преподавателя.",
+        factsTitle: "Интересные факты о Swing, багах и IT-карьере (нажми на карточки — по +10 XP)",
+        factsSub: "Открой все 6 карточек, чтобы получить +60 XP и разблокировать достижение «Знаток фактов».",
+        codeLecTitle: "Живой пример: окно Java Swing за 15 строк (Main.java)",
+        codeLecDesc: "Этот код работает прямо в IntelliJ IDEA без установки библиотек — библиотека <code>javax.swing.*</code> уже встроена в Java!",
+        copyBtn: "Копировать",
+        copiedToast: "Код скопирован!",
+        mistakesTitle: "Частые ошибки перед защитой",
+        m1Title: "Ошибка 1: Забыть frame.setVisible(true)",
+        m1Text: "Если забыть строчку <code>frame.setVisible(true);</code>, программа запустится, но окно на экране не появится!",
+        m2Title: "Ошибка 2: Непонятные имена a1, x2, temp",
+        m2Text: "На защите тяжело объяснить, что хранит переменная <code>x2</code>. Называй понятно: <code>balance</code>, <code>userName</code>, <code>totalPrice</code>.",
+        m3Title: "Ошибка 3: Нет защиты от пустого поля",
+        m3Text: "Если в <code>JTextField</code> ничего не ввели, <code>Integer.parseInt(\"\")</code> вызовет ошибку <code>NumberFormatException</code>. Обязательно оборачивай в <code>try-catch</code>!",
+        m4Title: "Ошибка 4: Не тренировать показ заранее",
+        m4Text: "Всегда прогони программу 1–2 раза перед защитой и проверь, что все кнопки и файлы работают.",
+        stepperTitle: "Интерактивный степпер: как создаётся и открывается окно JFrame",
+        stepperDesc: "Нажимай «Шаг вперёд», чтобы шаг за шагом собрать окно Java Swing (+20 XP в конце).",
+        stCompLbl: "Компонент",
+        stVisLbl: "Видимость",
+        stEvLbl: "Событие",
+        stResLbl: "Статус",
+        stepPrev: "← Назад",
+        stepNext: "Шаг вперёд →",
+        stepReset: "Сброс",
+        sim1Title: "Тренажёр Пары 22: Живой конструктор окна Java Swing + Выбор мини-проекта",
+        sim1Desc: "Настрой заголовок окна <code>JFrame</code> и кнопку <code>JButton</code>, введи текст в <code>JTextField</code> и нажми кнопку в окне — сработает <code>JOptionPane.showMessageDialog()</code>! (+20 XP)",
+        swTitleLbl: "Заголовок JFrame:",
+        swBtnLbl: "Текст кнопки JButton:",
+        swTipTitle: "Подсказка:",
+        swTipText: "Изменяй поля слева — окно Swing справа обновится мгновенно. Нажми кнопку внутри окна, чтобы увидеть всплывающее окно <code>JOptionPane</code>!",
+        swFieldLbl: "JTextField (поле ввода пользователя):",
+        projPickTitle: "Выбери тему своего мини-проекта (4 варианта из силлабуса):",
+        task1Title: "Практическое задание и СРС (Пара 22)",
+        srs1Title: "СРС (Пара 22): Индивидуальный модуль и тестовые данные",
+        srs1Text: "Допиши основной класс/метод своего мини-проекта и подготовь 3–5 примеров тестовых данных (в том числе ошибочных), чтобы проверить работу программы.",
+        sim2Title: "Тренажёр Пары 23: «Охота за багами (Bug Hunt)»",
+        sim2Desc: "Найди и исправь все 3 типичных бага в коде мини-проекта! Когда все 3 заплатки будут поставлены, ты получишь +25 XP и достижение «Охотник за багами».",
+        task2Title: "Практическое задание и СРС (Пара 23 — подготовка к защите)",
+        srs2Title: "СРС (Пара 23): Комментарии и 1-минутное объяснение",
+        srs2Text: "Оформи аккуратные комментарии <code>// ...</code> в ключевых местах кода и потренируйся за 1 минуту чётко объяснять логику своей программы.",
+        sim3Title: "Тренажёр Пары 24: Питч-таймер и генератор «Live Patch»",
+        sim3Desc: "Потренируйся защищать свой проект: запусти 60-секундный таймер речи и вытяни случайное мини-задание «Live Patch» от преподавателя! (+25 XP за генерацию Live Patch)",
+        timerTitle: "⏱ Тренажёр 1-минутного питча:",
+        timerStart: "▶ Старт",
+        timerReset: "🔄 Сброс",
+        patchTitle: "⚡ Случайное задание «Live Patch»:",
+        patchBtn: "🎲 Получить Live Patch (+25 XP)",
+        roadmapTitle: "Куда расти дальше после модуля ПМ-1 (Java):",
+        rm1: "Вместо текстовых файлов <code>.txt</code> хранить тысячи пользователей и заказов в PostgreSQL или MySQL.",
+        rm2: "Создавать реальные мобильные приложения для смартфонов на Java и Kotlin в Android Studio.",
+        rm3: "Писать серверную часть банков (как Kaspi), интернет-магазинов и крупных порталов.",
+        task3Title: "План финальной защиты и СРС (Пара 24)",
+        srs3Title: "СРС (Пара 24): Сохранение в личное портфолио",
+        srs3Text: "Загрузи готовый код своего мини-проекта на GitHub (или в облачную папку группы), чтобы он стал твоим первым проектом в портфолио разработчика.",
+        quizTitle: "Финальный тест по Разделу 6 (10 вопросов • +10 XP за верный ответ)",
+        quizDesc: "Выбери по одному верному ответу в каждом из 10 вопросов (Java Swing, Bug Hunt, защита и итоги ПМ-1) и нажми «Проверить тест». Балл и полный разбор твоих ответов автоматически попадут во вкладку «6. Отчет и Сдача» и в скачиваемый файл отчёта!",
+        quizScoreLbl: "Результат теста:",
+        gradeQuizBtn: "Проверить тест",
+        resetQuizBtn: "Сбросить",
+        goReportBtn: "Перейти к отчёту →",
+        repTitle: "Финальный отчёт по лабораторной работе (Пары 22–23–24)",
+        repDesc: "Введи ФИО и группу. Балл, уровень XP и полный список твоих ответов на тест из 10 вопросов автоматически включаются в скачиваемый отчёт и печать.",
+        repFioLbl: "ФИО студента:",
+        repGroupLbl: "Группа:",
+        repScoreLbl: "Балл за итоговый тест и ранг:",
+        repCopyBtn: "📋 Скопировать текст (iOS / Android)",
+        repDlBtn: "⬇ Скачать отчёт с тестом (.html)",
+        repPrintBtn: "🖨 Печать / PDF",
+        repQuizPreviewTitle: "📋 Пройденный тест в отчёте (10 вопросов):",
+        iosTitle: "Памятка для iPhone Safari (сдача отчёта)",
+        iosText: "1) Пройди тест во вкладке 5. 2) Введи ФИО и группу. 3) Нажми «Скачать отчёт с тестом (.html)» или «Скопировать текст» и отправь преподавателю; для PDF нажми «Печать / PDF» → раздвинь превью двумя пальцами → «Поделиться» → «Сохранить в Файлы».",
+        factHint: "Нажми, чтобы открыть факт (+10 XP)",
+        factDone: "Открыто ✓"
+      },
+      kz: {
+        backLabs: "← Барлық лабтар",
+        labBadge: "22–23–24 жұп • ПМ-1 Финалы",
+        levelBadge: "Базалық деңгей",
+        downloadHtml: "⬇ .html жүктеу",
+        heroTitle: "22–23–24 жұптар: Шағын жоба (Java Swing), Қате іздеу (Bug Hunt) және Финалдық қорғау",
+        heroDesc: "IntelliJ IDEA-дағы (public class Main) ПМ-1 модулінің соңғы 6-бөлімі. 15 жолда Java Swing терезесін құрамыз, жоба тақырыбын таңдаймыз, Bug Hunt-та қателерді түзетеміз, питч пен Live Patch жаттықтырамыз және 10 сұрақтық тест тапсырамыз.",
+        heroTagXp: "🏆 ПМ-1 Финалы",
+        achFacts: "💡 Факт білгірі",
+        achSwing: "🪟 Swing шебері",
+        achBugs: "🐛 Баг аңшысы",
+        achPitch: "🎤 Қорғауға дайын",
+        achQuiz: "🏆 ПМ-1 финалисі",
+        tab1: "1. Толық дәріс",
+        tab2: "2. 22-жұп (Swing)",
+        tab3: "3. 23-жұп (Bug Hunt)",
+        tab4: "4. 24-жұп (Қорғау)",
+        tab5: "5. Қорытынды тест (10)",
+        tab6: "6. Есеп және Тапсыру",
+        lecTitle: "ПМ-1 финалдық кезеңі: Swing терезесінен жобаны қорғауға дейін",
+        lecIntro: "Соңғы үш жұпта айнымалылар, массивтер, ООП, <code>try-catch</code> және файлдар бойынша біліміңді портфолиоға арналған дайын шағын жобаға айналдырасың.",
+        an1Title: "22-жұп: 15 жолда Java Swing терезесі",
+        an1Text: "<code>JFrame</code> — терезе жақтауы, <code>JTextField</code> — мәтін енгізу өрісі, <code>JButton</code> — батырма, ал <code>JOptionPane.showMessageDialog()</code> — нәтижені көрсететін қалқымалы терезе.",
+        an2Title: "23-жұп: Қате іздеу (Bug Hunt)",
+        an2Text: "Қорғау алдында жобаны қатаң тексереді: сан орнына әріп, бос жол, 0 немесе -9999 енгізіп, <code>try-catch</code> пен <code>if</code> арқылы осал жерлерді бекітеді.",
+        an3Title: "24-жұп: Қорғау және Live Patch",
+        an3Text: "Қорғауда 3–5 минутта бағдарламаны көрсетесің, өз кодыңның 1 жолын түсіндіресің және оқытушының шағын «Live Patch» тапсырмасын орындайсың.",
+        factsTitle: "Swing, багтар және IT-мансап туралы қызықты фактілер (картаны бас — +10 XP)",
+        factsSub: "+60 XP алу және «Факт білгірі» белгісін ашу үшін барлық 6 картаны аш.",
+        codeLecTitle: "Тірі мысал: 15 жолда Java Swing терезесі (Main.java)",
+        codeLecDesc: "Бұл код ешқандай қосымша кітапханасыз IntelliJ IDEA-да бірден істейді — <code>javax.swing.*</code> Java-ның ішінде дайын тұр!",
+        copyBtn: "Көшіру",
+        copiedToast: "Код көшірілді!",
+        mistakesTitle: "Қорғау алдындағы жиі қателер",
+        m1Title: "1-қате: frame.setVisible(true) жазуды ұмыту",
+        m1Text: "Егер <code>frame.setVisible(true);</code> жолын ұмытсаң, бағдарлама іске қосылады, бірақ терезе экранда көрінбейді!",
+        m2Title: "2-қате: Түсініксіз a1, x2, temp атаулары",
+        m2Text: "Қорғауда <code>x2</code> не сақтайтынын түсіндіру қиын. Түсінікті ата: <code>balance</code>, <code>userName</code>, <code>totalPrice</code>.",
+        m3Title: "3-қате: Бос өрістен қорғаныс жоқ",
+        m3Text: "Егер <code>JTextField</code> бос болса, <code>Integer.parseInt(\"\")</code> қатесін береді. Міндетті түрде <code>try-catch</code> қолдан!",
+        m4Title: "4-қате: Көрсетілімді алдын ала тексермеу",
+        m4Text: "Қорғау алдында бағдарламаны 1–2 рет іске қосып, барлық батырмалар мен файлдарды тексеріп ал.",
+        stepperTitle: "Интерактивті степпер: JFrame терезесі қалай құрылады",
+        stepperDesc: "«Алға қадам» батырмасын басып, Java Swing терезесін қадамдап жина (+20 XP соңында).",
+        stCompLbl: "Компонент",
+        stVisLbl: "Көрінуі",
+        stEvLbl: "Оқиға",
+        stResLbl: "Күйі",
+        stepPrev: "← Артқа",
+        stepNext: "Алға қадам →",
+        stepReset: "Қалпына келтіру",
+        sim1Title: "22-жұп тренажёры: Java Swing терезе конструкторы + Жоба таңдау",
+        sim1Desc: "<code>JFrame</code> тақырыбы мен <code>JButton</code> батырмасын баптап, терезе ішіндегі батырманы бас — <code>JOptionPane.showMessageDialog()</code> ашылады! (+20 XP)",
+        swTitleLbl: "JFrame тақырыбы:",
+        swBtnLbl: "JButton батырма мәтіні:",
+        swTipTitle: "Кеңес:",
+        swTipText: "Сол жақтағы өрістерді өзгерт — оң жақтағы Swing терезесі бірден жаңарады. Батырманы басып <code>JOptionPane</code> терезесін көр!",
+        swFieldLbl: "JTextField (пайдаланушы енгізу өрісі):",
+        projPickTitle: "Шағын жобаңның тақырыбын таңда (силлабустағы 4 нұсқа):",
+        task1Title: "Практикалық тапсырма және БӨЖ (22-жұп)",
+        srs1Title: "БӨЖ (22-жұп): Жеке модуль және тест деректері",
+        srs1Text: "Шағын жобаңның негізгі класын/әдісін жазып бітір және бағдарламаны тексеру үшін 3–5 тест дерегін дайында.",
+        sim2Title: "23-жұп тренажёры: «Қате іздеу (Bug Hunt)»",
+        sim2Desc: "Шағын жоба кодындағы 3 типтік багты тауып түзет! Барлық 3 баг түзетілгенде +25 XP және «Баг аңшысы» белгісін аласың.",
+        task2Title: "Практикалық тапсырма және БӨЖ (23-жұп — қорғауға дайындық)",
+        srs2Title: "БӨЖ (23-жұп): Түсініктемелер және 1 минуттық түсіндіру",
+        srs2Text: "Кодтың негізгі жерлеріне <code>// ...</code> түсініктемелерін жаз және 1 минут ішінде бағдарламаңның логикасын түсіндіруге жаттық.",
+        sim3Title: "24-жұп тренажёры: Питч-таймер және «Live Patch» генераторы",
+        sim3Desc: "Жобаңды қорғауға жаттық: 60 секундтық таймерді қос және оқытушының кездейсоқ «Live Patch» тапсырмасын таңда! (+25 XP)",
+        timerTitle: "⏱ 1 минуттық питч тренажёры:",
+        timerStart: "▶ Бастау",
+        timerReset: "🔄 Қалпына келтіру",
+        patchTitle: "⚡ Кездейсоқ «Live Patch» тапсырмасы:",
+        patchBtn: "🎲 Live Patch алу (+25 XP)",
+        roadmapTitle: "ПМ-1 (Java) модулінен кейін қайда дамуға болады:",
+        rm1: "<code>.txt</code> файлдарының орнына мыңдаған деректі PostgreSQL немесе MySQL базасында сақтау.",
+        rm2: "Android Studio-да Java және Kotlin арқылы нақты мобильді қосымшалар жасау.",
+        rm3: "Банктердің (Kaspi сияқты), интернет-дүкендердің және порталдардың серверлік бөлігін жазу.",
+        task3Title: "Финалдық қорғау жоспары және БӨЖ (24-жұп)",
+        srs3Title: "БӨЖ (24-жұп): Жеке портфолиоға сақтау",
+        srs3Text: "Дайын шағын жобаңның кодын GitHub-қа (немесе топтың бұлтты папкасына) жүктеп, алғашқы портфолио жобаңды сақта.",
+        quizTitle: "6-бөлім бойынша финалдық тест (10 сұрақ • әр дұрыс жауапқа +10 XP)",
+        quizDesc: "Java Swing, Bug Hunt, қорғау және ПМ-1 қорытындысы бойынша 10 сұраққа жауап беріп, «Тестті тексеру» батырмасын бас. Ұпай мен жауаптар «6. Есеп және Тапсыру» бөліміне автоматты түрде түседі!",
+        quizScoreLbl: "Тест нәтижесі:",
+        gradeQuizBtn: "Тестті тексеру",
+        resetQuizBtn: "Тазалау",
+        goReportBtn: "Есепке өту →",
+        repTitle: "Зертханалық жұмыстың финалдық есебі (22–23–24 жұптар)",
+        repDesc: "Аты-жөніңді және тобыңды енгіз. Ұпай, XP деңгейі және 10 сұрақтық тесттің толық жауаптары жүктелетін есепке автоматты түрде қосылады.",
+        repFioLbl: "Студенттің аты-жөні:",
+        repGroupLbl: "Тобы:",
+        repScoreLbl: "Қорытынды тест ұпайы және дәреже:",
+        repCopyBtn: "📋 Мәтінді көшіру (iOS / Android)",
+        repDlBtn: "⬇ Тестпен бірге есепті жүктеу (.html)",
+        repPrintBtn: "🖨 Басып шығару / PDF",
+        repQuizPreviewTitle: "📋 Есептегі тапсырылған тест (10 сұрақ):",
+        iosTitle: "iPhone Safari жаднамасы (есепті тапсыру)",
+        iosText: "1) 5-бөлімде тестті тапсыр. 2) Аты-жөнің мен тобыңды жаз. 3) «Тестпен бірге есепті жүктеу (.html)» немесе «Мәтінді көшіру» батырмасын басып оқытушыға жібер; PDF үшін «Басып шығару / PDF» → алдын ала қарауды екі саусақпен үлкейт → «Бөлісу» → «Файлдарға сақтау».",
+        factHint: "Фактіні ашу үшін бас (+10 XP)",
+        factDone: "Ашылды ✓"
+      }
+    };
+
+    /* ===================== 6 FACT CARDS ===================== */
+    var FACTS = [
+      {
+        id: "f1", icon: "🪟",
+        title: { ru: "Сам IntelliJ IDEA написан на Java Swing!", kz: "IntelliJ IDEA-ның өзі Java Swing-те жазылған!" },
+        body: {
+          ru: "Среда разработки IntelliJ IDEA, в которой ты пишешь код весь семестр, сама построена на базе Java Swing! Так что ты учишь реальный инструмент.",
+          kz: "Семестр бойы код жазып жүрген IntelliJ IDEA бағдарламасының өзі Java Swing негізінде жасалған! Яғни сен нақты кәсіби құралды үйреніп жатырсың."
+        }
+      },
+      {
+        id: "f2", icon: "🐞",
+        title: { ru: "Откуда взялось слово «баг» (Bug)?", kz: "«Баг» (Bug) сөзі қайдан шыққан?" },
+        body: {
+          ru: "В 1947 году инженеры Гарварда нашли в реле огромного компьютера настоящую моль (bug), которая мешала контактам. С тех пор ошибки в коде называют багами!",
+          kz: "1947 жылы Гарвард инженерлері үлкен компьютердің ішінен нақты көбелек (bug) тапқан. Содан бері бағдарламадағы қателерді «баг» деп атайды!"
+        }
+      },
+      {
+        id: "f3", icon: "⚡",
+        title: { ru: "Что такое Live Patch в IT?", kz: "IT-дегі Live Patch деген не?" },
+        body: {
+          ru: "Live Patch — это быстрая правка в работающей программе прямо на месте. На защите это лучший способ доказать, что ты сам написал и понимаешь свой код.",
+          kz: "Live Patch — жұмыс істеп тұрған бағдарламаға сол сәтте жылдам түзету енгізу. Қорғауда бұл кодты өзің жазғаныңды дәлелдеудің ең жақсы жолы."
+        }
+      },
+      {
+        id: "f4", icon: "📦",
+        title: { ru: "GitHub — резюме программиста", kz: "GitHub — бағдарламашының түйіндемесі" },
+        body: {
+          ru: "Работодатели в IT часто смотрят не только диплом, но и профиль на GitHub. Сохрани свой мини-проект туда — это твой первый реальный кейс в портфолио!",
+          kz: "IT саласында жұмыс берушілер дипломмен қатар GitHub профиліңе қарайды. Шағын жобаңды сонда сақта — бұл портфолиоңдағы алғашқы нақты жоба!"
+        }
+      },
+      {
+        id: "f5", icon: "⏱️",
+        title: { ru: "Правило «Лифтового питча»", kz: "«Лифт питчі» ережесі" },
+        body: {
+          ru: "Хороший разработчик умеет за 60 секунд (пока едет лифт) объяснить суть проекта: какую проблему он решает, какие классы внутри и как защищён ввод.",
+          kz: "Жақсы әзірлеуші 60 секундта жобаның мәнін түсіндіре алады: қандай мәселені шешеді, ішінде қандай кластар бар және қалай қорғалған."
+        }
+      },
+      {
+        id: "f6", icon: "🚀",
+        title: { ru: "Java в банках и Android", kz: "Банктер мен Android-тағы Java" },
+        body: {
+          ru: "Знания из ПМ-1 (ООП, try-catch, ArrayList, файлы) — это фундамент, на котором строятся банковские системы Казахстана (Spring Boot) и Android-приложения.",
+          kz: "ПМ-1 білімі (ООП, try-catch, ArrayList, файлдар) — Қазақстан банктерінің жүйелері (Spring Boot) мен Android қосымшаларының негізі."
+        }
+      }
+    ];
+
+    function renderFacts() {
+      var grid = document.getElementById("fact-grid");
+      grid.innerHTML = "";
+      FACTS.forEach(function(f) {
+        var opened = !!game.factsClaimed[f.id];
+        var card = document.createElement("div");
+        card.className = "fact-card" + (opened ? " opened" : "");
+        card.innerHTML =
+          '<div class="fact-head">' +
+            '<span class="fact-icon">' + f.icon + '</span>' +
+            '<span class="fact-xp">' + (opened ? I18N[currentLang].factDone : "+10 XP") + '</span>' +
+          '</div>' +
+          '<div class="fact-title">' + f.title[currentLang] + '</div>' +
+          '<div class="fact-hint">' + I18N[currentLang].factHint + '</div>' +
+          '<div class="fact-body">' + f.body[currentLang] + '</div>';
+        card.addEventListener("click", function() {
+          if (!game.factsClaimed[f.id]) {
+            game.factsClaimed[f.id] = true;
+            saveGame();
+            updateGamificationUI();
+            showToast("+10 XP! " + f.title[currentLang]);
+          }
+          renderFacts();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    /* ===================== CODE SNIPPETS ===================== */
+    var CODE_LEC =
+      'import javax.swing.*;\n' +
+      'import java.awt.*;\n\n' +
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        JFrame frame = new JFrame("Мой мини-проект");\n' +
+      '        frame.setSize(340, 160);\n' +
+      '        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);\n' +
+      '        frame.setLayout(new FlowLayout());\n\n' +
+      '        JTextField nameField = new JTextField(15);\n' +
+      '        JButton btn = new JButton("Поприветствовать");\n' +
+      '        btn.addActionListener(e -> {\n' +
+      '            JOptionPane.showMessageDialog(frame, "Привет, " + nameField.getText() + "!");\n' +
+      '        });\n\n' +
+      '        frame.add(nameField);\n' +
+      '        frame.add(btn);\n' +
+      '        frame.setVisible(true); // Обязательно!\n' +
+      '    }\n' +
+      '}';
+
+    var CODE_TASK_2 =
+      'import javax.swing.*;\n' +
+      'import java.awt.*;\n\n' +
+      'public class Main {\n' +
+      '    public static void main(String[] args) {\n' +
+      '        JFrame frame = new JFrame("Kaspi Mini ATM");\n' +
+      '        frame.setSize(360, 180);\n' +
+      '        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);\n' +
+      '        frame.setLayout(new FlowLayout());\n\n' +
+      '        int[] balance = { 50000 }; // стартовый баланс\n' +
+      '        JTextField amountField = new JTextField(12);\n' +
+      '        JButton withdrawBtn = new JButton("Снять деньги");\n\n' +
+      '        withdrawBtn.addActionListener(e -> {\n' +
+      '            try {\n' +
+      '                int amount = Integer.parseInt(amountField.getText().trim());\n' +
+      '                if (amount <= 0 || amount > balance[0]) {\n' +
+      '                    JOptionPane.showMessageDialog(frame, "❌ Неверная сумма!");\n' +
+      '                } else {\n' +
+      '                    balance[0] -= amount;\n' +
+      '                    JOptionPane.showMessageDialog(frame, "✅ Выдано! Остаток: " + balance[0] + " ₸");\n' +
+      '                }\n' +
+      '            } catch (NumberFormatException ex) {\n' +
+      '                JOptionPane.showMessageDialog(frame, "❌ Введите только целое число!");\n' +
+      '            }\n' +
+      '        });\n\n' +
+      '        frame.add(new JLabel("Сумма (₸):"));\n' +
+      '        frame.add(amountField);\n' +
+      '        frame.add(withdrawBtn);\n' +
+      '        frame.setVisible(true);\n' +
+      '    }\n' +
+      '}';
+
+    document.getElementById("code-lec").textContent = CODE_LEC;
+    document.getElementById("code-task-2").textContent = CODE_TASK_2;
+
+    /* ===================== TASK CHECKLISTS ===================== */
+    var TASKS = {
+      ru: {
+        t1: [
+          "Выбери 1 из 4 тем мини-проекта: Банкомат, Касса кофейни, RPG-Битва или Трекер задач.",
+          "Выбери формат интерфейса: окно Java Swing (JFrame + JButton) или удобное консольное меню.",
+          "Создай каркас программы в IntelliJ IDEA (Main.java) и проверь запуск."
+        ],
+        t2: [
+          "Протестируй программу «вредными» данными: буквы вместо цифр, пустая строка, 0, отрицательная сумма.",
+          "Оберни ввод чисел в try-catch (InputMismatchException или NumberFormatException).",
+          "Проверь, что имена переменных и методов понятные (balance, price, addTask)."
+        ],
+        t3: [
+          "Запусти свой проект и покажи основной сценарий работы (1–2 минуты).",
+          "Покажи, как программа защищена от неправильного ввода.",
+          "Ответь на 1 вопрос преподавателя по любой строчке своего кода и выполни мини-задание Live Patch."
+        ]
+      },
+      kz: {
+        t1: [
+          "4 шағын жоба тақырыбының бірін таңда: Банкомат, Кофейня кассасы, RPG-шайқас немесе Тапсырма трекері.",
+          "Интерфейс форматын таңда: Java Swing терезесі (JFrame + JButton) немесе консоль мәзірі.",
+          "IntelliJ IDEA-да (Main.java) бағдарлама қаңқасын құрып, іске қосылуын тексер."
+        ],
+        t2: [
+          "Бағдарламаны «зиянды» деректермен сына: сан орнына әріп, бос жол, 0, теріс сан.",
+          "Сан енгізуді try-catch (InputMismatchException немесе NumberFormatException) ішіне ал.",
+          "Айнымалылар мен әдістердің атаулары түсінікті екенін тексер (balance, price, addTask)."
+        ],
+        t3: [
+          "Жобаңды іске қосып, негізгі жұмыс сценарийін көрсет (1–2 минут).",
+          "Қате енгізуден қалай қорғалғанын көрсет.",
+          "Өз кодыңның 1 жолы бойынша сұраққа жауап бер және шағын Live Patch тапсырмасын орында."
+        ]
+      }
+    };
+
+    function renderTasks() {
+      document.getElementById("task1-list").innerHTML = TASKS[currentLang].t1.map(function(s) { return "<li>" + s + "</li>"; }).join("");
+      document.getElementById("task2-list").innerHTML = TASKS[currentLang].t2.map(function(s) { return "<li>" + s + "</li>"; }).join("");
+      document.getElementById("task3-list").innerHTML = TASKS[currentLang].t3.map(function(s) { return "<li>" + s + "</li>"; }).join("");
+    }
+
+    /* ===================== INTERACTIVE STEPPER ===================== */
+    var TRACE_LINES = [
+      'JFrame frame = new JFrame("Окно");',
+      'frame.setSize(340, 160);',
+      'JButton btn = new JButton("Нажми!");',
+      'btn.addActionListener(e -> JOptionPane.showMessageDialog(frame, "Привет!"));',
+      'frame.add(btn);',
+      'frame.setVisible(true);'
+    ];
+
+    var STEPS = [
+      {
+        line: 0, comp: "JFrame", vis: "false", ev: "Нет", res: "Создано",
+        explain: {
+          ru: "Создаём пустое окно JFrame в памяти. Пока оно невидимо на экране.",
+          kz: "Жадта бос JFrame терезесін құрамыз. Әзірге экранда көрінбейді."
+        }
+      },
+      {
+        line: 2, comp: "JButton", vis: "false", ev: "Нет", res: "Кнопка готова",
+        explain: {
+          ru: "Создаём кнопку JButton с надписью «Нажми!» и привязываем к ней реакцию на клик.",
+          kz: "«Нажми!» жазуы бар JButton батырмасын құрып, басылғандағы әрекетті байлаймыз."
+        }
+      },
+      {
+        line: 3, comp: "ActionListener", vis: "false", ev: "onClick -> JOptionPane", res: "Слушатель готов",
+        explain: {
+          ru: "addActionListener говорит Java: «Как только пользователь нажмёт кнопку — покажи всплывающее окно JOptionPane».",
+          kz: "addActionListener Java-ға: «Батырма басылғанда JOptionPane терезесін көрсет» дейді."
+        }
+      },
+      {
+        line: 5, comp: "JFrame + JButton", vis: "true ✅", ev: "Готово к клику", res: "Окно открыто (+20 XP)",
+        explain: {
+          ru: "frame.setVisible(true) показывает готовое окно на экране! Без этой строчки окно осталось бы скрытым.",
+          kz: "frame.setVisible(true) дайын терезені экранға шығарады! Бұл жолсыз терезе жасырын қалар еді."
+        }
+      }
+    ];
+
+    var stepIdx = 0;
+
+    function renderStepper() {
+      var st = STEPS[stepIdx];
+      document.getElementById("trace-code").innerHTML = TRACE_LINES.map(function(line, i) {
+        return '<div class="trace-line' + (i === st.line ? ' active' : '') + '">' + (i + 1) + ". " + line + '</div>';
+      }).join("");
+      document.getElementById("st-comp").textContent = st.comp;
+      document.getElementById("st-vis").textContent = st.vis;
+      document.getElementById("st-ev").textContent = st.ev;
+      document.getElementById("st-res").textContent = st.res;
+      document.getElementById("st-explain").textContent = st.explain[currentLang];
+      document.getElementById("st-prev").disabled = (stepIdx === 0);
+      document.getElementById("st-next").disabled = (stepIdx === STEPS.length - 1);
+    }
+
+    document.getElementById("st-next").addEventListener("click", function() {
+      if (stepIdx < STEPS.length - 1) {
+        stepIdx++;
+        renderStepper();
+        if (stepIdx === STEPS.length - 1 && !game.stepperDone) {
+          game.stepperDone = true;
+          saveGame();
+          updateGamificationUI();
+          showToast("+20 XP!");
+        }
+      }
+    });
+    document.getElementById("st-prev").addEventListener("click", function() {
+      if (stepIdx > 0) { stepIdx--; renderStepper(); }
+    });
+    document.getElementById("st-reset").addEventListener("click", function() {
+      stepIdx = 0; renderStepper();
+    });
+
+    /* ===================== SIMULATOR 1: SWING BUILDER & PROJECT PICKER (PAIR 22) ===================== */
+    var swTitleIn = document.getElementById("sw-title-in");
+    var swBtnIn = document.getElementById("sw-btn-in");
+    var swWinTitle = document.getElementById("sw-win-title");
+    var swRunBtn = document.getElementById("sw-run-btn");
+
+    swTitleIn.addEventListener("input", function() {
+      swWinTitle.textContent = "☕ " + (swTitleIn.value || "JFrame");
+    });
+    swBtnIn.addEventListener("input", function() {
+      swRunBtn.textContent = swBtnIn.value || "JButton";
+    });
+    swRunBtn.addEventListener("click", function() {
+      var val = (document.getElementById("sw-field").value || "").trim() || (currentLang === "kz" ? "Қонақ" : "Гость");
+      document.getElementById("sw-dialog-txt").textContent = (currentLang === "kz" ? "Сәлем, " : "Привет, ") + val + "! (JOptionPane)";
+      document.getElementById("sw-dialog").classList.add("open");
+      if (!game.swingDone) {
+        game.swingDone = true;
+        saveGame();
+        updateGamificationUI();
+        showToast("+20 XP! " + I18N[currentLang].achSwing);
+      }
+    });
+    document.getElementById("sw-dialog-ok").addEventListener("click", function() {
+      document.getElementById("sw-dialog").classList.remove("open");
+    });
+
+    var PROJECTS = [
+      { id: "atm", icon: "🏧", title: { ru: "1. Банкомат Kaspi/Halyk Simulator", kz: "1. Kaspi/Halyk Банкомат симуляторы" },
+        plan: { ru: "Классы: BankAccount (private balance), Main (меню или Swing). Фишки: пополнение, снятие, запрет минуса и try-catch.", kz: "Кластар: BankAccount (private balance), Main. Мүмкіндіктер: толықтыру, шешу, минустан қорғау және try-catch." }
+      },
+      { id: "cafe", icon: "☕", title: { ru: "2. Касса кофейни с чеком", kz: "2. Чек шығаратын кофейня кассасы" },
+        plan: { ru: "Классы: Item (напиток и цена), Main (ArrayList заказа). Фишки: подсчёт итоговой суммы и сохранение чека в receipt.txt.", kz: "Кластар: Item (сусын мен баға), Main (ArrayList). Мүмкіндіктер: соманы есептеу және receipt.txt файлына сақтау." }
+      },
+      { id: "rpg", icon: "⚔️", title: { ru: "3. RPG-Битва героев", kz: "3. RPG-Батырлар шайқасы" },
+        plan: { ru: "Классы: Hero, Warrior, Mage (@Override attack). Фишки: 3 раунда боя в цикле, подсчёт HP и сохранение победителя в scores.txt.", kz: "Кластар: Hero, Warrior, Mage (@Override attack). Мүмкіндіктер: 3 раундтық шайқас және жеңімпазды scores.txt-ке сақтау." }
+      },
+      { id: "todo", icon: "📚", title: { ru: "4. Трекер учебных задач", kz: "4. Оқу тапсырмаларының трекері" },
+        plan: { ru: "Классы: Main + ArrayList<String> tasks. Фишки: добавление, удаление, поиск по слову и сохранение в tasks.txt.", kz: "Кластар: Main + ArrayList<String> tasks. Мүмкіндіктер: қосу, өшіру, сөзбен іздеу және tasks.txt-ке сақтау." }
+      }
+    ];
+    var selectedProj = "atm";
+
+    function renderProjects() {
+      var grid = document.getElementById("proj-grid");
+      grid.innerHTML = "";
+      PROJECTS.forEach(function(p) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "theme-pick" + (p.id === selectedProj ? " active" : "");
+        btn.innerHTML = '<div style="font-weight:800;font-size:14.5px;color:var(--text);">' + p.icon + " " + p.title[currentLang] + '</div>';
+        btn.addEventListener("click", function() {
+          selectedProj = p.id;
+          renderProjects();
+        });
+        grid.appendChild(btn);
+      });
+      var cur = PROJECTS.find(function(p) { return p.id === selectedProj; }) || PROJECTS[0];
+      document.getElementById("proj-plan-box").innerHTML = "<strong>" + cur.icon + " " + cur.title[currentLang] + "</strong><span>" + cur.plan[currentLang] + "</span>";
+    }
+
+    /* ===================== SIMULATOR 2: BUG HUNT (PAIR 23) ===================== */
+    var BUGS = [
+      {
+        id: "b1",
+        title: { ru: "Баг #1: Падение при вводе букв в поле суммы", kz: "Баг #1: Сома өрісіне әріп жазғанда құлау" },
+        bad: 'int amount = Integer.parseInt(amountField.getText()); // ❌ Упадёт на "абв"!',
+        good: 'try { int amount = Integer.parseInt(amountField.getText()); } catch (NumberFormatException e) { ... } // ✅ Защищено!',
+        btn: { ru: "🔧 Поставить try-catch", kz: "🔧 try-catch орнату" }
+      },
+      {
+        id: "b2",
+        title: { ru: "Баг #2: Окно Swing не появляется на экране", kz: "Баг #2: Swing терезесі экранда көрінбейді" },
+        bad: 'JFrame frame = new JFrame("App"); frame.setSize(300, 200); // ❌ Где окно?',
+        good: 'JFrame frame = new JFrame("App"); frame.setSize(300, 200); frame.setVisible(true); // ✅ Окно открыто!',
+        btn: { ru: "🔧 Добавить setVisible(true)", kz: "🔧 setVisible(true) қосу" }
+      },
+      {
+        id: "b3",
+        title: { ru: "Баг #3: Файл receipt.txt сохраняется пустым", kz: "Баг #3: receipt.txt файлы бос сақталады" },
+        bad: 'FileWriter w = new FileWriter("receipt.txt"); w.write("Чек"); // ❌ Забыли закрыть!',
+        good: 'FileWriter w = new FileWriter("receipt.txt"); w.write("Чек"); w.close(); // ✅ Файл записан!',
+        btn: { ru: "🔧 Добавить w.close()", kz: "🔧 w.close() қосу" }
+      }
+    ];
+
+    function renderBugs() {
+      var box = document.getElementById("bug-list");
+      box.innerHTML = "";
+      BUGS.forEach(function(b) {
+        var fixed = !!game.bugsFixed[b.id];
+        var card = document.createElement("div");
+        card.className = "bug-card" + (fixed ? " fixed" : "");
+        card.innerHTML =
+          '<div style="font-weight:800;margin-bottom:8px;">' + (fixed ? "✅ " : "🐛 ") + b.title[currentLang] + '</div>' +
+          '<pre class="code-body" style="border-radius:8px;margin-bottom:10px;">' + escapeHtml(fixed ? b.good : b.bad) + '</pre>' +
+          (fixed
+            ? '<span class="badge-pill emerald">' + (currentLang === "kz" ? "Баг түзетілді ✓" : "Баг исправлен ✓") + '</span>'
+            : '<button type="button" class="btn btn-primary" style="min-height:40px;">' + b.btn[currentLang] + '</button>');
+        if (!fixed) {
+          card.querySelector("button").addEventListener("click", function() {
+            game.bugsFixed[b.id] = true;
+            saveGame();
+            updateGamificationUI();
+            if (allBugsFixed()) {
+              showToast("+25 XP! " + I18N[currentLang].achBugs);
+            } else {
+              showToast(currentLang === "kz" ? "Баг түзетілді!" : "Заплатка установлена!");
+            }
+            renderBugs();
+          });
+        }
+        box.appendChild(card);
+      });
+    }
+
+    /* ===================== SIMULATOR 3: PITCH TIMER & LIVE PATCH (PAIR 24) ===================== */
+    var pitchSeconds = 60;
+    var pitchInterval = null;
+
+    function updateTimerUI() {
+      var m = Math.floor(pitchSeconds / 60);
+      var s = pitchSeconds % 60;
+      document.getElementById("pitch-timer").textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    }
+
+    document.getElementById("btn-timer-start").addEventListener("click", function() {
+      if (pitchInterval) {
+        clearInterval(pitchInterval);
+        pitchInterval = null;
+        return;
+      }
+      pitchInterval = setInterval(function() {
+        if (pitchSeconds > 0) {
+          pitchSeconds--;
+          updateTimerUI();
+        } else {
+          clearInterval(pitchInterval);
+          pitchInterval = null;
+          showToast(currentLang === "kz" ? "⏱ 1 минут аяқталды! Жарайсың!" : "⏱ 1 минута вышла! Отличная тренировка!");
+        }
+      }, 1000);
+    });
+
+    document.getElementById("btn-timer-reset").addEventListener("click", function() {
+      if (pitchInterval) { clearInterval(pitchInterval); pitchInterval = null; }
+      pitchSeconds = 60;
+      updateTimerUI();
+    });
+
+    var PATCHES = {
+      ru: [
+        "Live Patch #1: Добавь скидку 10% в итоговую сумму чека и выведи новую цену.",
+        "Live Patch #2: Поменяй заголовок окна JFrame на своё имя и фамилию.",
+        "Live Patch #3: Добавь проверку, чтобы программа не принимала пустую строку вместо имени.",
+        "Live Patch #4: Выведи в конце работы программы общее количество выполненных операций.",
+        "Live Patch #5: Добавь новую кнопку или пункт меню «О программе» с твоими ФИО."
+      ],
+      kz: [
+        "Live Patch #1: Чектің қорытынды сомасына 10% жеңілдік қосып, жаңа бағаны шығар.",
+        "Live Patch #2: JFrame терезесінің тақырыбын өз аты-жөніңе өзгерт.",
+        "Live Patch #3: Аттың орнына бос жол енгізуге тыйым салатын тексеру қос.",
+        "Live Patch #4: Бағдарлама соңында орындалған операциялардың жалпы санын шығар.",
+        "Live Patch #5: Өз аты-жөнің жазылған «Бағдарлама туралы» батырмасын немесе мәзір тармағын қос."
+      ]
+    };
+    var patchIdx = 0;
+
+    function renderPatch() {
+      document.getElementById("patch-text").textContent = PATCHES[currentLang][patchIdx];
+    }
+
+    document.getElementById("btn-patch-gen").addEventListener("click", function() {
+      patchIdx = (patchIdx + 1) % PATCHES.ru.length;
+      renderPatch();
+      if (!game.patchDone) {
+        game.patchDone = true;
+        saveGame();
+        updateGamificationUI();
+        showToast("+25 XP! " + I18N[currentLang].achPitch);
+      }
+    });
+
+    /* ===================== 10-QUESTION QUIZ (BALANCED 0:3, 1:3, 2:2, 3:2) ===================== */
+    var QUIZ = [
+      {
+        q: { ru: "1. Какой класс в Java Swing создаёт главное окно приложения?", kz: "1. Java Swing-те қосымшаның негізгі терезесін қай класс құрады?" },
+        opts: {
+          ru: ["JFrame", "Scanner", "ArrayList", "FileWriter"],
+          kz: ["JFrame", "Scanner", "ArrayList", "FileWriter"]
+        },
+        ans: 0
+      },
+      {
+        q: { ru: "2. Какой метод выводит простое всплывающее окно с сообщением в Java Swing?", kz: "2. Java Swing-те қарапайым қалқымалы хабарлама терезесін қай әдіс шығарады?" },
+        opts: {
+          ru: ["System.out.println()", "JOptionPane.showMessageDialog()", "tasks.clear()", "writer.close()"],
+          kz: ["System.out.println()", "JOptionPane.showMessageDialog()", "tasks.clear()", "writer.close()"]
+        },
+        ans: 1
+      },
+      {
+        q: { ru: "3. Какой компонент Java Swing используется для создания кнопки?", kz: "3. Java Swing-те батырма құру үшін қай компонент қолданылады?" },
+        opts: {
+          ru: ["JTextField", "JLabel", "JButton", "JFrame"],
+          kz: ["JTextField", "JLabel", "JButton", "JFrame"]
+        },
+        ans: 2
+      },
+      {
+        q: { ru: "4. Что произойдёт, если в программе Swing забыть написать frame.setVisible(true)?", kz: "4. Swing бағдарламасында frame.setVisible(true) жазуды ұмытса не болады?" },
+        opts: {
+          ru: [
+            "Компьютер перезагрузится",
+            "Код не скомпилируется",
+            "Кнопки станут красными",
+            "Окно создастся в памяти, но не отобразится на экране"
+          ],
+          kz: [
+            "Компьютер қайта жүктеледі",
+            "Код компиляцияланбайды",
+            "Батырмалар қызыл болады",
+            "Терезе жадта құрылады, бірақ экранда көрінбейді"
+          ]
+        },
+        ans: 3
+      },
+      {
+        q: { ru: "5. Какая главная цель этапа «Bug Hunt» (Пара 23)?", kz: "5. «Bug Hunt» кезеңінің (23-жұп) басты мақсаты қандай?" },
+        opts: {
+          ru: [
+            "Найти ошибки и уязвимости на неправильном вводе и исправить их до защиты",
+            "Удалить весь код и начать заново",
+            "Убрать все комментарии из программы",
+            "Переименовать все переменные в x1, x2, x3"
+          ],
+          kz: [
+            "Қате енгізу кезіндегі ақауларды тауып, қорғауға дейін түзету",
+            "Барлық кодты өшіріп қайта бастау",
+            "Бағдарламадан барлық түсініктемелерді алып тастау",
+            "Барлық айнымалыларды x1, x2, x3 деп атау"
+          ]
+        },
+        ans: 0
+      },
+      {
+        q: { ru: "6. Какое исключение нужно перехватить при переводе текста из JTextField в число через Integer.parseInt()?", kz: "6. JTextField мәтінін Integer.parseInt() арқылы санға айналдырғанда қай ерекшелікті ұстау керек?" },
+        opts: {
+          ru: ["IOException", "NumberFormatException", "ArrayIndexOutOfBoundsException", "ArithmeticException"],
+          kz: ["IOException", "NumberFormatException", "ArrayIndexOutOfBoundsException", "ArithmeticException"]
+        },
+        ans: 1
+      },
+      {
+        q: { ru: "7. Что означает задание «Live Patch» на финальной защите (Пара 24)?", kz: "7. Финалдық қорғаудағы «Live Patch» тапсырмасы нені білдіреді (24-жұп)?" },
+        opts: {
+          ru: [
+            "Переустановить Windows на ноутбуке",
+            "Прочитать длинную лекцию из учебника",
+            "Внести небольшое изменение в свой код в реальном времени по просьбе преподавателя",
+            "Отправить пустой файл отчёта"
+          ],
+          kz: [
+            "Ноутбукке Windows қайта орнату",
+            "Оқулықтан ұзақ дәріс оқу",
+            "Оқытушының сұрауымен өз кодыңа нақты уақытта шағын өзгеріс енгізу",
+            "Бос есеп файлын жіберу"
+          ]
+        },
+        ans: 2
+      },
+      {
+        q: { ru: "8. Какой компонент Swing нужен, чтобы пользователь мог ввести текст с клавиатуры?", kz: "8. Пайдаланушы пернетақтадан мәтін енгізуі үшін қай Swing компоненті керек?" },
+        opts: {
+          ru: ["JButton", "JOptionPane", "FileWriter", "JTextField"],
+          kz: ["JButton", "JOptionPane", "FileWriter", "JTextField"]
+        },
+        ans: 3
+      },
+      {
+        q: { ru: "9. Куда рекомендуется сохранить готовый мини-проект после защиты (СРС Пары 24)?", kz: "9. Қорғаудан кейін дайын шағын жобаны қайда сақтау ұсынылады (24-жұп БӨЖ)?" },
+        opts: {
+          ru: [
+            "В личное портфолио на GitHub (или облачную папку группы)",
+            "В Корзину компьютера",
+            "Никуда — сразу удалить проект",
+            "Только на бумажном стикере"
+          ],
+          kz: [
+            "GitHub-тағы жеке портфолиоға (немесе топтың бұлтты папкасына)",
+            "Компьютердің Себетіне (Корзина)",
+            "Ешқайда — жобаны бірден өшіру",
+            "Тек қағаз стикерге"
+          ]
+        },
+        ans: 0
+      },
+      {
+        q: { ru: "10. В какие популярные направления можно расти дальше после базы Java (ПМ-1)?", kz: "10. Java базасынан (ПМ-1) кейін қандай танымал бағыттарға дамуға болады?" },
+        opts: {
+          ru: [
+            "Только рисование в Paint",
+            "Базы данных (SQL), Android-разработка и веб-бэкенд (Spring Boot)",
+            "Java больше нигде не используется",
+            "Только набор текста в Блокноте"
+          ],
+          kz: [
+            "Тек Paint-та сурет салу",
+            "Дерекқорлар (SQL), Android-әзірлеу және веб-бэкенд (Spring Boot)",
+            "Java енді еш жерде қолданылмайды",
+            "Тек Блокнотта мәтін теру"
+          ]
+        },
+        ans: 1
+      }
+    ];
+
+    var userAnswers = new Array(QUIZ.length).fill(-1);
+    var quizGraded = false;
+    var lastScore = 0;
+
+    function renderQuiz() {
+      var container = document.getElementById("quiz-container");
+      container.innerHTML = "";
+      QUIZ.forEach(function(item, qi) {
+        var card = document.createElement("div");
+        card.className = "quiz-item";
+        var html = '<div class="quiz-q">' + item.q[currentLang] + '</div><div class="quiz-opts">';
+        item.opts[currentLang].forEach(function(optText, oi) {
+          var cls = "quiz-opt";
+          if (quizGraded) {
+            if (oi === item.ans) cls += " is-correct";
+            else if (userAnswers[qi] === oi && oi !== item.ans) cls += " is-wrong";
+          }
+          var checked = userAnswers[qi] === oi ? " checked" : "";
+          html +=
+            '<label class="' + cls + '">' +
+              '<input type="radio" name="q_' + qi + '" value="' + oi + '"' + checked + '>' +
+              '<span>' + escapeHtml(optText) + '</span>' +
+            '</label>';
+        });
+        html += '</div>';
+        if (quizGraded) {
+          var ok = userAnswers[qi] === item.ans;
+          html += '<div class="quiz-fb" style="color:' + (ok ? 'var(--emerald)' : 'var(--rose)') + ';">' +
+            (ok
+              ? (currentLang === "kz" ? "✓ Дұрыс! (+10 XP)" : "✓ Верно! (+10 XP)")
+              : (currentLang === "kz" ? "✕ Қате. Дұрыс жауап: " : "✕ Неверно. Правильный ответ: ") + escapeHtml(item.opts[currentLang][item.ans])) +
+            '</div>';
+        }
+        card.innerHTML = html;
+        card.querySelectorAll('input[type="radio"]').forEach(function(inp) {
+          inp.addEventListener("change", function() {
+            userAnswers[qi] = parseInt(inp.value, 10);
+            if (quizGraded) {
+              quizGraded = false;
+              renderQuiz();
+              renderReportPreview();
+            }
+          });
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function gradeQuiz() {
+      var score = 0;
+      QUIZ.forEach(function(item, qi) {
+        if (userAnswers[qi] === item.ans) score++;
+      });
+      quizGraded = true;
+      lastScore = score;
+      game.quizXp = score * 10;
+      saveGame();
+      updateGamificationUI();
+
+      document.getElementById("quiz-score-display").textContent = score + " / " + QUIZ.length;
+      renderQuiz();
+      renderReportPreview();
+      showToast((currentLang === "kz" ? "Тест тексерілді: " : "Тест проверен: ") + score + " / " + QUIZ.length);
+    }
+
+    function resetQuiz() {
+      userAnswers = new Array(QUIZ.length).fill(-1);
+      quizGraded = false;
+      lastScore = 0;
+      game.quizXp = 0;
+      saveGame();
+      updateGamificationUI();
+      document.getElementById("quiz-score-display").textContent = "— / " + QUIZ.length;
+      renderQuiz();
+      renderReportPreview();
+    }
+
+    document.getElementById("btn-grade-quiz").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-grade-quiz-bottom").addEventListener("click", gradeQuiz);
+    document.getElementById("btn-reset-quiz").addEventListener("click", resetQuiz);
+    document.getElementById("btn-go-report").addEventListener("click", function() { switchTab("tab-6"); });
+
+    /* ===================== REPORT WITH FULL QUIZ RESULTS ===================== */
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderReportPreview() {
+      var pct = quizGraded ? Math.round((lastScore / QUIZ.length) * 100) : 0;
+      var scoreTxt = quizGraded
+        ? (lastScore + " / " + QUIZ.length)
+        : (currentLang === "kz" ? "Тапсырылмаған (0 / 10)" : "Не пройден (0 / 10)");
+      document.getElementById("rep-score-val").textContent = scoreTxt;
+      document.getElementById("rep-percent-badge").textContent = pct + "%";
+      updateGamificationUI();
+
+      var list = document.getElementById("rep-quiz-preview");
+      list.innerHTML = "";
+      QUIZ.forEach(function(item, qi) {
+        var chosen = userAnswers[qi];
+        var chosenTxt = chosen >= 0
+          ? item.opts[currentLang][chosen]
+          : (currentLang === "kz" ? "Жауап таңдалмаған" : "Ответ не выбран");
+        var correctTxt = item.opts[currentLang][item.ans];
+        var isOk = chosen === item.ans;
+        var rowCls = chosen < 0 ? "empty" : (isOk ? "ok" : "bad");
+        var statusTxt = chosen < 0
+          ? (currentLang === "kz" ? "⚠ Жауап берілмеген" : "⚠ Нет ответа")
+          : (isOk ? (currentLang === "kz" ? "✅ Дұрыс" : "✅ Верно") : (currentLang === "kz" ? "❌ Қате" : "❌ Ошибка"));
+
+        var div = document.createElement("div");
+        div.className = "rep-q-row " + rowCls;
+        div.innerHTML =
+          '<div style="font-weight:700;margin-bottom:4px;">' + escapeHtml(item.q[currentLang]) + '</div>' +
+          '<div><strong>' + (currentLang === "kz" ? "Студенттің жауабы: " : "Ответ студента: ") + '</strong>' + escapeHtml(chosenTxt) + ' — <strong>' + statusTxt + '</strong></div>' +
+          (!isOk ? '<div style="margin-top:3px;color:var(--emerald);"><strong>' + (currentLang === "kz" ? "Дұрыс жауап: " : "Правильный ответ: ") + '</strong>' + escapeHtml(correctTxt) + '</div>' : '');
+        list.appendChild(div);
+      });
+    }
+
+    function buildPlainReport() {
+      var fio = (document.getElementById("rep-fio").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указано");
+      var grp = (document.getElementById("rep-group").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указана");
+      var xp = calcXp();
+      var rank = getRankName(xp, currentLang);
+      var pct = quizGraded ? Math.round((lastScore / QUIZ.length) * 100) : 0;
+
+      var lines = [];
+      lines.push(currentLang === "kz"
+        ? "ЗЕРТХАНАЛЫҚ ЖҰМЫС ЕСЕБІ — Java Lab 22–23–24 (Мини-жоба Swing, Bug Hunt, Қорғау)"
+        : "ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ — Java Lab 22–23–24 (Мини-проект Swing, Bug Hunt, Защита)");
+      lines.push((currentLang === "kz" ? "Студент: " : "ФИО: ") + fio);
+      lines.push((currentLang === "kz" ? "Тобы: " : "Группа: ") + grp);
+      lines.push((currentLang === "kz" ? "Тест ұпайы: " : "Балл за тест: ") + lastScore + " / " + QUIZ.length + " (" + pct + "%)");
+      lines.push("XP: " + xp + " / 250 (" + rank + ")");
+      lines.push("");
+      lines.push(currentLang === "kz" ? "=== ТАПСЫРЫЛҒАН ТЕСТ (10 СҰРАҚ) ===" : "=== ПРОЙДЕННЫЙ ТЕСТ (10 ВОПРОСОВ) ===");
+
+      QUIZ.forEach(function(item, qi) {
+        var chosen = userAnswers[qi];
+        var chosenTxt = chosen >= 0 ? item.opts[currentLang][chosen] : (currentLang === "kz" ? "Жауап жоқ" : "Нет ответа");
+        var ok = chosen === item.ans;
+        lines.push(item.q[currentLang]);
+        lines.push("  -> " + (currentLang === "kz" ? "Жауап: " : "Ответ: ") + chosenTxt + " [" + (ok ? "OK" : "ERR") + "]");
+        if (!ok) {
+          lines.push("  -> " + (currentLang === "kz" ? "Дұрыс жауап: " : "Правильный ответ: ") + item.opts[currentLang][item.ans]);
+        }
+      });
+      return lines.join("\n");
+    }
+
+    function buildHtmlReport() {
+      var fio = (document.getElementById("rep-fio").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указано");
+      var grp = (document.getElementById("rep-group").value || "").trim() || (currentLang === "kz" ? "Көрсетілмеген" : "Не указана");
+      var xp = calcXp();
+      var rank = getRankName(xp, currentLang);
+      var pct = quizGraded ? Math.round((lastScore / QUIZ.length) * 100) : 0;
+      var dateStr = new Date().toLocaleString(currentLang === "kz" ? "kk-KZ" : "ru-RU");
+
+      var rowsHtml = QUIZ.map(function(item, qi) {
+        var chosen = userAnswers[qi];
+        var chosenTxt = chosen >= 0 ? item.opts[currentLang][chosen] : (currentLang === "kz" ? "Жауап таңдалмаған" : "Ответ не выбран");
+        var correctTxt = item.opts[currentLang][item.ans];
+        var ok = chosen === item.ans;
+        var bg = chosen < 0 ? "#fffbeb" : (ok ? "#ecfdf5" : "#fff1f2");
+        var bd = chosen < 0 ? "#d97706" : (ok ? "#059669" : "#e11d48");
+        var st = chosen < 0
+          ? (currentLang === "kz" ? "Жауап жоқ" : "Нет ответа")
+          : (ok ? (currentLang === "kz" ? "Дұрыс" : "Верно") : (currentLang === "kz" ? "Қате" : "Ошибка"));
+        return '<div style="padding:12px 14px;margin-bottom:10px;border-radius:10px;border:1px solid #dbe2f0;border-left:5px solid ' + bd + ';background:' + bg + ';">' +
+          '<div style="font-weight:700;margin-bottom:4px;">' + escapeHtml(item.q[currentLang]) + '</div>' +
+          '<div><b>' + (currentLang === "kz" ? "Студенттің жауабы: " : "Ответ студента: ") + '</b>' + escapeHtml(chosenTxt) + ' — <b>' + st + '</b></div>' +
+          (!ok ? '<div style="margin-top:3px;color:#059669;"><b>' + (currentLang === "kz" ? "Дұрыс жауап: " : "Правильный ответ: ") + '</b>' + escapeHtml(correctTxt) + '</div>' : '') +
+        '</div>';
+      }).join("");
+
+      return '<!DOCTYPE html><html lang="' + (currentLang === "kz" ? "kk" : "ru") + '"><head><meta charset="UTF-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+        '<title>Отчёт Java Lab 22–23–24 — ' + escapeHtml(fio) + '</title></head>' +
+        '<body style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#f4f6fb;color:#161b2e;margin:0;padding:24px;line-height:1.55;">' +
+        '<div style="max-width:860px;margin:0 auto;background:#ffffff;border:1px solid #dbe2f0;border-radius:14px;padding:26px;">' +
+          '<h1 style="margin:0 0 8px;color:#312e81;font-size:22px;">' +
+            (currentLang === "kz" ? "Зертханалық жұмыс есебі: Java Lab 22–23–24 (Мини-жоба, Bug Hunt, Қорғау)" : "Отчёт по лабораторной работе: Java Lab 22–23–24 (Мини-проект, Bug Hunt, Защита)") +
+          '</h1>' +
+          '<p style="margin:0 0 16px;color:#52607a;font-size:14px;">' + escapeHtml(dateStr) + '</p>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:14px;border-radius:10px;background:#eef2ff;margin-bottom:18px;">' +
+            '<div><b>' + (currentLang === "kz" ? "Студент:" : "ФИО:") + '</b><br>' + escapeHtml(fio) + '</div>' +
+            '<div><b>' + (currentLang === "kz" ? "Тобы:" : "Группа:") + '</b><br>' + escapeHtml(grp) + '</div>' +
+            '<div><b>' + (currentLang === "kz" ? "Тест ұпайы:" : "Балл за тест:") + '</b><br>' + lastScore + ' / ' + QUIZ.length + ' (' + pct + '%)</div>' +
+            '<div><b>XP:</b><br>' + xp + ' / 250 (' + escapeHtml(rank) + ')</div>' +
+          '</div>' +
+          '<h2 style="font-size:18px;margin:0 0 12px;">' +
+            (currentLang === "kz" ? "Тапсырылған тест (10 сұрақ):" : "Пройденный тест (10 вопросов):") +
+          '</h2>' +
+          rowsHtml +
+        '</div></body></html>';
+    }
+
+    document.getElementById("btn-copy-report").addEventListener("click", function() {
+      var txt = buildPlainReport();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function() {
+          showToast(currentLang === "kz" ? "Есеп мәтіні көшірілді!" : "Текст отчёта скопирован!");
+        }).catch(function() { fallbackCopy(txt); });
+      } else {
+        fallbackCopy(txt);
+      }
+    });
+
+    function fallbackCopy(txt) {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(currentLang === "kz" ? "Көшірілді!" : "Скопировано!"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById("btn-dl-report").addEventListener("click", function() {
+      var html = buildHtmlReport();
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Otchet_Java_Lab_22_23_24.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast(currentLang === "kz" ? "Есеп жүктелді!" : "Отчёт скачан!");
+    });
+
+    document.getElementById("btn-print-report").addEventListener("click", function() {
+      window.print();
+    });
+
+    /* ===================== COPY CODE BUTTONS ===================== */
+    document.querySelectorAll(".copy-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var targetId = btn.getAttribute("data-copy");
+        var el = document.getElementById(targetId);
+        if (!el) return;
+        var txt = el.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function() {
+            showToast(I18N[currentLang].copiedToast);
+          }).catch(function() { fallbackCopy(txt); });
+        } else {
+          fallbackCopy(txt);
+        }
+      });
+    });
+
+    /* ===================== TABS, LANG, THEME, SAME-TAB BACK, CLEAN DOWNLOAD ===================== */
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+      });
+      document.querySelectorAll(".tab-panel").forEach(function(p) {
+        p.classList.toggle("active", p.id === tabId);
+      });
+      if (tabId === "tab-6") renderReportPreview();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        switchTab(btn.getAttribute("data-tab"));
+      });
+    });
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      safeSet("java_lab_lang", lang);
+      document.documentElement.lang = (lang === "kz" ? "kk" : "ru");
+      document.getElementById("btn-lang-ru").classList.toggle("active", lang === "ru");
+      document.getElementById("btn-lang-kz").classList.toggle("active", lang === "kz");
+
+      document.querySelectorAll("[data-i18n]").forEach(function(el) {
+        var key = el.getAttribute("data-i18n");
+        if (I18N[lang][key] !== undefined) {
+          el.innerHTML = I18N[lang][key];
+        }
+      });
+
+      renderFacts();
+      renderTasks();
+      renderStepper();
+      renderProjects();
+      renderBugs();
+      renderPatch();
+      renderQuiz();
+      renderReportPreview();
+      updateGamificationUI();
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      safeSet("java_lab_theme", theme);
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("btn-theme").textContent = (theme === "dark" ? "🌙" : "☀️");
+    }
+
+    document.getElementById("btn-lang-ru").addEventListener("click", function() { applyLanguage("ru"); });
+    document.getElementById("btn-lang-kz").addEventListener("click", function() { applyLanguage("kz"); });
+    document.getElementById("btn-theme").addEventListener("click", function() {
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
+    });
+
+    /* Force same-tab navigation for Yandex / Opera / Safari */
+    var backLink = document.getElementById("back-link");
+    if (backLink) {
+      backLink.removeAttribute("target");
+      backLink.removeAttribute("rel");
+      backLink.addEventListener("click", function(e) {
+        e.preventDefault();
+        window.location.href = "index.html";
+      });
+    }
+
+    /* Clean self-download */
+    document.getElementById("btn-download-html").addEventListener("click", function() {
+      var clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll("base, [data-bard-client-injected]").forEach(function(n) { n.remove(); });
+      clone.querySelectorAll("script").forEach(function(s) {
+        if (s.id !== "portal-script") s.remove();
+      });
+      clone.querySelectorAll("a[target]").forEach(function(a) {
+        a.removeAttribute("target");
+        a.removeAttribute("rel");
+      });
+      var cleanHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      var blob = new Blob([cleanHtml], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "java_lab_22_23_24.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast(currentLang === "kz" ? "java_lab_22_23_24.html жүктелді!" : "java_lab_22_23_24.html скачан!");
+    });
+
+    /* Init */
+    applyTheme(currentTheme);
+    applyLanguage(currentLang);
+  })();
+  </script>
+
+</body></html>
