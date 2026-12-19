@@ -2,7 +2,7 @@
 
 Учебный веб-портал с полным комплектом интерактивных лабораторных работ по курсу **«ПМ-1. Программирование на языке Java»** (3 курс ТиПО РК, базовый уровень, работа в IntelliJ IDEA с `public class Main`).
 
-🔗 **Открыть портал:** [chingo05.github.io/java-labs](https://www.google.com/search?q=https%3A%2F%2Fchingo05.github.io%2Fjava-labs%2F)
+🔗 **Открыть портал:** [chingo05.github.io/java-labs/](https://www.google.com/search?q=https%3A%2F%2Fchingo05.github.io%2Fjava-labs%2F)
 
 ---
 
